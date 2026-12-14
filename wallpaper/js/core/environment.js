@@ -55,18 +55,20 @@
     this.weeds = [];
     this.rays = [];
     this.sandY = 0;
-    this.glowSprite = makeGlowSprite();
+    this.glows = new Map(); // colour -> glow sprite
     this.raySprite = makeRaySprite();
   }
 
-  function makeGlowSprite() {
+  /** Soft glowing dot in the given colour, white-ish in the centre. */
+  function makeGlowSprite(hex) {
+    const col = hexToRgb(hex);
     const c = document.createElement('canvas');
     c.width = c.height = 32;
     const g = c.getContext('2d');
     const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-    grd.addColorStop(0, 'rgba(235,255,245,0.95)');
-    grd.addColorStop(0.25, 'rgba(170,250,220,0.55)');
-    grd.addColorStop(1, 'rgba(140,230,210,0)');
+    grd.addColorStop(0, css(mix(col, [255, 255, 255], 0.75), 0.95));
+    grd.addColorStop(0.25, css(col, 0.6));
+    grd.addColorStop(1, css(col, 0));
     g.fillStyle = grd;
     g.fillRect(0, 0, 32, 32);
     return c;
@@ -324,10 +326,13 @@
     ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
   };
 
-  Environment.prototype.drawPlankton = function (ctx, list) {
-    const g = this.glowSprite;
+  /** Plankton glows in the colour of its process kind (system, or apps over the fish limit). */
+  Environment.prototype.drawPlankton = function (ctx, list, colors) {
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
+      const hex = colors[p.kind] || colors.system;
+      let g = this.glows.get(hex);
+      if (!g) { g = makeGlowSprite(hex); this.glows.set(hex, g); }
       const s = p.r * 7 * (1 - p.z * 0.3);
       ctx.globalAlpha = p.alpha * (0.95 - p.z * 0.35) * (0.7 + 0.3 * Math.sin(p.phase * 3));
       ctx.drawImage(g, p.x - s / 2, p.y - s / 2, s, s);

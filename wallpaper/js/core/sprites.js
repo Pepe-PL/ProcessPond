@@ -12,7 +12,7 @@
 
   const SIZE_STEP = Math.log(1.12);
   const DEPTH_LEVELS = 3;
-  const DEPTH_ALPHA = [0, 0.3, 0.55];
+  const DEPTH_ALPHA = [0, 0.22, 0.42];
 
   function Sprites(assets) {
     this.assets = assets;
@@ -52,6 +52,25 @@
 
   Sprites.prototype.clearCache = function () { this.cache.clear(); };
 
+  /** Blend-mode luminosity (0..1) of '#rrggbb'. */
+  function luminosity(hex) {
+    const n = parseInt(String(hex).replace('#', ''), 16) || 0;
+    return (0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255;
+  }
+
+  /** Mean luminosity of a species' body parts (area-weighted), from the manifest. */
+  function speciesLum(sp, images) {
+    if (sp.lum) return sp.lum;
+    let sum = 0, area = 0;
+    for (const name of sp.parts) {
+      const b = images[name];
+      const a = b[2] * b[3];
+      sum += (b[4] || 0.5) * a; area += a;
+    }
+    sp.lum = Math.max(0.1, area ? sum / area : 0.5);
+    return sp.lum;
+  }
+
   function bucketOf(px) { return Math.max(1, Math.round(Math.log(Math.max(px, 2)) / SIZE_STEP)); }
   function sizeOf(bucket) { return Math.exp(bucket * SIZE_STEP); }
 
@@ -66,11 +85,15 @@
     ctx.globalAlpha = 1;
   };
 
-  /** Cached canvas of species `sp`, ~`w` px wide, tinted for depth z (0 near .. 1 far). */
-  Sprites.prototype.getFish = function (sp, w, z, outline) {
+  /**
+   * Cached canvas of species `sp`, ~`w` px wide, tinted for depth z (0 near .. 1 far).
+   * color: '#rrggbb' recolours the fish (keeps its light and shade, replaces hue and
+   * saturation), so every fish of one process kind has the same colour.
+   */
+  Sprites.prototype.getFish = function (sp, w, z, outline, color) {
     const bucket = bucketOf(w);
     const level = Math.min(DEPTH_LEVELS - 1, Math.floor(z * DEPTH_LEVELS));
-    const key = 'f|' + sp.id + '|' + bucket + '|' + level + (outline ? '|o' : '');
+    const key = 'f|' + sp.id + '|' + bucket + '|' + level + (outline ? '|o' : '') + (color ? '|' + color : '');
     let c = this.cache.get(key);
     if (c) return c;
     const f = sp.frame;
@@ -80,10 +103,35 @@
     c.height = Math.max(2, Math.ceil(f.h * s));
     const ctx = c.getContext('2d');
     const list = outline ? sp.outline : sp.parts;
-    for (let i = 0; i < list.length; i++) {
-      const img = this.images.get(list[i]);
-      // Parts overlap by 1 px so no seam shows where the eel's two cells meet.
-      if (img) ctx.drawImage(img, (i * this.cell - f.x) * s - i, -f.y * s, this.cell * s + 1, this.cell * s);
+    const paint = (g) => {
+      for (let i = 0; i < list.length; i++) {
+        const img = this.images.get(list[i]);
+        // Parts overlap by 1 px so no seam shows where the eel's two cells meet.
+        if (img) g.drawImage(img, (i * this.cell - f.x) * s - i, -f.y * s, this.cell * s + 1, this.cell * s);
+      }
+    };
+    if (color) {
+      // Assemble the whole fish first: the composite steps below must see all
+      // parts at once (a per-part 'destination-in' would erase the other parts).
+      const shape = document.createElement('canvas');
+      shape.width = c.width; shape.height = c.height;
+      paint(shape.getContext('2d'));
+      // 1. Bring the sprite's average lightness to the lightness of the kind colour,
+      //    so a dark blue fish recoloured amber is amber, not brown.
+      const k = Math.max(0.4, Math.min(3, luminosity(color) / speciesLum(sp, this.assets.images)));
+      ctx.filter = 'brightness(' + k.toFixed(3) + ')';
+      ctx.drawImage(shape, 0, 0);
+      ctx.filter = 'none';
+      // 2. 'color' blend: hue and saturation from the kind colour, light and shade from the sprite.
+      ctx.globalCompositeOperation = 'color';
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, c.width, c.height);
+      // 3. Cut back to the fish's shape (the fill also covered transparent pixels).
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(shape, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+    } else {
+      paint(ctx);
     }
     this.haze(ctx, c.width, c.height, DEPTH_ALPHA[level]);
     this.cache.set(key, c);
@@ -119,8 +167,8 @@
    * facing: 1 = right, -1 = left (values in between squeeze the sprite while turning).
    * phase: tail-wave phase; amp: wave amplitude in px; tilt: body angle in radians.
    */
-  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline) {
-    const c = this.getFish(sp, w, z, outline);
+  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline, color) {
+    const c = this.getFish(sp, w, z, outline, color);
     const h = w * sp.h / sp.w;
     ctx.save();
     ctx.translate(x, y);

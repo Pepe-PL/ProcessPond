@@ -16,11 +16,18 @@
     return clamp((Math.log2(Math.max(ramMB, 1)) - 3) / 10, 0, 1);
   }
 
-  /** Fish length in px for a given RAM use and view height. */
-  function lengthFor(ramMB, viewH, kind) {
-    const len = viewH * (0.035 + 0.2 * ramScale(ramMB));
-    return kind === 'game' ? len * 1.25 : len;
+  /**
+   * Fish length in px for a given RAM use and view height.
+   * Steep curve so that size differences are easy to see. At 1080p:
+   * 10 MB ≈ 20 px, 50 MB ≈ 57 px, 200 MB ≈ 113 px, 500 MB ≈ 160 px, 2 GB ≈ 245 px, 8 GB ≈ 345 px.
+   * Size depends on RAM only (no bonus for games), so equal RAM = equal size.
+   */
+  function lengthFor(ramMB, viewH) {
+    return viewH * (0.018 + 0.3 * Math.pow(ramScale(ramMB), 1.6));
   }
+
+  /** Depth makes far fish only a little smaller, so size keeps showing RAM; haze shows depth. */
+  const DEPTH_SHRINK = 0.15;
 
   function swimTop(world) { return world.h * 0.07; }
   function swimBottom(world) { return world.floorY ? world.floorY - 15 : world.h * 0.8; }
@@ -37,7 +44,7 @@
     // not just the width, follows RAM use. 1.8 is a typical fish width/height ratio.
     this.aspectK = clamp(Math.sqrt((sp.w / sp.h) / 1.8), 0.55, 1.3);
     this.z = kind === 'game' ? Math.random() * 0.5 : Math.random();
-    this.baseLen = lengthFor(proc.ramMB, world.h, kind);
+    this.baseLen = lengthFor(proc.ramMB, world.h);
     this.grow = isNew ? 0.3 : 1;
     this.len = this.baseLen * this.grow;
     this.phase = Math.random() * TAU;
@@ -71,15 +78,15 @@
     this.tilt = 0;
   }
 
-  Fish.prototype.drawLen = function () { return this.len * (1 - 0.45 * this.z) * this.aspectK; };
+  Fish.prototype.drawLen = function () { return this.len * (1 - DEPTH_SHRINK * this.z) * this.aspectK; };
 
   Fish.prototype.setRam = function (ramMB, world) {
     this.ramMB = ramMB;
-    this.baseLen = lengthFor(ramMB, world.h, this.kind);
+    this.baseLen = lengthFor(ramMB, world.h);
   };
 
   Fish.prototype.rescale = function (world) {
-    this.baseLen = lengthFor(this.ramMB, world.h, this.kind);
+    this.baseLen = lengthFor(this.ramMB, world.h);
   };
 
   Fish.prototype.leave = function (world) {
@@ -95,7 +102,7 @@
     this.len += (target - this.len) * Math.min(1, dt * 1.5);
 
     const L = this.drawLen();
-    let speed = (28 + L * 0.45) * this.sp.speed * (1 + world.cpu * 0.5) * (1 - 0.35 * this.z);
+    let speed = (25 + Math.sqrt(L) * 4.5) * this.sp.speed * (1 + world.cpu * 0.5) * (1 - 0.35 * this.z);
     if (this.grow < 1) speed *= 1.25;
 
     let dx = 0, dy = 0;
@@ -205,12 +212,13 @@
   }
 
   // ---------------------------------------------------------------- Plankton
-  function Plankton(proc, world, isNew) {
+  /** kind: 'system', or 'app'/'game' when a process became plankton because of the fish limit. */
+  function Plankton(proc, world, isNew, kind) {
     this.type = 'plankton';
     this.pid = proc.pid;
     this.name = proc.name;
     this.ramMB = proc.ramMB;
-    this.kind = 'system';
+    this.kind = kind || 'system';
     this.z = 0.3 + Math.random() * 0.7;
     this.r = 1.3 + ramScale(proc.ramMB) * 2.6;
     this.x = Math.random() * world.w;

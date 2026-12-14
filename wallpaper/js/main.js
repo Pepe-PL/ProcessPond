@@ -33,7 +33,11 @@
     showPlankton: true,
     useLivelyCpu: true,
     waterColor: '#2a8ccf',
+    gameColor: '#e5383b',
+    appColor: '#ffb020',
+    systemColor: '#7ff5d0',
   };
+  const kindColors = () => ({ game: settings.gameColor, app: settings.appColor, system: settings.systemColor });
 
   const canvas = document.getElementById('pond');
   const tip = document.getElementById('tooltip');
@@ -46,7 +50,7 @@
 
   const aquarium = new PP.Aquarium(canvas, {
     assets,
-    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, waterColor: settings.waterColor },
+    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, waterColor: settings.waterColor, colors: kindColors() },
   });
 
   const source = PP.sources.create('fake', { seed: params.has('seed') ? num(params.get('seed'), 1) : undefined });
@@ -116,7 +120,9 @@
       const b = document.createElement('b'); b.textContent = c.name;
       const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB);
       const l2 = document.createElement('div'); l2.className = 'meta';
-      l2.textContent = 'PID ' + c.pid + ' · ' + kind + (species ? ' · ' + species : '');
+      const dot = document.createElement('span'); dot.className = 'dot';
+      dot.style.background = kindColors()[c.kind] || settings.appColor;
+      l2.append(dot, 'PID ' + c.pid + ' · ' + kind + (species ? ' · ' + species : ''));
       tip.append(b, l1, l2);
     }
     tip.hidden = false;
@@ -154,6 +160,8 @@
       case 'maxFish': aquarium.setOptions({ maxFish: Math.max(1, Math.round(Number(value))) }); break;
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'waterColor': aquarium.setOptions({ waterColor: String(value) }); break;
+      case 'gameColor': case 'appColor': case 'systemColor':
+        aquarium.setOptions({ colors: kindColors() }); tipFor = null; break;
       case 'showTooltips': if (!value) hideTooltip(); break;
       case 'useLivelyCpu': if (!value) livelyCpuAt = -1e9; break;
     }

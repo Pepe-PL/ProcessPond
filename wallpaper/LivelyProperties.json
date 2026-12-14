@@ -40,5 +40,20 @@
     "type": "color",
     "text": "Kolor wody / Water colour",
     "value": "#2a8ccf"
+  },
+  "gameColor": {
+    "type": "color",
+    "text": "Kolor gier / Game colour",
+    "value": "#e5383b"
+  },
+  "appColor": {
+    "type": "color",
+    "text": "Kolor aplikacji / App colour",
+    "value": "#ffb020"
+  },
+  "systemColor": {
+    "type": "color",
+    "text": "Kolor procesów systemowych / System process colour",
+    "value": "#7ff5d0"
   }
 }

@@ -2,7 +2,7 @@
 /*
  * Imports the Kenney Fish Pack into the wallpaper – no dependencies.
  *  - copies the SVG files the wallpaper uses into wallpaper/assets/kenney/
- *  - measures each sprite's visible bounds (from the PNG/Double version, alpha > 0)
+ *  - measures each sprite's visible bounds and mean luminosity (from the PNG/Double version)
  *  - writes wallpaper/assets/kenney/manifest.js (sprite bounds + fish species)
  *
  * Usage:  node tools/kenney-import.mjs
@@ -49,16 +49,17 @@ const DECOR = {
 
 function letters(prefix, s) { return [...s].map((c) => prefix + c); }
 
-// ---------------------------------------------------------------- minimal PNG reader (alpha only)
-function readPngAlpha(file) {
+// ---------------------------------------------------------------- minimal PNG reader (alpha + luminosity)
+function readPng(file) {
   const buf = fs.readFileSync(file);
   let off = 8, width = 0, height = 0, depth = 0, type = 0, interlace = 0;
-  let trns = null; const idat = [];
+  let trns = null, plte = null; const idat = [];
   while (off < buf.length) {
     const len = buf.readUInt32BE(off), kind = buf.toString('ascii', off + 4, off + 8);
     const data = buf.subarray(off + 8, off + 8 + len);
     if (kind === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); depth = data[8]; type = data[9]; interlace = data[12]; }
     else if (kind === 'tRNS') trns = data;
+    else if (kind === 'PLTE') plte = data;
     else if (kind === 'IDAT') idat.push(data);
     off += 12 + len;
   }
@@ -86,32 +87,46 @@ function readPngAlpha(file) {
     prev = cur;
   }
   const alpha = new Uint8Array(width * height);
+  const lum = new Float32Array(width * height); // blend-mode luminosity 0.3 R + 0.59 G + 0.11 B, 0..1
+  const L = (r, g, b) => (0.3 * r + 0.59 * g + 0.11 * b) / 255;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      let a = 255;
+      let a = 255, l = 0;
+      const o = y * stride;
       if (type === 3) {
-        const bit = x * depth, byte = pixels[y * stride + (bit >> 3)];
+        const bit = x * depth, byte = pixels[o + (bit >> 3)];
         const idx = depth === 8 ? byte : (byte >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
         a = trns && idx < trns.length ? trns[idx] : 255;
-      } else if (type === 6) a = pixels[y * stride + x * 4 + 3];
-      else if (type === 4) a = pixels[y * stride + x * 2 + 1];
+        if (plte) l = L(plte[idx * 3], plte[idx * 3 + 1], plte[idx * 3 + 2]);
+      } else if (type === 6) { a = pixels[o + x * 4 + 3]; l = L(pixels[o + x * 4], pixels[o + x * 4 + 1], pixels[o + x * 4 + 2]); }
+      else if (type === 2) l = L(pixels[o + x * 3], pixels[o + x * 3 + 1], pixels[o + x * 3 + 2]);
+      else if (type === 4) { a = pixels[o + x * 2 + 1]; l = pixels[o + x * 2] / 255; }
+      else l = pixels[o + x] / 255;
       alpha[y * width + x] = a;
+      lum[y * width + x] = l;
     }
   }
-  return { width, height, alpha };
+  return { width, height, alpha, lum };
 }
 
-/** Visible bounds in cell units (0..64), rounded outward to 0.5. */
-function bounds(name) {
-  const { width, height, alpha } = readPngAlpha(path.join(PACK, 'PNG', 'Double', name + '.png'));
-  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+/**
+ * [x, y, w, h, lum]: visible bounds in cell units (0..64, rounded outward to 0.5)
+ * and the mean luminosity (0..1) of the opaque pixels. The wallpaper uses lum to
+ * recolour fish to the colour of their process kind without making them muddy.
+ */
+function measure(name) {
+  const { width, height, alpha, lum } = readPng(path.join(PACK, 'PNG', 'Double', name + '.png'));
+  let x0 = width, y0 = height, x1 = -1, y1 = -1, sum = 0, n = 0;
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    if (alpha[y * width + x] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const a = alpha[y * width + x];
+    if (a > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (a > 128) { sum += lum[y * width + x]; n++; }
   }
-  if (x1 < 0) return [0, 0, CELL, CELL];
+  const meanLum = n ? Math.round(sum / n * 1000) / 1000 : 0.5;
+  if (x1 < 0) return [0, 0, CELL, CELL, meanLum];
   const k = CELL / width;
   const f = (v) => Math.floor(v * k * 2) / 2, c = (v) => Math.ceil(v * k * 2) / 2;
-  return [f(x0), f(y0), c(x1 + 1) - f(x0), c(y1 + 1) - f(y0)];
+  return [f(x0), f(y0), c(x1 + 1) - f(x0), c(y1 + 1) - f(y0), meanLum];
 }
 
 // ---------------------------------------------------------------- run
@@ -127,7 +142,7 @@ for (const n of [...names].sort()) {
   const svg = path.join(PACK, 'Vector', n + '.svg');
   if (!fs.existsSync(svg)) throw new Error('missing ' + svg);
   fs.copyFileSync(svg, path.join(OUT, n + '.svg'));
-  images[n] = bounds(n);
+  images[n] = measure(n);
 }
 
 const species = SPECIES.map((s) => ({ ...s, outline: s.parts.map((p) => p + '_outline') }));

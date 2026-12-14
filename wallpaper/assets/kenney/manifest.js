@@ -8,427 +8,498 @@ window.ProcessPond.ASSETS = {
    5.5,
    34,
    53,
-   30
+   30,
+   0.784
   ],
   "background_rock_b": [
    6.5,
    32,
    51,
-   32
+   32,
+   0.784
   ],
   "background_seaweed_a": [
    9.5,
    7,
    44.5,
-   57
+   57,
+   0.784
   ],
   "background_seaweed_b": [
    19.5,
    24,
    26.5,
-   40
+   40,
+   0.784
   ],
   "background_seaweed_c": [
    15,
    22,
    35,
-   42
+   42,
+   0.784
   ],
   "background_seaweed_d": [
    20,
    29.5,
    28.5,
-   34.5
+   34.5,
+   0.784
   ],
   "background_seaweed_e": [
    17.5,
    35,
    29,
-   29
+   29,
+   0.784
   ],
   "background_seaweed_f": [
    11.5,
    28.5,
    41,
-   35.5
+   35.5,
+   0.784
   ],
   "background_seaweed_g": [
    7,
    6.5,
    47,
-   57.5
+   57.5,
+   0.784
   ],
   "background_seaweed_h": [
    19.5,
    19,
    25,
-   45
+   45,
+   0.784
   ],
   "background_terrain": [
    0,
    0,
    64,
-   64
+   64,
+   0.784
   ],
   "background_terrain_top": [
    0,
    0,
    64,
-   64
+   64,
+   0.784
   ],
   "bubble_a": [
    26,
    26,
    12,
-   12
+   12,
+   1
   ],
   "bubble_b": [
    26,
    26,
    12,
-   12
+   12,
+   1
   ],
   "bubble_c": [
    20,
    20,
    24,
-   24
+   24,
+   1
   ],
   "fish_blue": [
    3.5,
    16,
    57,
-   32
+   32,
+   0.497
   ],
   "fish_blue_outline": [
    1.5,
    14,
    61,
-   36
+   36,
+   0.46
   ],
   "fish_brown": [
    5.5,
    6.5,
    53,
-   51.5
+   51.5,
+   0.717
   ],
   "fish_brown_outline": [
    3.5,
    4.5,
    57,
-   55.5
+   55.5,
+   0.675
   ],
   "fish_green": [
    5,
    14,
    54,
-   38
+   38,
+   0.51
   ],
   "fish_green_outline": [
    3,
    12,
    58,
-   42
+   42,
+   0.478
   ],
   "fish_grey": [
    5,
    21,
    54.5,
-   20.5
+   20.5,
+   0.705
   ],
   "fish_grey_long_a": [
    15.5,
    21,
    48.5,
-   20.5
+   20.5,
+   0.699
   ],
   "fish_grey_long_a_outline": [
    13.5,
    19,
    50.5,
-   24.5
+   24.5,
+   0.657
   ],
   "fish_grey_long_b": [
    0,
    21,
    48.5,
-   19
+   19,
+   0.716
   ],
   "fish_grey_long_b_outline": [
    0,
    19,
    50.5,
-   23
+   23,
+   0.666
   ],
   "fish_grey_outline": [
    3,
    19,
    58.5,
-   24.5
+   24.5,
+   0.655
   ],
   "fish_orange": [
    5,
    17.5,
    54,
-   29
+   29,
+   0.642
   ],
   "fish_orange_outline": [
    3,
    15.5,
    58,
-   33
+   33,
+   0.589
   ],
   "fish_pink": [
    12.5,
    20.5,
    39,
-   23
+   23,
+   0.677
   ],
   "fish_pink_outline": [
    10.5,
    18.5,
    43,
-   27
+   27,
+   0.604
   ],
   "fish_red": [
    4,
    10,
    56,
-   44
+   44,
+   0.442
   ],
   "fish_red_outline": [
    2,
    8,
    60,
-   48
+   48,
+   0.411
   ],
   "rock_a": [
    5.5,
    34,
    53,
-   30
+   30,
+   0.747
   ],
   "rock_b": [
    6.5,
    32,
    51,
-   32
+   32,
+   0.747
   ],
   "seaweed_grass_a": [
    7,
    6.5,
    47,
-   57.5
+   57.5,
+   0.521
   ],
   "seaweed_grass_b": [
    19.5,
    19,
    25,
-   45
+   45,
+   0.534
   ],
   "seaweed_green_a": [
    9.5,
    7,
    44.5,
-   57
+   57,
+   0.524
   ],
   "seaweed_green_b": [
    19.5,
    24,
    26.5,
-   40
+   40,
+   0.52
   ],
   "seaweed_green_c": [
    15,
    22,
    35,
-   42
+   42,
+   0.513
   ],
   "seaweed_green_d": [
    20,
    29.5,
    28.5,
-   34.5
+   34.5,
+   0.511
   ],
   "seaweed_orange_a": [
    17.5,
    35,
    29,
-   29
+   29,
+   0.631
   ],
   "seaweed_orange_b": [
    11.5,
    28.5,
    41,
-   35.5
+   35.5,
+   0.645
   ],
   "seaweed_pink_a": [
    9.5,
    7,
    44.5,
-   57
+   57,
+   0.701
   ],
   "seaweed_pink_b": [
    19.5,
    24,
    26.5,
-   40
+   40,
+   0.698
   ],
   "seaweed_pink_c": [
    15,
    22,
    35,
-   42
+   42,
+   0.693
   ],
   "seaweed_pink_d": [
    20,
    29.5,
    28.5,
-   34.5
+   34.5,
+   0.691
   ],
   "terrain_dirt_a": [
    0,
    0,
    64,
-   64
+   64,
+   0.555
   ],
   "terrain_dirt_b": [
    0,
    0,
    64,
-   64
+   64,
+   0.555
   ],
   "terrain_dirt_c": [
    0,
    0,
    64,
-   64
+   64,
+   0.563
   ],
   "terrain_dirt_d": [
    0,
    0,
    64,
-   64
+   64,
+   0.561
   ],
   "terrain_dirt_top_a": [
    0,
    0,
    64,
-   64
+   64,
+   0.56
   ],
   "terrain_dirt_top_b": [
    0,
    0,
    64,
-   64
+   64,
+   0.56
   ],
   "terrain_dirt_top_c": [
    0,
    0,
    64,
-   64
+   64,
+   0.56
   ],
   "terrain_dirt_top_d": [
    0,
    0,
    64,
-   64
+   64,
+   0.559
   ],
   "terrain_dirt_top_e": [
    0,
    4,
    64,
-   60
+   60,
+   0.562
   ],
   "terrain_dirt_top_f": [
    0,
    0,
    64,
-   64
+   64,
+   0.559
   ],
   "terrain_dirt_top_g": [
    0,
    0,
    64,
-   64
+   64,
+   0.561
   ],
   "terrain_dirt_top_h": [
    0,
    0,
    64,
-   64
+   64,
+   0.558
   ],
   "terrain_sand_a": [
    0,
    0,
    64,
-   64
+   64,
+   0.876
   ],
   "terrain_sand_b": [
    0,
    0,
    64,
-   64
+   64,
+   0.876
   ],
   "terrain_sand_c": [
    0,
    0,
    64,
-   64
+   64,
+   0.868
   ],
   "terrain_sand_d": [
    0,
    0,
    64,
-   64
+   64,
+   0.859
   ],
   "terrain_sand_top_a": [
    0,
    0,
    64,
-   64
+   64,
+   0.879
   ],
   "terrain_sand_top_b": [
    0,
    0,
    64,
-   64
+   64,
+   0.878
   ],
   "terrain_sand_top_c": [
    0,
    0,
    64,
-   64
+   64,
+   0.879
   ],
   "terrain_sand_top_d": [
    0,
    0,
    64,
-   64
+   64,
+   0.878
   ],
   "terrain_sand_top_e": [
    0,
    4,
    64,
-   60
+   60,
+   0.88
   ],
   "terrain_sand_top_f": [
    0,
    0,
    64,
-   64
+   64,
+   0.878
   ],
   "terrain_sand_top_g": [
    0,
    0,
    64,
-   64
+   64,
+   0.878
   ],
   "terrain_sand_top_h": [
    0,
    0,
    64,
-   64
+   64,
+   0.878
   ]
  },
  "species": [

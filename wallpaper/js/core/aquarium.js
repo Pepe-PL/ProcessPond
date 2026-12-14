@@ -9,7 +9,7 @@
  *   aq.resize(cssWidth, cssHeight)
  *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind? }] })
  *   aq.setCpu(0..1)
- *   aq.setOptions({ maxFish, showPlankton, renderScale, waterColor })
+ *   aq.setOptions({ maxFish, showPlankton, renderScale, waterColor, colors: { game, app, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
  *   aq.setHighlight(creature)  // outline the hovered creature
@@ -17,7 +17,9 @@
 (function (PP) {
   'use strict';
 
-  const DEFAULTS = { maxFish: 60, showPlankton: true, renderScale: 1, waterColor: '#2a8ccf' };
+  // One colour per process kind: every game, every app and all system plankton look alike.
+  const DEFAULT_COLORS = { game: '#e5383b', app: '#ffb020', system: '#7ff5d0' };
+  const DEFAULTS = { maxFish: 60, showPlankton: true, renderScale: 1, waterColor: '#2a8ccf', colors: DEFAULT_COLORS };
 
   function Aquarium(canvas, opts) {
     opts = opts || {};
@@ -27,6 +29,7 @@
     this.sprites = new PP.Sprites(opts.assets);
     this.env = new PP.Environment(this.sprites, opts.assets.decor);
     this.options = Object.assign({}, DEFAULTS, opts.options || {});
+    this.options.colors = Object.assign({}, DEFAULT_COLORS, (opts.options || {}).colors);
     this.fish = [];       // sorted by depth, far -> near
     this.plankton = [];
     this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byPid: new Map() };
@@ -68,6 +71,7 @@
   Aquarium.prototype.setOptions = function (o) {
     const prev = this.options;
     this.options = Object.assign({}, prev, o);
+    if (o.colors) this.options.colors = Object.assign({}, prev.colors, o.colors); // the sprite cache keys include the colour
     if (o.waterColor && o.waterColor !== prev.waterColor) {
       this.env.setWaterColor(o.waterColor);
       this.sprites.setTint(this.env.hazeTint());
@@ -140,7 +144,7 @@
         this.fish.push(c);
         addedFish = true;
       } else {
-        c = new PP.Plankton(d.p, world, isNew);
+        c = new PP.Plankton(d.p, world, isNew, d.kind);
         this.plankton.push(c);
       }
       byPid.set(pid, c);
@@ -188,7 +192,8 @@
     ctx.setTransform(s, 0, 0, s, 0, 0);
     ctx.imageSmoothingEnabled = true;
     this.env.drawBack(ctx);
-    this.env.drawPlankton(ctx, this.plankton);
+    const colors = this.options.colors;
+    this.env.drawPlankton(ctx, this.plankton, colors);
 
     const sprites = this.sprites;
     for (let i = 0; i < this.fish.length; i++) {
@@ -197,7 +202,7 @@
       const face = Math.abs(f.face) < 0.12 ? (f.face < 0 ? -0.12 : 0.12) : f.face;
       const amp = L * (f.sp.h / f.sp.w) * 0.05 * f.sp.wiggle;
       // The hovered fish is drawn with the pack's outlined variant.
-      sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight);
+      sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight, colors[f.kind] || colors.app);
     }
 
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);
