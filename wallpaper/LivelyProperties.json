@@ -1,0 +1,44 @@
+{
+  "fps": {
+    "type": "slider",
+    "text": "Klatki na sekundę / Frames per second",
+    "value": 30,
+    "min": 10,
+    "max": 60,
+    "step": 5
+  },
+  "renderScale": {
+    "type": "dropdown",
+    "text": "Jakość renderowania / Render scale",
+    "value": 0,
+    "items": ["100%", "75%", "50%"]
+  },
+  "maxFish": {
+    "type": "slider",
+    "text": "Maks. liczba ryb / Max fish",
+    "value": 60,
+    "min": 5,
+    "max": 150,
+    "step": 5
+  },
+  "showTooltips": {
+    "type": "checkbox",
+    "text": "Dymek po najechaniu myszą / Hover tooltip",
+    "value": true
+  },
+  "showPlankton": {
+    "type": "checkbox",
+    "text": "Procesy systemowe jako plankton / System processes as plankton",
+    "value": true
+  },
+  "useLivelyCpu": {
+    "type": "checkbox",
+    "text": "Prawdziwe CPU z Lively / Real CPU load from Lively",
+    "value": true
+  },
+  "waterColor": {
+    "type": "color",
+    "text": "Kolor wody / Water colour",
+    "value": "#2a8ccf"
+  }
+}

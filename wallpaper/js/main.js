@@ -1,0 +1,179 @@
+/*
+ * Wires everything together for the wallpaper page:
+ *   data source -> aquarium, frame loop, pause when hidden, tooltip, Lively settings.
+ * For a Tauri build only this file (and the source) needs a counterpart;
+ * js/core stays the same.
+ *
+ * URL parameters (handy in a browser):
+ *   ?fps=30    frame-rate cap
+ *   ?scale=1   render scale (0.5 .. 1)
+ *   ?seed=42   repeatable fake data
+ *   ?lang=en   tooltip language (pl/en; default from the browser)
+ */
+(function (PP) {
+  'use strict';
+
+  const params = new URLSearchParams(location.search);
+  const num = (v, d) => (v !== null && v !== '' && isFinite(Number(v)) ? Number(v) : d);
+  const lang = (params.get('lang') || navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en';
+
+  const TEXT = {
+    pl: { game: 'gra · drapieżnik', app: 'aplikacja', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)',
+          noSprites: 'Brak grafik: uruchom node tools/kenney-import.mjs (zobacz README).' },
+    en: { game: 'game · predator', app: 'application', system: 'system process · plankton', demoted: 'plankton (fish limit)',
+          noSprites: 'Graphics missing: run node tools/kenney-import.mjs (see README).' },
+  };
+  const t = TEXT[lang];
+
+  const settings = {
+    fps: num(params.get('fps'), 30),
+    renderScale: Math.max(0.25, Math.min(1, num(params.get('scale'), 1))),
+    maxFish: 60,
+    showTooltips: true,
+    showPlankton: true,
+    useLivelyCpu: true,
+    waterColor: '#2a8ccf',
+  };
+
+  const canvas = document.getElementById('pond');
+  const tip = document.getElementById('tooltip');
+
+  const assets = PP.ASSETS;
+  if (!assets || !assets.species || !assets.species.length) {
+    document.body.insertAdjacentHTML('beforeend', '<p class="error">' + t.noSprites + '</p>');
+    return;
+  }
+
+  const aquarium = new PP.Aquarium(canvas, {
+    assets,
+    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, waterColor: settings.waterColor },
+  });
+
+  const source = PP.sources.create('fake', { seed: params.has('seed') ? num(params.get('seed'), 1) : undefined });
+
+  // ------------------------------------------------------------------ data
+  let livelyCpuAt = -1e9;
+  function onSnapshot(snap) {
+    aquarium.applySnapshot(snap);
+    const livelyCpuFresh = settings.useLivelyCpu && performance.now() - livelyCpuAt < 5000;
+    if (typeof snap.cpu === 'number' && !livelyCpuFresh) aquarium.setCpu(snap.cpu);
+  }
+
+  // ------------------------------------------------------------------ loop
+  const loop = PP.createLoop(tick, settings.fps);
+
+  function tick(dt, now) {
+    aquarium.frame(dt);
+    if (pointer.inside && now - pointer.lastHit > 200) updateHover(now);
+  }
+
+  // ------------------------------------------------------------------ pause / resume
+  let ready = false;
+  let livelyPaused = false;
+  function updateRunning() {
+    const run = ready && !document.hidden && !livelyPaused;
+    if (run && !loop.running) {
+      loop.start();
+      source.start(onSnapshot);
+    } else if (!run && loop.running) {
+      loop.stop();
+      source.stop();
+      hideTooltip();
+    }
+  }
+  document.addEventListener('visibilitychange', updateRunning);
+
+  // ------------------------------------------------------------------ size
+  let resizeTimer = 0;
+  function fit() { aquarium.resize(window.innerWidth, window.innerHeight); }
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fit, 150);
+  });
+
+  // ------------------------------------------------------------------ hover tooltip
+  const pointer = { x: 0, y: 0, inside: false, lastHit: 0 };
+  let tipFor = null, tipRam = -1;
+
+  window.addEventListener('mousemove', (e) => {
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true;
+    const now = performance.now();
+    if (now - pointer.lastHit > 40) updateHover(now);
+    else if (tipFor) placeTooltip();
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { pointer.inside = false; hideTooltip(); });
+
+  function updateHover(now) {
+    pointer.lastHit = now;
+    const c = settings.showTooltips && loop.running ? aquarium.hitTest(pointer.x, pointer.y) : null;
+    aquarium.setHighlight(c);
+    if (!c) { hideTooltip(); return; }
+    if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05) {
+      tipFor = c; tipRam = c.ramMB;
+      const kind = c.type === 'plankton' && c.kind !== 'system' ? t.demoted : t[c.kind] || c.kind;
+      const species = c.type === 'fish' ? (lang === 'pl' ? c.sp.pl : c.sp.en) : '';
+      tip.innerHTML = '';
+      const b = document.createElement('b'); b.textContent = c.name;
+      const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB);
+      const l2 = document.createElement('div'); l2.className = 'meta';
+      l2.textContent = 'PID ' + c.pid + ' · ' + kind + (species ? ' · ' + species : '');
+      tip.append(b, l1, l2);
+    }
+    tip.hidden = false;
+    placeTooltip();
+  }
+
+  function placeTooltip() {
+    const pad = 14;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = pointer.x + pad, y = pointer.y + pad;
+    if (x + w > window.innerWidth - 4) x = pointer.x - w - pad;
+    if (y + h > window.innerHeight - 4) y = pointer.y - h - pad;
+    tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  function hideTooltip() {
+    if (!tip.hidden) tip.hidden = true;
+    tipFor = null;
+    aquarium.setHighlight(null);
+  }
+
+  function formatRam(mb) {
+    if (mb >= 1024) return (mb / 1024).toFixed(mb >= 10240 ? 0 : 1) + ' GB';
+    if (mb >= 10) return Math.round(mb) + ' MB';
+    return mb.toFixed(1) + ' MB';
+  }
+
+  // ------------------------------------------------------------------ settings (Lively or console)
+  function applySetting(name, value) {
+    if (!(name in settings)) return;
+    settings[name] = value;
+    switch (name) {
+      case 'fps': loop.setFps(Number(value)); break;
+      case 'renderScale': aquarium.setOptions({ renderScale: Number(value) || 1 }); break;
+      case 'maxFish': aquarium.setOptions({ maxFish: Math.max(1, Math.round(Number(value))) }); break;
+      case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
+      case 'waterColor': aquarium.setOptions({ waterColor: String(value) }); break;
+      case 'showTooltips': if (!value) hideTooltip(); break;
+      case 'useLivelyCpu': if (!value) livelyCpuAt = -1e9; break;
+    }
+    if (!loop.running && ready) aquarium.render(); // keep the still image in sync while paused
+  }
+
+  PP.lively.on('property', (p) => applySetting(p.name, p.value));
+  PP.lively.on('pause', (paused) => { livelyPaused = paused; updateRunning(); });
+  PP.lively.on('system', (s) => {
+    if (settings.useLivelyCpu && typeof s.cpu === 'number') {
+      livelyCpuAt = performance.now();
+      aquarium.setCpu(s.cpu);
+    }
+  });
+
+  // ------------------------------------------------------------------ start
+  PP.app = { aquarium, source, loop, settings, applySetting };
+  aquarium.ready().then(() => {
+    fit();
+    ready = true;
+    updateRunning();
+  });
+})(window.ProcessPond = window.ProcessPond || {});

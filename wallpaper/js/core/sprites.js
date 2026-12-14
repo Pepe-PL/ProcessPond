@@ -1,0 +1,154 @@
+/*
+ * Sprites from the Kenney Fish Pack (SVG, see assets/kenney/manifest.js).
+ *  - every image sits in a 64×64 cell; the manifest stores its visible bounds
+ *  - a species is one or more cells side by side (the eel is two)
+ *  - SVGs are rasterized once per size into small canvases (cache), so drawing a
+ *    frame only copies bitmaps; sizes snap to ~12% steps to keep the cache small
+ *  - fish are drawn in vertical strips shifted along a wave (tail on the left,
+ *    head on the right stays still)
+ */
+(function (PP) {
+  'use strict';
+
+  const SIZE_STEP = Math.log(1.12);
+  const DEPTH_LEVELS = 3;
+  const DEPTH_ALPHA = [0, 0.3, 0.55];
+
+  function Sprites(assets) {
+    this.assets = assets;
+    this.cell = assets.cell;
+    this.images = new Map();   // name -> HTMLImageElement
+    this.cache = new Map();    // key -> canvas
+    this.tint = '#9fd3ea';
+    // Frame of each species: union of its parts and outline parts, in cell units.
+    for (const sp of assets.species) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const list of [sp.parts, sp.outline]) {
+        list.forEach((name, i) => {
+          const b = assets.images[name];
+          x0 = Math.min(x0, b[0] + i * this.cell); y0 = Math.min(y0, b[1]);
+          x1 = Math.max(x1, b[0] + b[2] + i * this.cell); y1 = Math.max(y1, b[1] + b[3]);
+        });
+      }
+      sp.frame = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      sp.w = sp.frame.w;
+      sp.h = sp.frame.h;
+    }
+  }
+
+  Sprites.prototype.load = function () {
+    const names = Object.keys(this.assets.images);
+    return Promise.all(names.map((name) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => { this.images.set(name, img); resolve(); };
+      img.onerror = () => { console.warn('ProcessPond: missing sprite', name); resolve(); };
+      img.src = this.assets.base + name + '.svg';
+    })));
+  };
+
+  Sprites.prototype.setTint = function (color) {
+    if (color !== this.tint) { this.tint = color; this.cache.clear(); }
+  };
+
+  Sprites.prototype.clearCache = function () { this.cache.clear(); };
+
+  function bucketOf(px) { return Math.max(1, Math.round(Math.log(Math.max(px, 2)) / SIZE_STEP)); }
+  function sizeOf(bucket) { return Math.exp(bucket * SIZE_STEP); }
+
+  /** Mixes the depth haze into the opaque pixels of a canvas. */
+  Sprites.prototype.haze = function (ctx, w, h, alpha) {
+    if (!alpha) return;
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = this.tint;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  };
+
+  /** Cached canvas of species `sp`, ~`w` px wide, tinted for depth z (0 near .. 1 far). */
+  Sprites.prototype.getFish = function (sp, w, z, outline) {
+    const bucket = bucketOf(w);
+    const level = Math.min(DEPTH_LEVELS - 1, Math.floor(z * DEPTH_LEVELS));
+    const key = 'f|' + sp.id + '|' + bucket + '|' + level + (outline ? '|o' : '');
+    let c = this.cache.get(key);
+    if (c) return c;
+    const f = sp.frame;
+    const s = sizeOf(bucket) / f.w;                  // px per cell unit
+    c = document.createElement('canvas');
+    c.width = Math.max(2, Math.ceil(f.w * s));
+    c.height = Math.max(2, Math.ceil(f.h * s));
+    const ctx = c.getContext('2d');
+    const list = outline ? sp.outline : sp.parts;
+    for (let i = 0; i < list.length; i++) {
+      const img = this.images.get(list[i]);
+      // Parts overlap by 1 px so no seam shows where the eel's two cells meet.
+      if (img) ctx.drawImage(img, (i * this.cell - f.x) * s - i, -f.y * s, this.cell * s + 1, this.cell * s);
+    }
+    this.haze(ctx, c.width, c.height, DEPTH_ALPHA[level]);
+    this.cache.set(key, c);
+    return c;
+  };
+
+  /**
+   * Cached canvas of a decoration image, cropped to its visible bounds,
+   * `px` pixels per 64-unit cell. Returns { canvas, b } (b = bounds in cell units).
+   */
+  Sprites.prototype.getImage = function (name, cellPx, full) {
+    const key = 'i|' + name + '|' + Math.round(cellPx * 4) + (full ? '|f' : '');
+    let c = this.cache.get(key);
+    if (c) return c;
+    const img = this.images.get(name);
+    const b = full ? [0, 0, this.cell, this.cell] : this.assets.images[name];
+    if (!img || !b) return null;
+    const s = cellPx / this.cell;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(b[2] * s));
+    canvas.height = Math.max(1, Math.ceil(b[3] * s));
+    canvas.getContext('2d').drawImage(img, -b[0] * s, -b[1] * s, this.cell * s, this.cell * s);
+    c = { canvas, b, s };
+    this.cache.set(key, c);
+    return c;
+  };
+
+  /** The raw SVG image (for one-off drawing into the cached background). */
+  Sprites.prototype.image = function (name) { return this.images.get(name) || null; };
+
+  /**
+   * Draws a fish centred at (x, y), `w` px long.
+   * facing: 1 = right, -1 = left (values in between squeeze the sprite while turning).
+   * phase: tail-wave phase; amp: wave amplitude in px; tilt: body angle in radians.
+   */
+  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline) {
+    const c = this.getFish(sp, w, z, outline);
+    const h = w * sp.h / sp.w;
+    ctx.save();
+    ctx.translate(x, y);
+    if (tilt) ctx.rotate(tilt * (facing < 0 ? -1 : 1));
+    ctx.scale(facing, 1);
+    if (alpha < 1) ctx.globalAlpha = alpha;
+
+    const strips = w < 50 || amp < 0.4 ? 1 : w < 120 ? 4 : 7;
+    if (strips === 1) {
+      ctx.drawImage(c, -w / 2, -h / 2, w, h);
+    } else {
+      // Built from the head (right) back to the tail (left). Strip 0 is the tail.
+      // A small vertical wave plus the tail narrowing and widening as it swings
+      // toward and away from the viewer reads as swimming.
+      const sx = c.width / strips;
+      const dx = w / strips;
+      let right = w / 2;
+      for (let i = strips - 1; i >= 0; i--) {
+        const k = 1 - (i + 0.5) / strips;          // 0 at the head, ~1 at the tail
+        const off = Math.sin(phase - i * 0.9) * amp * k * k;
+        const width = dx * (1 - 0.22 * k * k * (0.5 + 0.5 * Math.cos(phase - i * 0.9)));
+        ctx.drawImage(c, i * sx, 0, sx + 0.5, c.height,
+          right - width - 0.3, -h / 2 + off, width + 0.6, h);
+        right -= width;
+      }
+    }
+    ctx.restore();
+  };
+
+  PP.Sprites = Sprites;
+})(window.ProcessPond = window.ProcessPond || {});

@@ -1,0 +1,43 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1d5f8c;
+  font: 13px/1.35 "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#pond {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+#tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(4, 24, 36, 0.86);
+  border: 1px solid rgba(160, 230, 255, 0.35);
+  color: #e3f6ff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  will-change: transform;
+}
+#tooltip[hidden] { display: none; }
+#tooltip b { font-size: 14px; font-weight: 600; }
+#tooltip .ram { font-size: 18px; font-weight: 300; color: #9fe7ff; }
+#tooltip .meta { font-size: 11px; opacity: 0.7; }
+
+.error {
+  position: fixed;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+  color: #ffd2c2;
+}

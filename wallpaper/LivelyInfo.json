@@ -1,0 +1,16 @@
+{
+  "AppVersion": "2.1.0.0",
+  "Title": "Akwarium procesów / Process Pond",
+  "Thumbnail": null,
+  "Preview": null,
+  "Desc": "Każda ryba to uruchomiony program: rozmiar = RAM, gry to drapieżniki, procesy systemowe to plankton, CPU porusza wodą. / Every fish is a running program: size = RAM, games are predators, system processes are plankton, CPU stirs the water.",
+  "Author": "Patryk Powirski",
+  "License": "TBD",
+  "Contact": "",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--pause-event true --system-information",
+  "IsAbsolutePath": false,
+  "Tags": ["aquarium", "fish", "processes", "system", "monitor"],
+  "Version": 1
+}

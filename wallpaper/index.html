@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akwarium procesów / Process Pond</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="pond"></canvas>
+<div id="tooltip" hidden></div>
+
+<!-- Plain scripts (no ES modules) so the page also works from file:// and in Lively. Order matters. -->
+<script src="assets/kenney/manifest.js"></script>
+<script src="js/core/loop.js"></script>
+<script src="js/core/species.js"></script>
+<script src="js/core/sprites.js"></script>
+<script src="js/core/fish.js"></script>
+<script src="js/core/environment.js"></script>
+<script src="js/core/hover.js"></script>
+<script src="js/core/aquarium.js"></script>
+<script src="js/data/source.js"></script>
+<script src="js/data/fake-source.js"></script>
+<script src="js/platform/lively.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
