@@ -15,13 +15,22 @@
     ['Code.exe', 80, 700, 4], ['Discord.exe', 90, 350, 3], ['Spotify.exe', 60, 300, 2],
     ['explorer.exe', 80, 200, 1], ['Teams.exe', 150, 600, 2], ['OUTLOOK.EXE', 150, 400, 1],
     ['WINWORD.EXE', 120, 350, 1], ['EXCEL.EXE', 100, 500, 1], ['steam.exe', 80, 200, 1],
-    ['steamwebhelper.exe', 40, 250, 3], ['obs64.exe', 200, 500, 1], ['Notepad.exe', 15, 60, 1],
+    ['obs64.exe', 200, 500, 1], ['Notepad.exe', 15, 60, 1],
     ['WindowsTerminal.exe', 40, 120, 1], ['pwsh.exe', 40, 120, 2], ['node.exe', 40, 400, 2],
     ['python.exe', 20, 300, 2], ['Photoshop.exe', 800, 3500, 1], ['blender.exe', 300, 2500, 1],
     ['Figma.exe', 150, 600, 2], ['Slack.exe', 100, 400, 2], ['Telegram.exe', 60, 250, 1],
     ['vlc.exe', 30, 150, 1], ['7zFM.exe', 10, 40, 1], ['Lively.exe', 60, 180, 1],
     ['Docker Desktop.exe', 150, 400, 1], ['idea64.exe', 600, 2500, 1], ['devenv.exe', 400, 1800, 1],
     ['Obsidian.exe', 80, 300, 1], ['KeePassXC.exe', 30, 90, 1], ['Zoom.exe', 120, 450, 1],
+  ];
+
+  // Programs without a window: updaters, sync clients, helpers, vendor services.
+  // name, RAM range, copies
+  const BACKGROUND = [
+    ['OneDrive.exe', 40, 160, 1], ['steamwebhelper.exe', 40, 250, 3], ['GoogleDriveFS.exe', 60, 220, 2],
+    ['nvcontainer.exe', 20, 70, 2], ['NVIDIA Share.exe', 40, 120, 1], ['RtkAudUService64.exe', 5, 15, 1],
+    ['lghub_agent.exe', 40, 130, 1], ['PowerToys.exe', 40, 120, 1], ['Everything.exe', 20, 90, 1],
+    ['crashpad_handler.exe', 2, 8, 2], ['AdobeUpdateService.exe', 5, 20, 1], ['Dropbox.exe', 80, 260, 1],
   ];
 
   const GAMES = [
@@ -82,6 +91,7 @@
 
   FakeProcessSource.prototype.init = function () {
     for (const [name, lo, hi, n] of SYSTEM) for (let i = 0; i < n; i++) this.add(name, lo, hi, 'system');
+    for (const [name, lo, hi, n] of BACKGROUND) if (this.rand() < 0.7) for (let i = 0; i < n; i++) this.add(name, lo, hi, 'background');
     this.add('explorer.exe', 80, 200, 'app');
     const count = 16 + Math.floor(this.rand() * 6);
     for (let i = 0; i < count; i++) this.spawnApp();
@@ -146,6 +156,12 @@
         this.killRandom('system');
         const [name, lo, hi] = SYSTEM[9 + Math.floor(this.rand() * (SYSTEM.length - 9))];
         this.add(name, lo, hi, 'system');
+        // ...and so do background helpers (an updater starts, a helper quits).
+        if (this.rand() < 0.5) {
+          this.killRandom('background');
+          const [bn, blo, bhi] = BACKGROUND[Math.floor(this.rand() * BACKGROUND.length)];
+          this.add(bn, blo, bhi, 'background');
+        }
       } else {
         // Someone opened a heavy tab or project: one app grows a lot.
         const list = this.procs.filter((p) => p.kind === 'app');

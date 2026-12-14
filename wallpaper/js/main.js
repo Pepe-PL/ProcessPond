@@ -18,9 +18,9 @@
   const lang = (params.get('lang') || navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en';
 
   const TEXT = {
-    pl: { game: 'gra · drapieżnik', app: 'aplikacja', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)',
+    pl: { game: 'gra · drapieżnik', app: 'aplikacja', background: 'proces w tle', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)',
           noSprites: 'Brak grafik: uruchom node tools/kenney-import.mjs (zobacz README).' },
-    en: { game: 'game · predator', app: 'application', system: 'system process · plankton', demoted: 'plankton (fish limit)',
+    en: { game: 'game · predator', app: 'application', background: 'background process', system: 'system process · plankton', demoted: 'plankton (fish limit)',
           noSprites: 'Graphics missing: run node tools/kenney-import.mjs (see README).' },
   };
   const t = TEXT[lang];
@@ -34,10 +34,21 @@
     useLivelyCpu: true,
     waterColor: '#2a8ccf',
     gameColor: '#e5383b',
-    appColor: '#ffb020',
+    gameColor2: '#d6337f',
+    appColor: '#ffc21a',
+    appColor2: '#52c95a',
+    backgroundColor: '#c792ff',
+    backgroundColor2: '#7d8cff',
     systemColor: '#7ff5d0',
+    systemColor2: '#8ac8ff',
   };
-  const kindColors = () => ({ game: settings.gameColor, app: settings.appColor, system: settings.systemColor });
+  // Colour range [from, to] per process kind.
+  const kindColors = () => ({
+    game: [settings.gameColor, settings.gameColor2],
+    app: [settings.appColor, settings.appColor2],
+    background: [settings.backgroundColor, settings.backgroundColor2],
+    system: [settings.systemColor, settings.systemColor2],
+  });
 
   const canvas = document.getElementById('pond');
   const tip = document.getElementById('tooltip');
@@ -121,7 +132,7 @@
       const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB);
       const l2 = document.createElement('div'); l2.className = 'meta';
       const dot = document.createElement('span'); dot.className = 'dot';
-      dot.style.background = kindColors()[c.kind] || settings.appColor;
+      dot.style.background = aquarium.colorOf(c);
       l2.append(dot, 'PID ' + c.pid + ' · ' + kind + (species ? ' · ' + species : ''));
       tip.append(b, l1, l2);
     }
@@ -161,6 +172,8 @@
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'waterColor': aquarium.setOptions({ waterColor: String(value) }); break;
       case 'gameColor': case 'appColor': case 'systemColor':
+      case 'gameColor2': case 'appColor2': case 'systemColor2':
+      case 'backgroundColor': case 'backgroundColor2':
         aquarium.setOptions({ colors: kindColors() }); tipFor = null; break;
       case 'showTooltips': if (!value) hideTooltip(); break;
       case 'useLivelyCpu': if (!value) livelyCpuAt = -1e9; break;

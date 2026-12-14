@@ -36,6 +36,38 @@
   }
   function pick(r, list) { return list[Math.floor(r() * list.length)]; }
 
+  /**
+   * Top tiles whose left and right edges sit at the same height, so a row of them
+   * forms one unbroken wavy line. In the Kenney pack the c and d variants meet the
+   * cell edge 2 units lower than the others, so mixing them in leaves visible steps.
+   */
+  function seamless(list) { return list.filter((n) => !/_top_[cd]$/.test(n)); }
+
+  /** A row of n tiles from `list`, never the same tile twice in a row. */
+  function chain(r, list, n) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      let t;
+      do { t = pick(r, list); } while (list.length > 1 && t === out[i - 1]);
+      out.push(t);
+    }
+    return out;
+  }
+
+  /**
+   * A fill row: mostly the plain tiles (a, b), now and then a starfish or a shell
+   * (c, d), but never two of those next to each other.
+   */
+  function fillRow(r, list, n, chance) {
+    const plain = list.slice(0, 2), extra = list.slice(2);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const prevExtra = extra.indexOf(out[i - 1]) >= 0;
+      out.push(!prevExtra && extra.length && r() < chance ? pick(r, extra) : pick(r, plain));
+    }
+    return out;
+  }
+
   function Environment(sprites, decor) {
     this.sprites = sprites;
     this.decor = decor;
@@ -109,7 +141,7 @@
     // Tile size follows the screen height: ~92 px at 1080p.
     this.tile = Math.max(40, Math.min(160, Math.round(h * 0.085)));
     const T = this.tile;
-    this.sandY = h - 2 * T;
+    this.sandY = h - 2.5 * T;
     const r = rng(1234);
 
     this.vents = [r() * 0.25 + 0.08, r() * 0.2 + 0.45, r() * 0.2 + 0.75].map((v) => v * w);
@@ -121,7 +153,7 @@
       this.weeds.push({
         name: pick(r, this.decor.weeds),
         x: (i + 0.15 + r() * 0.7) / n * w,
-        y: this.sandY + T * (0.35 + r() * 0.5),
+        y: this.sandY + T * (0.35 + r() * 0.95),          // lower on screen = nearer
         size: T * (1.2 + r() * 0.9),
         ph: r() * TAU,
         f: 0.5 + r() * 0.5,
@@ -199,24 +231,35 @@
     g.drawImage(layer, 0, 0);
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
 
-    // 3. Sand: wavy top row, then fill (sometimes with a starfish or a shell).
+    // 3. Sand from the pack's tiles: an unbroken wavy top row, then fill rows.
+    //    Starfish and shells only go where the dirt bank won't hide them.
     const sandY = this.sandY;
+    const dirtY = h - T * 0.7;
     for (let y = sandY + T; y < h; y += T) {
-      for (let i = 0; i < cols; i++) this.blit(g, r() < 0.85 ? d.sand[0] : pick(r, d.sand), i * T, y, T);
+      const tiles = fillRow(r, d.sand, cols, y + T * 0.75 < dirtY ? 0.12 : 0);
+      for (let i = 0; i < cols; i++) this.blit(g, tiles[i], i * T, y, T);
     }
-    for (let i = 0; i < cols; i++) this.blit(g, pick(r, d.sandTop), i * T, sandY, T);
+    const top = chain(r, seamless(d.sandTop), cols);
+    for (let i = 0; i < cols; i++) this.blit(g, top[i], i * T, sandY, T);
 
-    // 4. Rocks resting on the sand.
-    const rocks = Math.max(2, Math.round(w / (T * 6)));
-    for (let i = 0; i < rocks; i++) {
-      this.stand(g, pick(r, d.rocks), (i + 0.2 + r() * 0.6) / rocks * w, sandY + T * (0.45 + r() * 0.3), T * (0.9 + r() * 0.7), r() < 0.5);
+    // 4. Rocks resting on the sand, in small clusters (a big one, sometimes a small one beside it).
+    const groups = Math.max(2, Math.round(w / (T * 5)));
+    for (let i = 0; i < groups; i++) {
+      const cx = (i + 0.2 + r() * 0.6) / groups * w;
+      const depth = r();                                   // 0 far .. 1 near
+      const base = sandY + T * (0.5 + depth * 0.9);
+      const size = T * (0.8 + depth * 0.5 + r() * 0.3);
+      const flip = r() < 0.5;
+      if (r() < 0.6) this.stand(g, pick(r, d.rocks), cx + (flip ? -1 : 1) * size * 0.5, base + T * 0.1, size * 0.55, !flip);
+      this.stand(g, pick(r, d.rocks), cx, base, size, flip);
     }
 
-    // 5. Dirt band in front, at the very bottom.
-    const dirtY = h - T * 0.85;
-    for (let i = 0; i < cols; i++) this.blit(g, pick(r, d.dirtTop), i * T, dirtY, T);
+    // 5. Dirt bank in front, at the very bottom: also an unbroken top line.
+    const dirtTop = chain(r, seamless(d.dirtTop), cols);
+    for (let i = 0; i < cols; i++) this.blit(g, dirtTop[i], i * T, dirtY, T);
     for (let y = dirtY + T; y < h; y += T) {
-      for (let i = 0; i < cols; i++) this.blit(g, pick(r, d.dirt), i * T, y, T);
+      const tiles = fillRow(r, d.dirt, cols, 0.1);
+      for (let i = 0; i < cols; i++) this.blit(g, tiles[i], i * T, y, T);
     }
 
     // 6. Soft vignette.
@@ -326,11 +369,11 @@
     ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
   };
 
-  /** Plankton glows in the colour of its process kind (system, or apps over the fish limit). */
-  Environment.prototype.drawPlankton = function (ctx, list, colors) {
+  /** Plankton glows in the colour of its process (colorOf(p) gives a '#rrggbb'). */
+  Environment.prototype.drawPlankton = function (ctx, list, colorOf) {
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
-      const hex = colors[p.kind] || colors.system;
+      const hex = colorOf(p);
       let g = this.glows.get(hex);
       if (!g) { g = makeGlowSprite(hex); this.glows.set(hex, g); }
       const s = p.r * 7 * (1 - p.z * 0.3);

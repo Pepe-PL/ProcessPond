@@ -12,7 +12,8 @@
  * @property {number} pid      Process id (unique while the process lives).
  * @property {string} name     Executable name, e.g. "chrome.exe".
  * @property {number} ramMB    Memory use in MB (working set or private bytes).
- * @property {('game'|'system'|'app')=} kind  Optional; guessed from the name when missing.
+ * @property {('game'|'system'|'app'|'background')=} kind  Optional; guessed from the name when missing.
+ *   'background' = a process without a visible window (updaters, sync clients, helpers).
  *
  * @typedef {Object} Snapshot
  * @property {number} time            Timestamp in ms.

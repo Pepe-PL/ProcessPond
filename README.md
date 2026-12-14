@@ -14,8 +14,9 @@ Każda ryba w akwarium to uruchomiony program na komputerze.
 | Zużycie RAM przez proces | wielkość ryby: ok. 20 px przy 10 MB, 110 px przy 200 MB, 340 px przy 8 GB (ekran 1080p) |
 | Nowy proces | mały narybek wpływa zza krawędzi i rośnie |
 | Zamknięty proces | ryba spokojnie odpływa poza ekran |
-| Rodzaj procesu | kolor: gry są czerwone, aplikacje bursztynowe, procesy systemowe miętowe (do zmiany w ustawieniach) |
+| Rodzaj procesu | zakres kolorów: gry od czerwieni do malinowego, aplikacje od żółtego do zielonego, procesy w tle od fioletu do barwinkowego, procesy systemowe od miętowego do błękitnego. Odcień wybiera się po nazwie procesu, więc dany program zawsze ma ten sam (zakresy do zmiany w ustawieniach) |
 | Gra | drapieżnik (węgorz albo duża ryba), który czasem goni inne ryby |
+| Proces w tle (program bez okna: updatery, synchronizacja, pomocnicy, usługi producentów) | ryba trzymająca się z tyłu akwarium |
 | Proces systemowy | świecący plankton w tle |
 | Obciążenie CPU | więcej bąbelków, szybszy prąd wody, migotanie światła |
 | Najechanie myszą | ryba dostaje obrys; dymek z nazwą procesu, RAM i PID |
@@ -54,7 +55,7 @@ Potem wejdź na <http://127.0.0.1:8787/wallpaper/index.html>.
    Compress-Archive -Path "wallpaper\*" -DestinationPath "$env:USERPROFILE\Desktop\ProcessPond.zip" -Force
    ```
 2. W Lively kliknij **+** (Dodaj tapetę) i wybierz `ProcessPond.zip` albo przeciągnij zip na okno Lively.
-3. Ustaw tapetę. Ustawienia otworzysz prawym przyciskiem na kafelku → **Customise**: FPS, jakość, limit ryb, dymki, plankton, CPU z Lively, kolor wody oraz kolory gier, aplikacji i procesów systemowych.
+3. Ustaw tapetę. Ustawienia otworzysz prawym przyciskiem na kafelku → **Customise**: FPS, jakość, limit ryb, dymki, plankton, CPU z Lively, kolor wody oraz zakresy kolorów (od / do) dla gier, aplikacji, procesów w tle i procesów systemowych.
 4. Dymki po najechaniu wymagają włączonej myszy dla tapet. W Lively jest to domyślne: *Settings → Wallpaper → Interaction → Wallpaper Input*. Działają tylko tam, gdzie pulpit nie jest zasłonięty oknem.
 
 Po zmianach w kodzie spakuj folder ponownie i zaimportuj go jeszcze raz. Lively trzyma własną kopię.
@@ -76,7 +77,7 @@ Typowy koszt klatki to poniżej 1 ms przy 1024×768.
 ### Grafika (Kenney Fish Pack)
 
 Paczka leży w `assets/kenney_fish-pack/`. Tapeta używa jej plików SVG (ostre w każdym rozmiarze), skopiowanych do `wallpaper/assets/kenney/` razem z `manifest.js`, który podaje widoczne granice każdej grafiki i listę gatunków.
-Kształty: pięć ryb i rozdymka dla aplikacji, duża ryba i węgorz złożony z dwóch kafelków dla gier. Kształt wybiera się po nazwie procesu, a **kolor zależy tylko od rodzaju procesu**. Tapeta przebarwia grafiki w locie, zachowując ich światło i cień (do tego `manifest.js` podaje średnią jasność każdej grafiki).
+Kształty: pięć ryb i rozdymka dla aplikacji, duża ryba i węgorz złożony z dwóch kafelków dla gier. Kształt wybiera się po nazwie procesu, a **kolor zależy od rodzaju procesu** (odcień z zakresu danego rodzaju). Dno jest złożone z kafelków paczki: w rzędzie górnym użyte są tylko kafelki, których krawędzie są na tej samej wysokości, więc linia piasku jest ciągła. Tapeta przebarwia grafiki w locie, zachowując ich światło i cień (do tego `manifest.js` podaje średnią jasność każdej grafiki).
 
 Jeśli zmienisz listę gatunków lub grafik w `tools/kenney-import.mjs`, uruchom ponownie:
 
@@ -110,7 +111,7 @@ Każde źródło (fake, w przyszłości WebSocket lub Tauri) ma `start(onSnapsho
   "processes": [ { "pid": 1234, "name": "chrome.exe", "ramMB": 512.4, "kind": "app" } ] }
 ```
 
-`kind` (`game` / `app` / `system`) jest opcjonalne. Bez niego akwarium zgaduje rodzaj z nazwy (`js/core/species.js`).
+`kind` (`game` / `app` / `background` / `system`) jest opcjonalne. Przyszły pomocnik powinien ustawiać `background` dla procesów bez widocznego okna. Bez tego pola akwarium zgaduje rodzaj z nazwy (`js/core/species.js`).
 Akwarium porównuje listy po `pid`. Ta sama aplikacja (np. `chrome.exe`) jest zawsze tym samym gatunkiem ryby.
 
 ### Plan
@@ -135,8 +136,9 @@ Every fish in the tank is a program running on your computer.
 | Process RAM use | fish size: about 20 px at 10 MB, 110 px at 200 MB, 340 px at 8 GB (1080p screen) |
 | New process | a small fry swims in from the edge and grows |
 | Closed process | the fish calmly swims off screen |
-| Process kind | colour: games are red, apps amber, system processes mint (configurable) |
+| Process kind | colour range: games red to raspberry, apps yellow to green, background processes violet to periwinkle, system processes mint to sky blue. The shade is picked from the process name, so a program always looks the same (ranges are configurable) |
 | Game | a predator (eel or big fish) that sometimes chases other fish |
+| Background process (a program without a window: updaters, sync clients, helpers, vendor services) | a fish that keeps to the back of the tank |
 | System process | glowing plankton in the background |
 | CPU load | more bubbles, faster water current, flickering light |
 | Mouse hover | the fish gets an outline; tooltip with process name, RAM, PID |
@@ -166,7 +168,7 @@ Then open <http://127.0.0.1:8787/wallpaper/index.html>.
    Compress-Archive -Path "wallpaper\*" -DestinationPath "$env:USERPROFILE\Desktop\ProcessPond.zip" -Force
    ```
 2. In Lively click **+** (Add wallpaper) and pick `ProcessPond.zip`, or drag the zip onto the Lively window.
-3. Set it as your wallpaper. Right-click the tile → **Customise** for FPS, render scale, fish limit, tooltips, plankton, Lively CPU, water colour and the game, app and system colours.
+3. Set it as your wallpaper. Right-click the tile → **Customise** for FPS, render scale, fish limit, tooltips, plankton, Lively CPU, water colour and the colour ranges (from / to) for games, apps, background processes and system processes.
 4. Hover tooltips need mouse input for wallpapers. That is Lively's default: *Settings → Wallpaper → Interaction → Wallpaper Input*. They only work where no window covers the desktop.
 
 After you change the code, zip and import again. Lively keeps its own copy.
@@ -186,7 +188,7 @@ A typical frame takes under 1 ms at 1024×768.
 ### Art (Kenney Fish Pack)
 
 The pack lives in `assets/kenney_fish-pack/`. The wallpaper uses its SVG files (sharp at any size), copied to `wallpaper/assets/kenney/` with a `manifest.js` that lists each image's visible bounds and the fish species.
-Shapes: five fish and a pufferfish for apps; a big fish and a two-tile eel for games. The shape is picked from the process name, while **the colour depends only on the process kind**. The wallpaper recolours the art on the fly and keeps its light and shade (`manifest.js` stores each image's mean luminosity for that).
+Shapes: five fish and a pufferfish for apps; a big fish and a two-tile eel for games. The shape is picked from the process name, while **the colour depends on the process kind** (a shade from that kind's range). The seabed is built from the pack's tiles; the top row uses only tiles whose edges meet at the same height, so the sand line has no steps. The wallpaper recolours the art on the fly and keeps its light and shade (`manifest.js` stores each image's mean luminosity for that).
 
 If you change the species or image lists in `tools/kenney-import.mjs`, run `node tools/kenney-import.mjs` again.
 
@@ -202,7 +204,7 @@ Data contract: every source implements `start(onSnapshot)` and `stop()` and send
   "processes": [ { "pid": 1234, "name": "chrome.exe", "ramMB": 512.4, "kind": "app" } ] }
 ```
 
-`kind` (`game` / `app` / `system`) is optional. Without it, the kind is guessed from the name (`js/core/species.js`).
+`kind` (`game` / `app` / `background` / `system`) is optional. The future helper should send `background` for processes without a visible window. Without it, the kind is guessed from the name (`js/core/species.js`).
 
 ### Roadmap
 

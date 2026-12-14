@@ -43,7 +43,8 @@
     // Tall sprites (seahorse, angelfish) are drawn narrower so that the visible size,
     // not just the width, follows RAM use. 1.8 is a typical fish width/height ratio.
     this.aspectK = clamp(Math.sqrt((sp.w / sp.h) / 1.8), 0.55, 1.3);
-    this.z = kind === 'game' ? Math.random() * 0.5 : Math.random();
+    // Games swim in front, background processes keep to the back of the tank.
+    this.z = kind === 'game' ? Math.random() * 0.5 : kind === 'background' ? 0.5 + Math.random() * 0.5 : Math.random();
     this.baseLen = lengthFor(proc.ramMB, world.h);
     this.grow = isNew ? 0.3 : 1;
     this.len = this.baseLen * this.grow;
@@ -212,7 +213,7 @@
   }
 
   // ---------------------------------------------------------------- Plankton
-  /** kind: 'system', or 'app'/'game' when a process became plankton because of the fish limit. */
+  /** kind: 'system', or another kind when a process became plankton because of the fish limit. */
   function Plankton(proc, world, isNew, kind) {
     this.type = 'plankton';
     this.pid = proc.pid;

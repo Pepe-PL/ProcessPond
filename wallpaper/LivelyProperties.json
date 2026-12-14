@@ -11,7 +11,11 @@
     "type": "dropdown",
     "text": "Jakość renderowania / Render scale",
     "value": 0,
-    "items": ["100%", "75%", "50%"]
+    "items": [
+      "100%",
+      "75%",
+      "50%"
+    ]
   },
   "maxFish": {
     "type": "slider",
@@ -43,17 +47,42 @@
   },
   "gameColor": {
     "type": "color",
-    "text": "Kolor gier / Game colour",
+    "text": "Gry: kolor od / Games: colour from",
     "value": "#e5383b"
+  },
+  "gameColor2": {
+    "type": "color",
+    "text": "Gry: kolor do / Games: colour to",
+    "value": "#d6337f"
   },
   "appColor": {
     "type": "color",
-    "text": "Kolor aplikacji / App colour",
-    "value": "#ffb020"
+    "text": "Aplikacje: kolor od / Apps: colour from",
+    "value": "#ffc21a"
+  },
+  "appColor2": {
+    "type": "color",
+    "text": "Aplikacje: kolor do / Apps: colour to",
+    "value": "#52c95a"
+  },
+  "backgroundColor": {
+    "type": "color",
+    "text": "W tle: kolor od / Background: colour from",
+    "value": "#c792ff"
+  },
+  "backgroundColor2": {
+    "type": "color",
+    "text": "W tle: kolor do / Background: colour to",
+    "value": "#7d8cff"
   },
   "systemColor": {
     "type": "color",
-    "text": "Kolor procesów systemowych / System process colour",
+    "text": "Systemowe: kolor od / System: colour from",
     "value": "#7ff5d0"
+  },
+  "systemColor2": {
+    "type": "color",
+    "text": "Systemowe: kolor do / System: colour to",
+    "value": "#8ac8ff"
   }
 }
