@@ -74,7 +74,7 @@ Typowy koszt klatki to poniżej 1 ms przy 1024×768.
 
 ### Grafika (Kenney Fish Pack)
 
-Paczka leży w `Assets/kenney_fish-pack/`. Tapeta używa jej plików SVG (ostre w każdym rozmiarze), skopiowanych do `wallpaper/assets/kenney/` razem z `manifest.js`, który podaje widoczne granice każdej grafiki i listę gatunków.
+Paczka leży w `assets/kenney_fish-pack/`. Tapeta używa jej plików SVG (ostre w każdym rozmiarze), skopiowanych do `wallpaper/assets/kenney/` razem z `manifest.js`, który podaje widoczne granice każdej grafiki i listę gatunków.
 Gatunki: niebieska, zielona, szara, pomarańczowa i różowa ryba oraz rozdymka (aplikacje), a także czerwona ryba i węgorz złożony z dwóch kafelków (gry).
 
 Jeśli zmienisz listę gatunków lub grafik w `tools/kenney-import.mjs`, uruchom ponownie:
@@ -95,7 +95,7 @@ wallpaper/                 ← folder tapety (to idzie do Lively)
   js/main.js               łączy wszystko
 tools/kenney-import.mjs    kopiuje grafiki z paczki i liczy ich granice
 tools/serve.mjs            lokalny serwer do podglądu (opcjonalny)
-Assets/kenney_fish-pack/   oryginalna paczka Kenney (CC0)
+assets/kenney_fish-pack/   oryginalna paczka Kenney (CC0)
 ```
 
 Kod to zwykłe skrypty `<script>` z przestrzenią nazw `window.ProcessPond`, bez modułów ES i bez `fetch` lokalnych plików. Dzięki temu strona działa z `file://`, czyli w Lively i po dwukliku.
@@ -120,7 +120,7 @@ Akwarium porównuje listy po `pid`. Ta sama aplikacja (np. `chrome.exe`) jest za
 
 ### Licencja
 
-Do wybrania (TBD). Grafika: Kenney Fish Pack 2.0, CC0 1.0 ([kenney.nl](https://www.kenney.nl)), zobacz `Assets/kenney_fish-pack/License.txt`.
+Do wybrania (TBD). Grafika: Kenney Fish Pack 2.0, CC0 1.0 ([kenney.nl](https://www.kenney.nl)), zobacz `assets/kenney_fish-pack/License.txt`.
 
 ---
 
@@ -183,7 +183,7 @@ A typical frame takes under 1 ms at 1024×768.
 
 ### Art (Kenney Fish Pack)
 
-The pack lives in `Assets/kenney_fish-pack/`. The wallpaper uses its SVG files (sharp at any size), copied to `wallpaper/assets/kenney/` with a `manifest.js` that lists each image's visible bounds and the fish species.
+The pack lives in `assets/kenney_fish-pack/`. The wallpaper uses its SVG files (sharp at any size), copied to `wallpaper/assets/kenney/` with a `manifest.js` that lists each image's visible bounds and the fish species.
 Species: blue, green, grey, orange and pink fish plus a pufferfish (applications); a red fish and a two-tile eel (games).
 
 If you change the species or image lists in `tools/kenney-import.mjs`, run `node tools/kenney-import.mjs` again.
@@ -210,4 +210,4 @@ Data contract: every source implements `start(onSnapshot)` and `stop()` and send
 
 ### License
 
-To be decided (TBD). Art: Kenney Fish Pack 2.0, CC0 1.0 ([kenney.nl](https://www.kenney.nl)), see `Assets/kenney_fish-pack/License.txt`.
+To be decided (TBD). Art: Kenney Fish Pack 2.0, CC0 1.0 ([kenney.nl](https://www.kenney.nl)), see `assets/kenney_fish-pack/License.txt`.

@@ -14,7 +14,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PACK = path.join(ROOT, 'Assets', 'kenney_fish-pack');
+const PACK = path.join(ROOT, 'assets', 'kenney_fish-pack');
 const OUT = path.join(ROOT, 'wallpaper', 'assets', 'kenney');
 const CELL = 64; // every sprite of the pack sits in a 64×64 cell (128×128 in PNG/Double)
 
