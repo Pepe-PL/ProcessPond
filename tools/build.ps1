@@ -58,6 +58,7 @@ foreach ($file in Get-ChildItem $source -Recurse -File) {
     $name = $file.FullName.Substring($source.Length + 1).Replace('\', '/')
     [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, 'Optimal')
 }
+[void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root 'LICENSE'), 'LICENSE.txt', 'Optimal')
 $archive.Dispose()
 
 Get-ChildItem $dist | Select-Object Name, @{ n = 'KB'; e = { [math]::Round($_.Length / 1KB) } } | Format-Table -AutoSize

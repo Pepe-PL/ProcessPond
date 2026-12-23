@@ -1,0 +1,104 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" width="170" alt="Akwarium procesów: tapeta z akwarium od dnia do nocy">
+
+# Akwarium procesów
+
+**Żywa tapeta, na której każda ryba to program działający na Twoim komputerze.**
+
+[![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-52c95a)](LICENSE)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
+
+[**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
+
+<img src="docs/images/day.webp" width="800" alt="Akwarium procesów: tapeta z akwarium od dnia do nocy">
+
+</div>
+
+Otwierasz program, a mała rybka wpływa i rośnie. Zamykasz go i ryba odpływa. Włączasz grę i zjawia się drapieżnik. Gdy coś się zawiesi, jego ryba zmienia się w szkielet.
+
+To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim komputerze. Działa w darmowym programie [Lively Wallpaper](https://github.com/rocksdanister/lively).
+
+## Zobacz, jak działa
+
+| | |
+|:---:|:---:|
+| <img src="docs/images/tooltip-pl.jpg" width="400" alt="Dymek nad rybą: Google Chrome, 900 MB, CPU 3%"><br>**Najedź na rybę**, a zobaczysz nazwę, pamięć i procesor | <img src="docs/images/school.jpg" width="400" alt="Duża czerwona ryba obok ławicy małych fioletowych rybek"><br>**Gry to drapieżniki.** Małe programy w tle pływają w ławicach |
+| <img src="docs/images/not-responding.jpg" width="400" alt="Szkielet ryby dryfujący pod powierzchnią"><br>**Nie odpowiada?** Ryba jest szkieletem, dopóki program się nie odwiesi | <img src="docs/images/reef-glow.jpg" width="400" alt="Rafa koralowa świecąca w nocy"><br>**Rafa świeci**, gdy karta graficzna ma co robić |
+
+## Instalacja
+
+Potrzebujesz Windows 10 lub 11 (64-bit) i [Lively Wallpaper](https://github.com/rocksdanister/lively). Do pobrania są dwa pliki, razem ok. 750 KB.
+
+1. **Pomocnik.** Pobierz [`ProcessPondHelper.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPondHelper.exe), zapisz go w stałym miejscu (np. w Dokumentach) i uruchom. Na pytanie o start z Windowsem odpowiedz **Tak**.
+2. **Tapeta.** Pobierz [`ProcessPond.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.zip) i przeciągnij na okno Lively. Nie rozpakowuj go.
+3. Kliknij nowy kafelek w Lively. Gotowe, przywitaj się ze swoimi programami.
+
+> [!NOTE]
+> Pomocnik nie ma podpisu cyfrowego, więc Windows może ostrzec przed nieznanym wydawcą. Wybierz **Więcej informacji → Uruchom mimo to** albo [zbuduj go samodzielnie](docs/development.pl.md#budowanie).
+
+## Kto jest kim
+
+| Na komputerze | W akwarium |
+|---|---|
+| 🎮 Gra | duży **czerwony** drapieżnik, który czasem goni inne ryby |
+| 🪟 Aplikacja z oknem | ryba od **żółtej do zielonej** |
+| ⚙️ Program w tle | **fioletowa** ryba z tyłu; najmniejsze pływają w ławicach |
+| 🔧 Proces Windows | świecący plankton |
+| Zużycie pamięci | wielkość ryby |
+| Program ciężko pracuje | jego ryba pływa szybciej i puszcza bąbelki |
+| Program nie odpowiada | dryfujący szkielet |
+
+Woda też reaguje:
+
+| Na komputerze | W akwarium |
+|---|---|
+| Obciążenie procesora | więcej bąbelków i silniejszy prąd |
+| Pobieranie z internetu | silniejszy prąd |
+| Obciążenie karty graficznej | rafa świeci |
+| Zajęte ponad 80% pamięci | woda powoli mętnieje |
+| Pora dnia | jasny dzień, ciepły wieczór, ciemna noc ze świecącym planktonem |
+| Muzyka (domyślnie wyłączone) | rośliny kołyszą się w rytm |
+
+## Zmień po swojemu
+
+Kliknij kafelek w Lively prawym przyciskiem i wybierz **Customise**.
+
+| | |
+|:---:|:---:|
+| <img src="docs/images/theme-reef.jpg" width="400" alt="Motyw Rafa"><br>Rafa | <img src="docs/images/theme-deep.jpg" width="400" alt="Motyw Głębina"><br>Głębina |
+| <img src="docs/images/theme-lake.jpg" width="400" alt="Motyw Zielone jezioro"><br>Zielone jezioro | <img src="docs/images/theme-lagoon.jpg" width="400" alt="Motyw Laguna"><br>Laguna |
+
+Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju ryb. Zmienisz też liczbę klatek, liczbę ryb, ławice, dzień i noc, mętną wodę i muzykę.
+
+## Pytania
+
+**Po co osobny pomocnik?**
+Ani strona internetowa, ani Lively nie widzą listy uruchomionych programów. Pomocnik ją odczytuje i przekazuje tapecie. Bez niego akwarium pokazuje przykładowe ryby i informuje o tym napisem u góry.
+
+**Czy to jest prywatne?**
+Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron.
+
+**Czy spowolni komputer?**
+Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.
+
+**Gra nie jest drapieżnikiem albo jest nim zwykły program.**
+W **Customise** wpisz nazwę z dymka (np. `Untitled.exe`) w polu „To też są gry” albo „To nie są gry”.
+
+**Po najechaniu na rybę nic się nie pokazuje.**
+Włącz mysz dla tapet w Lively: *Settings → Wallpaper → Interaction → Wallpaper Input*. Działa tam, gdzie pulpitu nie zasłania okno.
+
+**Jak to usunąć?**
+Kliknij ikonę ryby przy zegarze, wyłącz start z Windowsem, wybierz **Zakończ** i usuń plik. Potem usuń tapetę w Lively.
+
+## Dla programistów
+
+Zwykły JavaScript na canvasie, bez bibliotek i bez budowania. Pomocnik to mały program w C#, który kompiluje się tym, co Windows już ma. Szczegóły: [docs/development.pl.md](docs/development.pl.md).
+
+Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPond/issues).
+
+## Autorzy i licencja
+
+Kod: [MIT](LICENSE) © 2026 Patryk Powirski.
+Grafika: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack), CC0. Dziękuję, Kenney! 🐟
