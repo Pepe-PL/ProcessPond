@@ -7,7 +7,7 @@
  *   const aq = new ProcessPond.Aquarium(canvas, { assets, options })   // assets = ProcessPond.ASSETS
  *   await aq.ready()
  *   aq.resize(cssWidth, cssHeight)
- *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind? }] })
+ *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind?, id?, count? }] })
  *   aq.setCpu(0..1)
  *   aq.setOptions({ maxFish, showPlankton, renderScale, waterColor, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
@@ -71,7 +71,7 @@
     this.buildPalette();
     this.fish = [];       // sorted by depth, far -> near
     this.plankton = [];
-    this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byPid: new Map() };
+    this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byKey: new Map() };
     this.cpuTarget = 0.15;
     this.lastSnapshot = null;
     this.hasSnapshot = false;
@@ -140,12 +140,12 @@
     if (typeof v === 'number' && isFinite(v)) this.cpuTarget = Math.max(0, Math.min(1, v));
   };
 
-  /** Diff the process list against the creatures by pid. */
+  /** Diff the process list against the creatures by key (id or pid). */
   Aquarium.prototype.applySnapshot = function (snap) {
     if (!snap || !Array.isArray(snap.processes)) return;
     this.lastSnapshot = snap;
     const world = this.world;
-    const byPid = world.byPid;
+    const byKey = world.byKey;
     const opts = this.options;
     const isNew = this.hasSnapshot; // the first snapshot fills the tank without fry
     this.hasSnapshot = true;
@@ -158,7 +158,7 @@
       if (p == null || p.pid == null) continue;
       const kind = PP.species.classify(p);
       if (kind === 'system') {
-        if (opts.showPlankton) desired.set(p.pid, { p, kind, as: 'plankton' });
+        if (opts.showPlankton) desired.set(PP.processKey(p), { p, kind, as: 'plankton' });
       } else {
         candidates.push({ p, kind, as: 'fish' });
       }
@@ -172,25 +172,29 @@
         if (!opts.showPlankton) continue;
         c.as = 'plankton';
       }
-      desired.set(c.p.pid, c);
+      desired.set(PP.processKey(c.p), c);
     }
 
     // Existing creatures: update, or send away.
-    for (const [pid, c] of byPid) {
-      const d = desired.get(pid);
-      if (!d || d.p.name !== c.name || d.as !== c.type) {
+    for (const [key, c] of byKey) {
+      const d = desired.get(key);
+      // Games are a different species, so becoming one (or ceasing to be) needs a new fish.
+      if (!d || d.p.name !== c.name || d.as !== c.type || (d.kind === 'game') !== (c.kind === 'game')) {
         c.leave(world);
-        byPid.delete(pid);
+        byKey.delete(key);
         if (this.highlight === c) this.highlight = null;
       } else {
         c.setRam(d.p.ramMB, world);
+        c.pid = d.p.pid;
+        c.count = d.p.count || 1;
+        c.kind = d.kind; // app <-> background: the fish only changes colour
       }
     }
 
     // New processes.
     let addedFish = false;
-    for (const [pid, d] of desired) {
-      if (byPid.has(pid)) continue;
+    for (const [key, d] of desired) {
+      if (byKey.has(key)) continue;
       let c;
       if (d.as === 'fish') {
         const role = d.kind === 'game' ? 'predator' : 'fish';
@@ -202,7 +206,7 @@
         this.plankton.push(c);
       }
       c.shade = PP.species.shadeOf(d.p.name);
-      byPid.set(pid, c);
+      byKey.set(key, c);
     }
     if (addedFish) this.fish.sort((a, b) => b.z - a.z);
     this.refreshPredators();

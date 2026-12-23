@@ -9,6 +9,9 @@
   const TAU = Math.PI * 2;
   const FRY_SECONDS = 6;
 
+  /** Identity of a creature: `id` for a program made of several processes, otherwise the pid. */
+  PP.processKey = function (proc) { return proc.id != null ? proc.id : proc.pid; };
+
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
   /** 0..1 on a log scale: 8 MB -> 0, 8 GB -> 1. */
@@ -35,8 +38,10 @@
   // ---------------------------------------------------------------- Fish
   function Fish(proc, kind, sp, world, isNew) {
     this.type = 'fish';
+    this.key = PP.processKey(proc);
     this.pid = proc.pid;
     this.name = proc.name;
+    this.count = proc.count || 1;
     this.ramMB = proc.ramMB;
     this.kind = kind;
     this.sp = sp;
@@ -53,7 +58,7 @@
     this.alpha = 1;
     this.dead = false;
     this.highlight = false;
-    this.preyPid = 0;
+    this.preyKey = null;
     this.huntTimer = 4 + Math.random() * 8;
 
     const top = swimTop(world), bottom = swimBottom(world);
@@ -183,8 +188,8 @@
   Fish.prototype.hunt = function (dt, world, steer) {
     this.huntTimer -= dt;
     if (this.huntTimer <= 0) {
-      if (this.preyPid) {
-        this.preyPid = 0;
+      if (this.preyKey !== null) {
+        this.preyKey = null;
         this.huntTimer = 6 + Math.random() * 10;
       } else {
         const fish = world.fish;
@@ -193,13 +198,13 @@
           const f = fish[i];
           if (f.kind !== 'game' && f.state === 'swim' && Math.abs(f.z - this.z) < 0.35) candidates.push(f);
         }
-        if (candidates.length) this.preyPid = candidates[(Math.random() * candidates.length) | 0].pid;
+        if (candidates.length) this.preyKey = candidates[(Math.random() * candidates.length) | 0].key;
         this.huntTimer = 3 + Math.random() * 3;
       }
     }
-    if (!this.preyPid) return;
-    const prey = world.byPid.get(this.preyPid);
-    if (!prey || prey.type !== 'fish' || prey.state === 'leave') { this.preyPid = 0; return; }
+    if (this.preyKey === null) return;
+    const prey = world.byKey.get(this.preyKey);
+    if (!prey || prey.type !== 'fish' || prey.state === 'leave') { this.preyKey = null; return; }
     const ax = prey.x - this.x, ay = prey.y - this.y;
     const d = Math.hypot(ax, ay) || 1;
     steer(ax / d, ay / d, 1.4);
@@ -216,8 +221,10 @@
   /** kind: 'system', or another kind when a process became plankton because of the fish limit. */
   function Plankton(proc, world, isNew, kind) {
     this.type = 'plankton';
+    this.key = PP.processKey(proc);
     this.pid = proc.pid;
     this.name = proc.name;
+    this.count = proc.count || 1;
     this.ramMB = proc.ramMB;
     this.kind = kind || 'system';
     this.z = 0.3 + Math.random() * 0.7;

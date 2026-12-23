@@ -49,3 +49,17 @@ html, body {
   text-align: center;
   color: #ffd2c2;
 }
+
+#notice {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(4, 24, 36, 0.55);
+  color: rgba(227, 246, 255, 0.85);
+  font-size: 12px;
+}
+#notice[hidden] { display: none; }

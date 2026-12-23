@@ -48,11 +48,16 @@
 
   const KINDS = new Set(['game', 'system', 'app', 'background']);
 
+  function isGame(name) {
+    const n = baseName(name);
+    return GAMES.has(n) || /-win64-shipping$/.test(n) || /^ue\d.*game/.test(n);
+  }
+
   function classify(proc) {
     if (KINDS.has(proc.kind)) return proc.kind;
     const n = baseName(proc.name);
     if (SYSTEM.has(n)) return 'system';
-    if (GAMES.has(n) || /-win64-shipping$/.test(n) || /^ue\d.*game/.test(n)) return 'game';
+    if (isGame(n)) return 'game';
     if (BACKGROUND.has(n) || BACKGROUND_RE.test(n)) return 'background';
     return 'app';
   }
@@ -82,5 +87,5 @@
     return hash(baseName(name) + '#shade') % SHADES;
   }
 
-  PP.species = { classify, pickSpecies, hash, baseName, shadeOf, SHADES };
+  PP.species = { classify, isGame, pickSpecies, hash, baseName, shadeOf, SHADES };
 })(window.ProcessPond = window.ProcessPond || {});

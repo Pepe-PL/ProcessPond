@@ -7,6 +7,7 @@
  * URL parameters (handy in a browser):
  *   ?fps=30    frame-rate cap
  *   ?scale=1   render scale (0.5 .. 1)
+ *   ?data=fake  fake data only (default: the helper, fake data while it is not running)
  *   ?seed=42   repeatable fake data
  *   ?lang=en   tooltip language (pl/en; default from the browser)
  */
@@ -19,8 +20,12 @@
 
   const TEXT = {
     pl: { game: 'gra · drapieżnik', app: 'aplikacja', background: 'proces w tle', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)',
+          processes: (n) => n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' procesy' : ' procesów'),
+          fakeData: 'Dane przykładowe – pomocnik nie działa',
           noSprites: 'Brak grafik: uruchom node tools/kenney-import.mjs (zobacz README).' },
     en: { game: 'game · predator', app: 'application', background: 'background process', system: 'system process · plankton', demoted: 'plankton (fish limit)',
+          processes: (n) => n + ' processes',
+          fakeData: 'Sample data – the helper is not running',
           noSprites: 'Graphics missing: run node tools/kenney-import.mjs (see README).' },
   };
   const t = TEXT[lang];
@@ -64,7 +69,12 @@
     options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, waterColor: settings.waterColor, colors: kindColors() },
   });
 
-  const source = PP.sources.create('fake', { seed: params.has('seed') ? num(params.get('seed'), 1) : undefined });
+  const notice = document.getElementById('notice');
+  notice.textContent = t.fakeData;
+  const source = PP.sources.create(params.get('data') === 'fake' ? 'fake' : 'auto', {
+    seed: params.has('seed') ? num(params.get('seed'), 1) : undefined,
+    onStatus(connected) { notice.hidden = connected; },
+  });
 
   // ------------------------------------------------------------------ data
   let livelyCpuAt = -1e9;
@@ -108,7 +118,7 @@
 
   // ------------------------------------------------------------------ hover tooltip
   const pointer = { x: 0, y: 0, inside: false, lastHit: 0 };
-  let tipFor = null, tipRam = -1;
+  let tipFor = null, tipRam = -1, tipKind = '', tipCount = 0;
 
   window.addEventListener('mousemove', (e) => {
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true;
@@ -123,8 +133,8 @@
     const c = settings.showTooltips && loop.running ? aquarium.hitTest(pointer.x, pointer.y) : null;
     aquarium.setHighlight(c);
     if (!c) { hideTooltip(); return; }
-    if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05) {
-      tipFor = c; tipRam = c.ramMB;
+    if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05 || c.kind !== tipKind || c.count !== tipCount) {
+      tipFor = c; tipRam = c.ramMB; tipKind = c.kind; tipCount = c.count;
       const kind = c.type === 'plankton' && c.kind !== 'system' ? t.demoted : t[c.kind] || c.kind;
       const species = c.type === 'fish' ? (lang === 'pl' ? c.sp.pl : c.sp.en) : '';
       tip.innerHTML = '';
@@ -133,7 +143,7 @@
       const l2 = document.createElement('div'); l2.className = 'meta';
       const dot = document.createElement('span'); dot.className = 'dot';
       dot.style.background = aquarium.colorOf(c);
-      l2.append(dot, 'PID ' + c.pid + ' · ' + kind + (species ? ' · ' + species : ''));
+      l2.append(dot, 'PID ' + c.pid + (c.count > 1 ? ' · ' + t.processes(c.count) : '') + ' · ' + kind + (species ? ' · ' + species : ''));
       tip.append(b, l1, l2);
     }
     tip.hidden = false;
