@@ -5,6 +5,8 @@
  *   livelyPropertyListener(name, value)      – customise panel (also once per property at start-up)
  *   livelyWallpaperPlaybackChanged(json)     – {"IsPaused": true|false}, needs --pause-event true
  *   livelySystemInformation(json)            – hardware stats (CurrentCpu in %), needs --system-information
+ *   livelyCurrentTrack(json)                 – the song that plays now, needs --system-nowplaying;
+ *                                              also called again for the same song, null = nothing plays
  *
  * Events are queued until main.js subscribes, because Lively may call them early.
  * In a normal browser none of them fire and nothing happens.
@@ -12,7 +14,7 @@
 (function (PP) {
   'use strict';
 
-  const handlers = { property: [], pause: [], system: [] };
+  const handlers = { property: [], pause: [], system: [], track: [] };
   const queue = [];
 
   function emit(type, payload) {
@@ -59,9 +61,15 @@
     });
   };
 
+  window.livelyCurrentTrack = function (data) {
+    PP.lively.detected = true;
+    const obj = parse(data);
+    emit('track', obj && obj.Title ? { title: String(obj.Title), artist: String(obj.Artist || obj.AlbumArtist || '') } : null);
+  };
+
   PP.lively = {
     detected: false,
-    /** type: 'property' | 'pause' | 'system' */
+    /** type: 'property' | 'pause' | 'system' | 'track' */
     on(type, fn) {
       handlers[type].push(fn);
       for (let i = 0; i < queue.length; i++) {

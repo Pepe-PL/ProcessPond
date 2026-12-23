@@ -63,7 +63,9 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 - Słucha bębnów i basu, a nie talerzy
 - Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
 - Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie
-- Działa z każdym odtwarzaczem i przy każdej głośności; domyślnie wyłączone
+- Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z tytułem i wykonawcą (można wyłączyć)
+- Taniec działa z każdym odtwarzaczem i przy każdej głośności; flaga wymaga odtwarzacza widocznego w sterowaniu multimediami Windows
+- Domyślnie wyłączone
 
 **🔎 Informacje**
 - Najedź na rybę, a zobaczysz prawdziwą nazwę, pamięć, procesor, liczbę procesów, PID i rodzaj
@@ -132,7 +134,7 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 Ani strona internetowa, ani Lively nie widzą listy uruchomionych programów. Pomocnik ją odczytuje i przekazuje tapecie. Bez niego akwarium pokazuje przykładowe ryby i informuje o tym napisem u góry.
 
 **Czy to jest prywatne?**
-Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa.
+Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa. Tytuły utworów podaje Lively i są tylko pokazywane na ekranie.
 
 **Czy spowolni komputer?**
 Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.

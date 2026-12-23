@@ -73,6 +73,11 @@
     "text": "Rośliny kołyszą się do muzyki / Plants move to the music",
     "value": false
   },
+  "songFish": {
+    "type": "checkbox",
+    "text": "Rybka z tytułem nowego utworu (tylko przy włączonej muzyce powyżej) / Fish with the title of each new song (only with the music option above on)",
+    "value": true
+  },
   "theme": {
     "type": "dropdown",
     "text": "Motyw (kolory poniżej działają tylko w „Własne kolory”) / Theme (the colours below work only in “Custom colours”)",

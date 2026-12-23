@@ -44,6 +44,7 @@
     schoolBelow: 20,  // MB; smaller background programs swim in schools, 0 = none do
     murkyWater: true, // when memory runs out
     music: false,
+    songFish: true,   // a fish shows the title of each new song; only together with `music`
     dayNight: true,
     theme: PP.mood.THEMES[params.get('theme')] ? params.get('theme') : 'reef',
     // The colours below are used by the 'custom' theme only.
@@ -134,8 +135,26 @@
   const audio = PP.createAudioSource((bass, mid) => {
     const strength = beats.push(bass, mid, performance.now());
     aquarium.setLoudness(beats.level);
+    if (mid > 1e-4) showSong();
     if (strength) aquarium.beat(strength, beats.period / 1000);
   });
+
+  // A new song: a fish carries its title across. It waits until the song is heard for a moment,
+  // because a paused player hands over to the next one in line (say, a paused video in the
+  // browser), and that title is not what plays.
+  let song = null, songAt = 0, shownSong = '';
+  const songId = (s) => s.title + '\n' + s.artist;
+  function setSong(s) {
+    if (s && song && songId(s) === songId(song)) return; // Lively repeats itself
+    song = s;
+    songAt = performance.now();
+  }
+  function showSong() {
+    if (!song || !settings.songFish || performance.now() - songAt < 800 || songId(song) === shownSong) return;
+    shownSong = songId(song);
+    aquarium.announce(song.title, song.artist);
+  }
+  function hideSong() { if (!settings.music || !settings.songFish) aquarium.dismiss(); }
 
   // ------------------------------------------------------------------ loop
   const loop = PP.createLoop(tick, settings.fps);
@@ -245,7 +264,8 @@
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'schoolBelow': aquarium.setOptions({ schoolBelow: Math.max(0, Number(value) || 0) }); break;
       case 'murkyWater': setMemory(memory); break;
-      case 'music': updateRunning(); break;
+      case 'music': updateRunning(); hideSong(); break;
+      case 'songFish': hideSong(); break;
       case 'theme':
         if (!PP.mood.THEMES[value]) settings.theme = 'reef';
         aquarium.setOptions({ mood: currentMood(), colors: kindColors() }); tipFor = null; break;
@@ -267,6 +287,7 @@
 
   PP.lively.on('property', (p) => applySetting(p.name, p.value));
   PP.lively.on('pause', (paused) => { livelyPaused = paused; updateRunning(); });
+  PP.lively.on('track', setSong);
   PP.lively.on('system', (s) => {
     if (settings.useLivelyCpu && typeof s.cpu === 'number') {
       livelyCpuAt = performance.now();

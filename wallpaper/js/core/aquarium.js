@@ -11,6 +11,7 @@
  *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s)
  *   aq.setLoudness(0..1)     // how loud the music is now; call it often, it wears off in 0.5 s
  *   aq.beat(0..1, seconds)   // a beat of the music, right now, and the time to the next one (0 = not known)
+ *   aq.announce(title, artist) // a fish tows a banner with it across the screen; aq.dismiss() removes it
  *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
@@ -71,6 +72,7 @@
     this.options = Object.assign({}, DEFAULTS, opts.options || {});
     this.options.colors = Object.assign({}, DEFAULT_COLORS, (opts.options || {}).colors);
     this.buildPalette();
+    this.herald = new PP.Herald(this.sprites, opts.assets.species.find((s) => s.id === 'orange') || opts.assets.species[0]);
     this.fish = [];       // sorted by depth, far -> near
     this.plankton = [];
     this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byKey: new Map(), schools: [], bubble: (x, y) => this.env.bubbleAt(x, y),
@@ -156,6 +158,9 @@
   Aquarium.prototype.setDownload = function (v) { this.targets.net = unit(Math.log10(1 + Math.max(0, v || 0) / 1e5) / 3); };
   Aquarium.prototype.setLoudness = function (level) { this.env.setLoudness(unit(level)); };
   Aquarium.prototype.beat = function (strength, period) { this.env.hit(unit(strength), period > 0 ? period : 0); };
+
+  Aquarium.prototype.announce = function (title, artist) { this.herald.announce(title, artist); };
+  Aquarium.prototype.dismiss = function () { this.herald.dismiss(); };
 
   Aquarium.prototype.setCpu = function (v) {
     if (typeof v === 'number' && isFinite(v)) this.cpuTarget = Math.max(0, Math.min(1, v));
@@ -324,6 +329,7 @@
     this.env.update(dt, world);
     for (let i = 0; i < this.fish.length; i++) this.fish[i].update(dt, world);
     for (let i = 0; i < this.plankton.length; i++) this.plankton[i].update(dt, world);
+    this.herald.update(dt, world, this.options.renderScale);
     if (compact(this.fish)) {
       if (this.highlight && this.highlight.dead) this.highlight = null;
       this.refreshPredators();
@@ -358,6 +364,7 @@
 
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);
     this.env.drawFront(ctx, this.world);
+    this.herald.draw(ctx); // last, so no bubble covers the text
   };
 
   Aquarium.prototype.drawHighlight = function (ctx, c) {

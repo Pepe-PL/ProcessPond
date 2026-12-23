@@ -90,6 +90,8 @@ Kod jest w `helper/src`.
 
 Tapeta otwiera je tylko przy włączonej opcji muzyki i tylko wtedy pomocnik słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
 
+Tytuł i wykonawcę na flagę (`wallpaper/js/core/herald.js`) podaje Lively (`--system-nowplaying`). Rybka czeka, aż słychać dźwięk, bo wstrzymany odtwarzacz oddaje miejsce następnemu, na przykład zatrzymanemu filmowi w przeglądarce. Podgląd w przeglądarce: `ProcessPond.app.aquarium.announce('Tytuł', 'Wykonawca')` w konsoli.
+
 ## Wydajność
 
 Tapeta działa cały dzień, więc:

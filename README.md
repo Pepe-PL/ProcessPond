@@ -63,7 +63,9 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 - Listens to the drums and bass, not the cymbals
 - Follows the tempo and predicts the next beat, so the movement does not lag behind
 - Plants grow when the music gets louder and shrink when it gets quieter
-- Works with any player and any volume; off by default
+- When a new song starts, a fish tows a banner with its title and artist across the screen (can be turned off)
+- Dancing works with any player and any volume; the banner needs a player that shows up in the Windows media controls
+- Off by default
 
 **🔎 Information**
 - Point at a fish to see its real name, memory, processor use, number of processes, PID and kind
@@ -132,7 +134,7 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 Neither a web page nor Lively can see the list of running programs. The helper reads it and passes it to the wallpaper. Without it the aquarium shows sample fish and says so at the top.
 
 **Is it private?**
-Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. It passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it.
+Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. It passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song titles come from Lively and are only shown on the screen.
 
 **Will it slow my computer down?**
 The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale.

@@ -60,6 +60,8 @@ The code is in `helper/src`.
 
 The wallpaper opens it only while the music option is on, and the helper listens only then. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
 
+The title and artist for the banner (`wallpaper/js/core/herald.js`) come from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. To see it in a browser: `ProcessPond.app.aquarium.announce('Title', 'Artist')` in the console.
+
 ## Performance
 
 - At most 30 FPS (configurable 10–60). Between frames the page sleeps on a timer.
