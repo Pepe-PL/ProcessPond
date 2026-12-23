@@ -19,12 +19,32 @@ Każda ryba w akwarium to uruchomiony program na komputerze.
 | Proces w tle (program bez okna: updatery, synchronizacja, pomocnicy, usługi producentów) | ryba trzymająca się z tyłu akwarium |
 | Proces systemowy | świecący plankton w tle |
 | Obciążenie CPU | więcej bąbelków, szybszy prąd wody, migotanie światła |
-| Najechanie myszą | ryba dostaje obrys; dymek z nazwą procesu, RAM i PID |
+| Najechanie myszą | ryba dostaje obrys; dymek z nazwą procesu, RAM, PID i liczbą połączonych procesów |
 
 Grafika: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack) (CC0). Z jej kafelków jest zbudowane całe tło: woda, dalekie wzgórza z sylwetkami skał i wodorostów, piasek, skały, ziemia, kołyszące się wodorosty i bąbelki.
 
-**Etap 1 (obecny):** akwarium działa na **zmyślonych danych**. Moduł `fake-source.js` co kilka sekund uruchamia lub zamyka programy, zmienia ich RAM i czasem włącza grę.
-Prawdziwa lista procesów dojdzie w etapie 2 (pomocnik w Pythonie lub Node przez lokalny WebSocket).
+Ryby to **prawdziwe programy**. Listę procesów wysyła mały pomocnik (`helper/`), bo ani przeglądarka, ani Lively jej nie udostępniają. Procesy o tej samej nazwie są łączone: jeden program to jedna ryba, a jej wielkość to suma RAM. Procesy systemowe pozostają osobno, jako plankton.
+Gdy pomocnik nie działa, akwarium pokazuje przykładowe dane i informuje o tym napisem u góry.
+
+### Pomocnik
+
+Wymaga Node 18+ i Windows 64-bit. Nie trzeba nic instalować przez `npm` ani mieć praw administratora. Uruchom w folderze projektu:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File helper\autostart.ps1
+```
+
+Pomocnik wystartuje od razu, bez okna, i będzie startował z Windowsem (skrót w folderze Autostart). Po przeniesieniu folderu projektu uruchom polecenie ponownie. Wyłączenie i usunięcie z autostartu:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File helper\autostart.ps1 -Remove
+```
+
+Do testów wystarczy `node helper/processpond-helper.mjs` w terminalu.
+
+- **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci.
+- **Obciążenie:** lista co 2 s, ok. 0,2% jednego rdzenia i ok. 100 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
+- **Gry** są rozpoznawane po folderze (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) i otwartym oknie albo po nazwie z listy w `js/core/species.js`.
 
 ### Uruchomienie w przeglądarce
 
@@ -36,6 +56,7 @@ Przydatne parametry adresu:
 |---|---|
 | `?fps=30` | limit klatek |
 | `?scale=0.75` | rozdzielczość renderowania (0.25–1) |
+| `?data=fake` | tylko zmyślone dane, bez łączenia z pomocnikiem |
 | `?seed=42` | powtarzalne zmyślone dane |
 | `?lang=en` | język dymków (`pl`/`en`, domyślnie z przeglądarki) |
 
@@ -92,9 +113,10 @@ wallpaper/                 ← folder tapety (to idzie do Lively)
   index.html, LivelyInfo.json, LivelyProperties.json, css/
   assets/kenney/           grafiki SVG z paczki Kenney + manifest.js (generowane)
   js/core/                 logika akwarium – bez Lively i bez źródła danych
-  js/data/                 źródła danych (fake teraz, WebSocket później)
+  js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
   js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU)
   js/main.js               łączy wszystko
+helper/                    pomocnik: lista procesów przez lokalny WebSocket
 tools/kenney-import.mjs    kopiuje grafiki z paczki i liczy ich granice
 tools/serve.mjs            lokalny serwer do podglądu (opcjonalny)
 assets/kenney_fish-pack/   oryginalna paczka Kenney (CC0)
@@ -104,20 +126,20 @@ Kod to zwykłe skrypty `<script>` z przestrzenią nazw `window.ProcessPond`, bez
 
 ### Kontrakt danych
 
-Każde źródło (fake, w przyszłości WebSocket lub Tauri) ma `start(onSnapshot)` i `stop()` oraz wysyła **pełną** listę:
+Każde źródło (fake, WebSocket, w przyszłości Tauri) ma `start(onSnapshot)` i `stop()` oraz wysyła **pełną** listę:
 
 ```json
 { "time": 1734200000000, "cpu": 0.23,
   "processes": [ { "pid": 1234, "name": "chrome.exe", "ramMB": 512.4, "kind": "app" } ] }
 ```
 
-`kind` (`game` / `app` / `background` / `system`) jest opcjonalne. Przyszły pomocnik powinien ustawiać `background` dla procesów bez widocznego okna. Bez tego pola akwarium zgaduje rodzaj z nazwy (`js/core/species.js`).
-Akwarium porównuje listy po `pid`. Ta sama aplikacja (np. `chrome.exe`) jest zawsze tym samym gatunkiem ryby.
+`kind` (`game` / `app` / `background` / `system`) jest opcjonalne. Pomocnik ustawia `background` dla procesów bez widocznego okna. Bez tego pola akwarium zgaduje rodzaj z nazwy (`js/core/species.js`).
+Połączone procesy mają też `id` (stała tożsamość programu) i `count` (ile procesów); wtedy `pid` to proces główny. Akwarium porównuje listy po `id`, a gdy go nie ma, po `pid`. Ta sama aplikacja (np. `chrome.exe`) jest zawsze tym samym gatunkiem ryby.
 
 ### Plan
 
 - [x] Etap 1: akwarium na zmyślonych danych, struktura pod Lively i GitHuba
-- [ ] Etap 2: pomocnik (Python lub Node) wysyłający listę procesów przez lokalny WebSocket, `js/data/ws-source.js`
+- [x] Etap 2: pomocnik w Node wysyłający listę procesów przez lokalny WebSocket, `js/data/ws-source.js`
 - [ ] Etap 3: wersja w Tauri (ten sam `js/core`)
 
 ### Licencja
@@ -141,18 +163,32 @@ Every fish in the tank is a program running on your computer.
 | Background process (a program without a window: updaters, sync clients, helpers, vendor services) | a fish that keeps to the back of the tank |
 | System process | glowing plankton in the background |
 | CPU load | more bubbles, faster water current, flickering light |
-| Mouse hover | the fish gets an outline; tooltip with process name, RAM, PID |
+| Mouse hover | the fish gets an outline; tooltip with process name, RAM, PID and the number of merged processes |
 
 Art: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack) (CC0). The whole scene is built from its tiles: water, distant hills with rock and seaweed silhouettes, sand, rocks, dirt, swaying seaweed and bubbles.
 
-**Stage 1 (current):** the aquarium runs on **fake data**. `fake-source.js` starts and closes programs every few seconds, changes their memory use and now and then starts a game.
-The real process list comes in stage 2: a Python or Node helper over a local WebSocket.
+The fish are your **real programs**. A small helper (`helper/`) sends the process list, because neither the browser nor Lively exposes it. Processes with the same name are merged: one program is one fish, sized by their total RAM. System processes stay separate, as plankton.
+While the helper is not running, the aquarium shows sample data and says so at the top.
+
+### Helper
+
+Needs Node 18+ and 64-bit Windows; no `npm install`, no admin rights. In the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File helper\autostart.ps1
+```
+
+It starts now, without a window, and then with Windows (a shortcut in your Startup folder). Run it again if you move the project. Add `-Remove` to stop and uninstall it. For a quick test run `node helper/processpond-helper.mjs`.
+
+- **Privacy:** it listens on `127.0.0.1:17865` only and accepts only local pages (Lively, a file on disk, localhost). Websites are refused. Nothing is stored or sent to the network.
+- **Load:** one list every 2 s, about 0.2% of one core and about 100 MB RAM. It collects nothing while the wallpaper is paused.
+- **Games** are recognised by folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) plus an open window, or by the name list in `js/core/species.js`.
 
 ### Run it in a browser
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).
 
-URL parameters: `?fps=30`, `?scale=0.75`, `?seed=42`, `?lang=en`.
+URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?lang=en`.
 Or start the local server (Node 18+, no dependencies):
 
 ```powershell
@@ -204,12 +240,13 @@ Data contract: every source implements `start(onSnapshot)` and `stop()` and send
   "processes": [ { "pid": 1234, "name": "chrome.exe", "ramMB": 512.4, "kind": "app" } ] }
 ```
 
-`kind` (`game` / `app` / `background` / `system`) is optional. The future helper should send `background` for processes without a visible window. Without it, the kind is guessed from the name (`js/core/species.js`).
+`kind` (`game` / `app` / `background` / `system`) is optional. The helper sends `background` for processes without a visible window. Without it, the kind is guessed from the name (`js/core/species.js`).
+Merged processes also have `id` (the program's stable identity) and `count`; `pid` is then the main process. The aquarium compares lists by `id`, or by `pid` when there is none.
 
 ### Roadmap
 
 - [x] Stage 1: aquarium on fake data, Lively and GitHub layout
-- [ ] Stage 2: Python or Node helper streaming processes over a local WebSocket (`js/data/ws-source.js`)
+- [x] Stage 2: Node helper streaming processes over a local WebSocket (`js/data/ws-source.js`)
 - [ ] Stage 3: Tauri app reusing `js/core`
 
 ### License
