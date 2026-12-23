@@ -21,11 +21,17 @@ namespace ProcessPond
 
         readonly TcpListener listener = new TcpListener(IPAddress.Loopback, Port);
         readonly List<TcpClient> clients = new List<TcpClient>(); // also the lock
+        readonly List<TcpClient> listeners = new List<TcpClient>(); // want the loudness of the sound; also the lock
+        readonly AudioMeter audio;
         readonly Classifier classifier = new Classifier();
         readonly Timer timer;
         int busy;
 
-        public Server() { timer = new Timer(delegate { Poll(); }); }
+        public Server()
+        {
+            timer = new Timer(delegate { Poll(); });
+            audio = new AudioMeter(delegate(string text) { Send(listeners, TextFrame(text)); });
+        }
 
         public int ClientCount { get { lock (clients) return clients.Count; } }
 
@@ -69,7 +75,7 @@ namespace ProcessPond
 
         void Serve(TcpClient client)
         {
-            bool joined = false;
+            List<TcpClient> group = null;
             try
             {
                 client.NoDelay = true;
@@ -78,7 +84,8 @@ namespace ProcessPond
                 var stream = client.GetStream();
 
                 var headers = ReadHeaders(stream);
-                string key, origin;
+                string key, origin, path;
+                headers.TryGetValue(":path", out path);
                 headers.TryGetValue("sec-websocket-key", out key);
                 headers.TryGetValue("origin", out origin);
                 if (string.IsNullOrEmpty(key) || !OriginAllowed(origin))
@@ -92,11 +99,12 @@ namespace ProcessPond
                 Write(stream, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + accept + "\r\n\r\n");
 
                 client.ReceiveTimeout = 0;
-                lock (clients)
+                group = path == "/audio" ? listeners : clients;
+                lock (group)
                 {
-                    clients.Add(client);
-                    joined = true;
-                    timer.Change(0, IntervalMs);
+                    group.Add(client);
+                    if (group == clients) timer.Change(0, IntervalMs);
+                    else audio.On = true;
                 }
 
                 // The wallpaper never sends messages, so the only frame that can arrive is "close".
@@ -105,7 +113,7 @@ namespace ProcessPond
                 while ((n = stream.Read(buffer, 0, buffer.Length)) > 0)
                 {
                     if ((buffer[0] & 0x0f) != 8) continue;
-                    lock (clients) stream.Write(new byte[] { 0x88, 0 }, 0, 2);
+                    lock (group) stream.Write(new byte[] { 0x88, 0 }, 0, 2);
                     break;
                 }
             }
@@ -114,17 +122,31 @@ namespace ProcessPond
             catch (InvalidOperationException) { }
             finally
             {
-                if (joined) Drop(client);
+                if (group != null) Drop(group, client);
                 client.Close();
             }
         }
 
-        void Drop(TcpClient client)
+        void Drop(List<TcpClient> group, TcpClient client)
         {
-            lock (clients)
+            lock (group)
             {
-                clients.Remove(client);
-                if (clients.Count == 0) timer.Change(Timeout.Infinite, Timeout.Infinite);
+                group.Remove(client);
+                if (group.Count > 0) return;
+                if (group == clients) timer.Change(Timeout.Infinite, Timeout.Infinite);
+                else audio.On = false;
+            }
+        }
+
+        static void Send(List<TcpClient> group, byte[] frame)
+        {
+            lock (group)
+            {
+                foreach (var client in group)
+                {
+                    try { client.GetStream().Write(frame, 0, frame.Length); }
+                    catch (Exception) { client.Close(); } // its own thread then removes it from the list
+                }
             }
         }
 
@@ -146,10 +168,13 @@ namespace ProcessPond
                 if (b == '\n' && n >= 4 && bytes[n - 2] == '\r' && bytes[n - 3] == '\n' && bytes[n - 4] == '\r') break;
             }
             var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string line in Encoding.ASCII.GetString(bytes.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries))
+            string[] lines = Encoding.ASCII.GetString(bytes.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+            string[] request = lines.Length > 0 ? lines[0].Split(' ') : new string[0];
+            if (request.Length > 1) headers[":path"] = request[1]; // "GET /audio HTTP/1.1"
+            for (int i = 1; i < lines.Length; i++)
             {
-                int colon = line.IndexOf(':');
-                if (colon > 0) headers[line.Substring(0, colon).Trim()] = line.Substring(colon + 1).Trim();
+                int colon = lines[i].IndexOf(':');
+                if (colon > 0) headers[lines[i].Substring(0, colon).Trim()] = lines[i].Substring(colon + 1).Trim();
             }
             return headers;
         }
@@ -173,15 +198,7 @@ namespace ProcessPond
             try
             {
                 if (ClientCount == 0) return;
-                byte[] frame = TextFrame(classifier.Snapshot(Collector.Read(), Collector.CpuLoad(), Collector.MemoryLoad(), Collector.Download(), DateTime.UtcNow));
-                lock (clients)
-                {
-                    foreach (var client in clients)
-                    {
-                        try { client.GetStream().Write(frame, 0, frame.Length); }
-                        catch (Exception) { client.Close(); } // its own thread then removes it from the list
-                    }
-                }
+                Send(clients, TextFrame(classifier.Snapshot(Collector.Read(), Collector.CpuLoad(), Collector.MemoryLoad(), Collector.Download(), DateTime.UtcNow)));
             }
             catch (Exception e) { LastError = e.Message; } // try again in the next round
             finally { Interlocked.Exchange(ref busy, 0); }

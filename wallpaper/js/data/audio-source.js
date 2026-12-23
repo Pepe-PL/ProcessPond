@@ -1,0 +1,46 @@
+/*
+ * Loudness of the music from the helper (helper/src/Audio.cs), about 100 readings per second:
+ *   {"type":"audio","bass":0.0731,"all":0.1205}
+ * A separate connection, open only while the music option is on: the helper does not
+ * listen to anything otherwise. While nothing plays, nothing is sent.
+ */
+(function (PP) {
+  'use strict';
+
+  const URL_DEFAULT = 'ws://127.0.0.1:17865/audio'; // keep in sync with the helper
+  const RETRY_MS = 5000;
+
+  PP.createAudioSource = function (onReading, url) {
+    let socket = null, timer = 0, on = false;
+
+    function connect() {
+      timer = 0;
+      const s = socket = new WebSocket(url || URL_DEFAULT);
+      s.onmessage = (e) => {
+        if (socket !== s) return;
+        let msg;
+        try { msg = JSON.parse(e.data); } catch { return; }
+        if (msg && msg.type === 'audio' && msg.bass >= 0 && msg.all >= 0) onReading(msg.bass, msg.all);
+      };
+      s.onclose = () => {
+        if (socket !== s) return; // stopped on purpose
+        socket = null;
+        timer = setTimeout(connect, RETRY_MS);
+      };
+    }
+
+    return {
+      /** Turns listening on or off; repeating the same value does nothing. */
+      set(value) {
+        if (value === on) return;
+        on = value;
+        if (on) { connect(); return; }
+        clearTimeout(timer);
+        timer = 0;
+        const s = socket;
+        socket = null;
+        if (s) s.close();
+      },
+    };
+  };
+})(window.ProcessPond = window.ProcessPond || {});

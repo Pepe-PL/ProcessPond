@@ -10,7 +10,7 @@
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 
-[**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
+[**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
 
 <img src="docs/images/day.webp" width="800" alt="Akwarium procesów: tapeta z akwarium od dnia do nocy">
 
@@ -26,6 +26,58 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 |:---:|:---:|
 | <img src="docs/images/tooltip-pl.jpg" width="400" alt="Dymek nad rybą: Google Chrome, 900 MB, CPU 3%"><br>**Najedź na rybę**, a zobaczysz nazwę, pamięć i procesor | <img src="docs/images/school.jpg" width="400" alt="Duża czerwona ryba obok ławicy małych fioletowych rybek"><br>**Gry to drapieżniki.** Małe programy w tle pływają w ławicach |
 | <img src="docs/images/not-responding.jpg" width="400" alt="Szkielet ryby dryfujący pod powierzchnią"><br>**Nie odpowiada?** Ryba jest szkieletem, dopóki program się nie odwiesi | <img src="docs/images/reef-glow.jpg" width="400" alt="Rafa koralowa świecąca w nocy"><br>**Rafa świeci**, gdy karta graficzna ma co robić |
+
+## Funkcje
+
+**🐠 Ryby**
+- Jedna ryba na każdy program; jego procesy są zsumowane
+- Im więcej pamięci zużywa program, tym większa ryba, a rozmiar zmienia się na żywo
+- Nowy program wpływa jako mała rybka i rośnie, zamknięty odpływa
+- Ten sam program ma zawsze ten sam gatunek i odcień
+- Osiem rodzajów ryb, w tym rozdymka i węgorz
+- Cztery grupy z własnymi kolorami: gry, aplikacje, programy w tle i procesy Windows
+- Zapracowane programy pływają szybciej i puszczają bąbelki
+- Programy, które nie odpowiadają, zmieniają się w szkielety i wracają do życia razem z programem
+- Najmniejsze programy w tle pływają w ławicach; możesz ustawić, jak małe
+
+**🎮 Gry**
+- Gry to drapieżniki, które czasem gonią inne ryby
+- Rozpoznawanie samo z siebie: Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft, popularne silniki gier i lista gier Windows
+- Dwie listy, na których poprawisz pomyłkę
+
+**🌊 Żywa woda**
+- Obciążenie procesora porusza wodą, dodaje bąbelki i migotanie światła
+- Pobieranie przyspiesza prąd
+- Rafa świeci, gdy pracuje karta graficzna
+- Woda mętnieje, gdy kończy się pamięć
+- Procesy Windows świecą jako plankton
+- Rafa, falujące rośliny, wydmy, zamglone wzgórza i promienie światła
+
+**🌗 Światło i wygląd**
+- Dzień, wieczór, noc i poranek według Twojego zegara
+- Cztery motywy: rafa, głębina, zielone jezioro i laguna
+- Własne kolory wody i każdej grupy ryb
+
+**🎵 Muzyka**
+- Rośliny tańczą do wszystkiego, co gra komputer
+- Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
+- Działa z każdym odtwarzaczem i przy każdej głośności; domyślnie wyłączone
+
+**🔎 Informacje**
+- Najedź na rybę, a zobaczysz prawdziwą nazwę, pamięć, procesor, liczbę procesów, PID i rodzaj
+- Czytelny napis, gdy pomocnik nie działa, i przykładowe ryby zamiast pustego akwarium
+
+**⚙️ Ustawienia w Lively**
+- Liczba klatek (10 do 60) i jakość renderowania (100%, 75%, 50%)
+- Największa liczba ryb; reszta staje się planktonem
+- Włączanie i wyłączanie dymków, planktonu, dnia i nocy, mętnej wody i muzyki
+
+**🪶 Lekkie i prywatne**
+- Zatrzymuje się całkowicie, gdy Lively ją wstrzyma albo tapeta jest ukryta
+- Mały pomocnik bez instalacji i bez praw administratora
+- Ikona przy zegarze: stan połączenia, start z Windowsem, zakończenie
+- Działa bez internetu, niczego nie wysyła i odmawia stronom z sieci
+- Po polsku i po angielsku
 
 ## Instalacja
 
@@ -59,7 +111,7 @@ Woda też reaguje:
 | Obciążenie karty graficznej | rafa świeci |
 | Zajęte ponad 80% pamięci | woda powoli mętnieje |
 | Pora dnia | jasny dzień, ciepły wieczór, ciemna noc ze świecącym planktonem |
-| Muzyka (domyślnie wyłączone) | rośliny kołyszą się w rytm |
+| Muzyka (domyślnie wyłączone) | rośliny tańczą w rytm |
 
 ## Zmień po swojemu
 
@@ -78,7 +130,7 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 Ani strona internetowa, ani Lively nie widzą listy uruchomionych programów. Pomocnik ją odczytuje i przekazuje tapecie. Bez niego akwarium pokazuje przykładowe ryby i informuje o tym napisem u góry.
 
 **Czy to jest prywatne?**
-Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron.
+Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa.
 
 **Czy spowolni komputer?**
 Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.

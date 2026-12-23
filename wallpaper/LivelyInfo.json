@@ -9,7 +9,7 @@
   "Contact": "",
   "Type": 1,
   "FileName": "index.html",
-  "Arguments": "--pause-event true --system-information --audio",
+  "Arguments": "--pause-event true --system-information",
   "IsAbsolutePath": false,
   "Tags": ["aquarium", "fish", "processes", "system", "monitor"],
   "Version": 1

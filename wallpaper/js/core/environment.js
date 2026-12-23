@@ -15,7 +15,7 @@
  * CPU load (world.cpu, 0..1) drives the water current, the number of bubbles
  * and how fast the light flickers. Downloads (world.net) add to the current, the graphics
  * card (world.gpu) lights up the reef, full memory (world.murk) makes the water murky and
- * music (world.music) moves the plants. Fixed-size pools: no allocations per frame.
+ * music (hit(strength) on every beat) makes the plants dance. Fixed-size pools: no allocations per frame.
  */
 (function (PP) {
   'use strict';
@@ -124,7 +124,11 @@
     this.tile = 64;
     this.water = hexToRgb('#2a8ccf');
     this.mood = null;   // light of the scene, see mood.js
-    this.beat = 0;      // music, smoothed
+    // Music: every beat throws the plants to the other side at once.
+    this.beat = 0;      // flash of the last beat, fades in ~0.2 s
+    this.lean = 0;      // where the plants lean now, -1..1
+    this.leanTo = 0;    // and where the last beat sent them
+    this.side = 1;
     this.reef = { x: 0, y: 0, r: 0 };
     this.bg = null;
     this.time = 0;
@@ -217,6 +221,7 @@
       name, x, y, cell, flip: !!flip, tint: LOOK[layer][0], tintAlpha: LOOK[layer][1],
       sway: !/^(rock|seaweed_orange)/.test(name), // the orange coral is stiff
       ph: r() * TAU, f: 0.45 + r() * 0.35,
+      dance: 0.13 + ((x * 0.618) % 1) * 0.09, // how far music moves it
     });
     this.plants = {};
     for (const layer of Object.keys(PLANTS)) {
@@ -399,8 +404,9 @@
     this.current += (target - this.current) * Math.min(1, dt * 0.5);
     world.current = this.current;
     this.rayPhase += dt * (0.25 + cpu * 1.6);
-    // Music: up at once with the beat, down slowly.
-    this.beat += (world.music - this.beat) * Math.min(1, dt * (world.music > this.beat ? 20 : 5));
+    this.beat *= Math.exp(-dt * 5);
+    this.lean += (this.leanTo - this.lean) * (1 - Math.exp(-dt * 24));
+    this.leanTo *= Math.exp(-dt * 0.9); // no more beats: back to the calm swaying
 
     // Bubbles.
     this.bubbleAcc += dt * (1.2 + cpu * 28);
@@ -426,6 +432,13 @@
       if (s.y > 1) s.y -= 1;
       if (s.x > 1) s.x -= 1;
     }
+  };
+
+  /** A beat of the music, strength 0..1. */
+  Environment.prototype.hit = function (strength) {
+    this.side = -this.side;
+    this.leanTo = this.side * strength;
+    this.beat = Math.max(this.beat, strength);
   };
 
   /** A bubble at the given point (from a fish's mouth). */
@@ -545,13 +558,13 @@
   Environment.prototype.drawPlants = function (ctx, list) {
     if (!list) return;
     const s = this.scale, bend = Math.min(0.24, this.current / 450);
-    const swing = 0.09 + this.beat * 0.14, stretch = 1 + this.beat * 0.07;
+    const swing = 0.09 * (1 - 0.7 * Math.min(1, Math.abs(this.leanTo))), stretch = 1 + this.beat * 0.09;
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       const img = this.sprites.getImage(p.name, p.cell, false, p.tint, p.tintAlpha);
       if (!img) continue;
       const cw = img.canvas.width, ch = img.canvas.height;
-      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend : 0;
+      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend + this.lean * p.dance : 0;
       ctx.setTransform(p.flip ? -s : s, 0, -skew * s, p.sway ? s * stretch : s, p.x * s, p.y * s);
       ctx.drawImage(img.canvas, -cw / 2, -ch, cw, ch);
     }

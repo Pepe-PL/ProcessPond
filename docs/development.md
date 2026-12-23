@@ -48,6 +48,16 @@ The code is in `helper/src`.
 - **Load:** one list every 2 s, about 0.4% of one core and about 35 MB RAM. It collects nothing while the wallpaper is paused.
 - **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/src/Games.cs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
 
+## Music
+
+`helper/src/Audio.cs` measures the loudness of the sound and of its bass 100 times a second and sends it on a separate connection, `ws://127.0.0.1:17865/audio`:
+
+```json
+{ "type": "audio", "bass": 0.0731, "all": 0.1205 }
+```
+
+The wallpaper opens it only while the music option is on, and the helper listens only then. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
+
 ## Performance
 
 - At most 30 FPS (configurable 10–60). Between frames the page sleeps on a timer.

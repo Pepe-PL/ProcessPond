@@ -46,7 +46,7 @@ wallpaper/                 ← folder tapety (to idzie do Lively)
   thumbnail.jpg, preview.gif  obrazki dla biblioteki Lively
   js/core/                 logika akwarium – bez Lively i bez źródła danych (motywy i pory dnia: mood.js)
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
-  js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU, dźwięk)
+  js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU)
   js/main.js               łączy wszystko
 helper/src/                pomocnik (C#): lista procesów przez lokalny WebSocket, ikona przy zegarze
 tools/build.ps1            buduje dist/ProcessPondHelper.exe i dist/ProcessPond.zip
@@ -77,6 +77,16 @@ Kod jest w `helper/src`.
 - **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci. Tytuły okien przekazuje tapecie tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron.
 - **Obciążenie:** lista co 2 s, ok. 0,4% jednego rdzenia i ok. 35 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
 - **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/src/Games.cs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w Lively: **Customise** → „To też są gry” albo „To nie są gry”.
+
+## Muzyka
+
+`helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku i samego basu i wysyła ją osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
+
+```json
+{ "type": "audio", "bass": 0.0731, "all": 0.1205 }
+```
+
+Tapeta otwiera je tylko przy włączonej opcji muzyki i tylko wtedy pomocnik słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
 
 ## Wydajność
 

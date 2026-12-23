@@ -8,7 +8,8 @@
  *   await aq.ready()
  *   aq.resize(cssWidth, cssHeight)
  *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind?, id?, count?, label?, cpu?, hung? }] })
- *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s), setMusic (0..1)
+ *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s)
+ *   aq.beat(0..1)            // a beat of the music, right now
  *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
@@ -72,7 +73,7 @@
     this.fish = [];       // sorted by depth, far -> near
     this.plankton = [];
     this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byKey: new Map(), schools: [], bubble: (x, y) => this.env.bubbleAt(x, y),
-      net: 0, gpu: 0, murk: 0, music: 0 };
+      net: 0, gpu: 0, murk: 0 };
     this.targets = { net: 0, gpu: 0, murk: 0 };
     this.cpuTarget = 0.15;
     this.lastSnapshot = null;
@@ -152,7 +153,7 @@
   Aquarium.prototype.setGpu = function (v) { this.targets.gpu = unit(v); };
   /** Bytes per second, on a log scale: 1 MB/s is about 1/3, 100 MB/s is the maximum. */
   Aquarium.prototype.setDownload = function (v) { this.targets.net = unit(Math.log10(1 + Math.max(0, v || 0) / 1e5) / 3); };
-  Aquarium.prototype.setMusic = function (v) { this.world.music = unit(v); };
+  Aquarium.prototype.beat = function (strength) { this.env.hit(unit(strength)); };
 
   Aquarium.prototype.setCpu = function (v) {
     if (typeof v === 'number' && isFinite(v)) this.cpuTarget = Math.max(0, Math.min(1, v));

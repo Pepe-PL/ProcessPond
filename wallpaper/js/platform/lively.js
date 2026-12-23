@@ -5,7 +5,6 @@
  *   livelyPropertyListener(name, value)      – customise panel (also once per property at start-up)
  *   livelyWallpaperPlaybackChanged(json)     – {"IsPaused": true|false}, needs --pause-event true
  *   livelySystemInformation(json)            – hardware stats (CurrentCpu in %), needs --system-information
- *   livelyAudioListener(array)               – what the computer plays, 128 bands low to high, needs --audio
  *
  * Events are queued until main.js subscribes, because Lively may call them early.
  * In a normal browser none of them fire and nothing happens.
@@ -13,11 +12,11 @@
 (function (PP) {
   'use strict';
 
-  const handlers = { property: [], pause: [], system: [], audio: [] };
+  const handlers = { property: [], pause: [], system: [] };
   const queue = [];
 
   function emit(type, payload) {
-    if (!handlers[type].length) { if (type !== 'audio') queue.push([type, payload]); return; }
+    if (!handlers[type].length) { queue.push([type, payload]); return; }
     for (const fn of handlers[type]) {
       try { fn(payload); } catch (e) { console.error('ProcessPond lively handler', e); }
     }
@@ -60,13 +59,9 @@
     });
   };
 
-  window.livelyAudioListener = function (bands) {
-    if (bands && bands.length) emit('audio', bands);
-  };
-
   PP.lively = {
     detected: false,
-    /** type: 'property' | 'pause' | 'system' | 'audio' */
+    /** type: 'property' | 'pause' | 'system' */
     on(type, fn) {
       handlers[type].push(fn);
       for (let i = 0; i < queue.length; i++) {

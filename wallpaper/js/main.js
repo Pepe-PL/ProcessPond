@@ -130,23 +130,11 @@
     aquarium.setMemory(settings.murkyWater ? v : 0);
   }
 
-  // Music: the low bands carry the rhythm. Their level is compared with the loudest recent
-  // one, so quiet and loud music move the plants alike; near silence counts as nothing.
-  let peak = 0, floor = 0, audioAt = -1e9;
-  function onAudio(bands) {
-    if (!settings.music) return;
-    let level = 0;
-    const n = Math.min(12, bands.length);
-    for (let i = 0; i < n; i++) level += Number(bands[i]) || 0;
-    level /= n;
-    const now = performance.now(), dt = Math.min(0.2, (now - audioAt) / 1000);
-    audioAt = now;
-    peak = Math.max(level, peak * Math.exp(-dt / 6));
-    floor += (level - floor) * Math.min(1, dt / 1.5);
-    // What stands out from the average is the beat; the rest is a gentle background.
-    const beat = peak > 0.002 ? Math.max(0, level - floor * 0.7) / Math.max(peak - floor * 0.7, 1e-6) : 0;
-    aquarium.setMusic(beat);
-  }
+  const beats = PP.createBeatDetector();
+  const audio = PP.createAudioSource((bass, all) => {
+    const strength = beats.push(bass, all, performance.now());
+    if (strength) aquarium.beat(strength);
+  });
 
   // ------------------------------------------------------------------ loop
   const loop = PP.createLoop(tick, settings.fps);
@@ -154,7 +142,6 @@
   let moodAt = 0;
   function tick(dt, now) {
     if (now - moodAt > 20000) { moodAt = now; aquarium.setMood(currentMood()); }
-    if (now - audioAt > 400) aquarium.setMusic(0); // the music stopped
     aquarium.frame(dt);
     if (pointer.inside && now - pointer.lastHit > 200) updateHover(now);
   }
@@ -164,6 +151,7 @@
   let livelyPaused = false;
   function updateRunning() {
     const run = ready && !document.hidden && !livelyPaused;
+    audio.set(run && settings.music);
     if (run && !loop.running) {
       loop.start();
       source.start(onSnapshot);
@@ -256,7 +244,7 @@
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'schoolBelow': aquarium.setOptions({ schoolBelow: Math.max(0, Number(value) || 0) }); break;
       case 'murkyWater': setMemory(memory); break;
-      case 'music': if (!value) aquarium.setMusic(0); break;
+      case 'music': updateRunning(); break;
       case 'theme':
         if (!PP.mood.THEMES[value]) settings.theme = 'reef';
         aquarium.setOptions({ mood: currentMood(), colors: kindColors() }); tipFor = null; break;
@@ -278,7 +266,6 @@
 
   PP.lively.on('property', (p) => applySetting(p.name, p.value));
   PP.lively.on('pause', (paused) => { livelyPaused = paused; updateRunning(); });
-  PP.lively.on('audio', onAudio);
   PP.lively.on('system', (s) => {
     if (settings.useLivelyCpu && typeof s.cpu === 'number') {
       livelyCpuAt = performance.now();
