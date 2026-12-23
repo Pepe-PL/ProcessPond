@@ -11,7 +11,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("ProcessPond helper")]
 [assembly: AssemblyProduct("ProcessPond")]
 [assembly: AssemblyDescription("Sends the list of running programs to the ProcessPond wallpaper")]
-[assembly: AssemblyCopyright("© 2026 Patryk Powirski, MIT License")]
+[assembly: AssemblyCopyright("© 2026 Patryk Powirski, MIT License with Commons Clause")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 namespace ProcessPond

@@ -7,7 +7,7 @@
 **A live wallpaper where every fish is a program running on your PC.**
 
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-52c95a)](LICENSE)
+[![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 
 [**Download**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
@@ -100,5 +100,12 @@ Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessP
 
 ## Credits and license
 
-Code: [MIT](LICENSE) © 2026 Patryk Powirski.
+Created by **Patryk Powirski**, © 2026. License: [MIT with the Commons Clause](LICENSE).
+
+- ✅ Use it, change it and share it for free, at home and at work.
+- ✅ Keep the author's name and the license with every copy and every modified version.
+- ❌ Do not sell it, or a product or service based mainly on it. Only the author may do that.
+
+This is a short summary. The [LICENSE](LICENSE) file is what counts.
+
 Art: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack), CC0. Thank you, Kenney! 🐟

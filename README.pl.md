@@ -7,7 +7,7 @@
 **Żywa tapeta, na której każda ryba to program działający na Twoim komputerze.**
 
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-52c95a)](LICENSE)
+[![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 
 [**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
@@ -100,5 +100,12 @@ Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPo
 
 ## Autorzy i licencja
 
-Kod: [MIT](LICENSE) © 2026 Patryk Powirski.
+Autor: **Patryk Powirski**, © 2026. Licencja: [MIT z Commons Clause](LICENSE).
+
+- ✅ Używaj, zmieniaj i udostępniaj za darmo, w domu i w pracy.
+- ✅ Do każdej kopii i przeróbki dołącz nazwisko autora i licencję.
+- ❌ Nie sprzedawaj projektu ani produktu lub usługi opartych głównie na nim. Może to robić tylko autor.
+
+To krótkie streszczenie. Wiążący jest plik [LICENSE](LICENSE).
+
 Grafika: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack), CC0. Dziękuję, Kenney! 🐟
