@@ -1,8 +1,17 @@
 /*
- * Surroundings built from the Kenney Fish Pack tiles:
- *   water gradient → far hills with rock/seaweed silhouettes → sand → rocks → dirt
- * All of that is static and drawn ONCE per resize into a cached canvas.
- * Per frame only light rays, marine snow, swaying seaweed and bubbles are drawn.
+ * Surroundings built from the Kenney Fish Pack. The seabed is a valley with one reef:
+ *   water → two misty ridges → back dune → REEF → main sand → sand fold → (fish) → dark banks
+ *
+ * Rules that hold the picture together:
+ *   - the ground is never a flat strip: tiles are laid along a height profile (see GROUND);
+ *   - everything grows from BEHIND a crest, so no sprite shows its flat bottom edge;
+ *   - pink and orange belong to the reef only; plants elsewhere are green and muted,
+ *     so the fish stay the most colourful thing on screen;
+ *   - the left and the middle stay calm (desktop icons), the bottom ~0.5 tile may be
+ *     covered by the taskbar.
+ *
+ * The ground layers are drawn once per resize into cached canvases. Per frame only light
+ * rays, marine snow, plants (swaying), reef rocks and bubbles are drawn.
  * CPU load (world.cpu, 0..1) drives the water current, the number of bubbles
  * and how fast the light flickers. Fixed-size pools: no allocations per frame.
  */
@@ -54,19 +63,57 @@
     return out;
   }
 
+  /** Smooth hill: 1 at u = c, fading to 0 over about 2 * s. */
+  function hill(u, c, s) { const d = (u - c) / s; return Math.exp(-d * d); }
+
+  const REEF_X = 0.71;
+
+  /** Height of each ground layer above the bottom edge, in tiles; u = 0..1 across the screen. */
+  const GROUND = {
+    farRidge: (u) => 3.0 + 0.75 * hill(u, 0.3, 0.16) + 0.5 * hill(u, 0.98, 0.14) + 0.12 * Math.sin(u * 17),
+    nearRidge: (u) => 2.45 + 0.7 * hill(u, 0.08, 0.13) + 0.55 * hill(u, 0.52, 0.12) + 0.1 * Math.sin(u * 13 + 2),
+    backDune: (u) => 2.0 + 0.35 * hill(u, 0.22, 0.14) + 0.5 * hill(u, 0.86, 0.16),
+    sand: (u) => 1.5 + 0.8 * hill(u, REEF_X, 0.17) + 0.3 * hill(u, 0.02, 0.14) + 0.05 * Math.sin(u * 19),
+    fold: (u) => 0.85 + 0.3 * hill(u, 0.3, 0.2) - 0.25 * hill(u, 0.62, 0.12) + 0.3 * hill(u, 0.92, 0.12),
+    bank: (u) => -0.5 + 2.1 * hill(u, 1.06, 0.17) + 1.7 * hill(u, -0.06, 0.16),
+  };
+
   /**
-   * A fill row: mostly the plain tiles (a, b), now and then a starfish or a shell
-   * (c, d), but never two of those next to each other.
+   * The reef, back to front: [sprite, dx, dy, size, flip]. dx and dy (up) are in tiles from
+   * the reef's foot, size is the sprite's 64-unit cell in tiles.
    */
-  function fillRow(r, list, n, chance) {
-    const plain = list.slice(0, 2), extra = list.slice(2);
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const prevExtra = extra.indexOf(out[i - 1]) >= 0;
-      out.push(!prevExtra && extra.length && r() < chance ? pick(r, extra) : pick(r, plain));
-    }
-    return out;
-  }
+  const REEF = [
+    ['seaweed_green_a', -2.3, -0.2, 3.9],
+    ['seaweed_green_a', 2.5, -0.2, 3.3, true],
+    ['seaweed_pink_a', 0.5, 0.85, 3.1],
+    ['rock_b', 0.4, -0.3, 5.2],
+    ['seaweed_pink_a', -1.35, -0.2, 2.9, true],
+    ['seaweed_orange_a', 1.85, 1.0, 1.9],
+    ['rock_a', 1.75, -0.3, 3.3, true],
+    ['seaweed_pink_b', 0.45, -0.1, 2.3],
+    ['rock_a', -0.75, -0.3, 2.5],
+    ['seaweed_grass_b', -2.5, -0.2, 2.1],
+    ['seaweed_orange_b', -1.75, -0.15, 1.5],
+    ['seaweed_pink_c', 3.0, -0.2, 1.7],
+    ['rock_b', 0.65, -0.35, 1.5, true],
+  ];
+
+  /** Other plants: [sprite, u, size, flip] behind the crest of the given ground layer. */
+  const PLANTS = {
+    backDune: [
+      ['seaweed_green_d', 0.2, 1.5], ['seaweed_grass_a', 0.225, 1.2], ['rock_b', 0.255, 1.4], ['seaweed_green_b', 0.93, 1.8],
+    ],
+    sand: [
+      ['seaweed_grass_b', 0.035, 2.0], ['rock_a', 0.075, 1.7], ['seaweed_green_c', 0.105, 1.5], ['seaweed_grass_a', 0.42, 1.0],
+    ],
+    fold: [
+      ['seaweed_grass_a', 0.285, 1.0], ['rock_b', 0.315, 0.9, true], ['seaweed_grass_b', 0.875, 1.2, true],
+    ],
+    bank: [
+      ['seaweed_green_a', 0.012, 3.6], ['seaweed_grass_b', 0.062, 2.5, true],
+      ['seaweed_grass_b', 0.925, 2.3], ['seaweed_green_a', 0.985, 4.2, true],
+    ],
+  };
 
   function Environment(sprites, decor) {
     this.sprites = sprites;
@@ -84,7 +131,8 @@
     this.snow = [];
     for (let i = 0; i < SNOW_COUNT; i++) this.snow.push({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random(), a: 0.15 + Math.random() * 0.3 });
     this.vents = [];
-    this.weeds = [];
+    this.layers = {};   // name -> { canvas, y }: ground drawn over the plants behind it
+    this.plants = {};   // name -> plants and rocks standing behind that layer
     this.rays = [];
     this.sandY = 0;
     this.glows = new Map(); // colour -> glow sprite
@@ -127,7 +175,7 @@
 
   Environment.prototype.setWaterColor = function (hex) {
     this.water = hexToRgb(hex);
-    if (this.w) this.buildBackground();
+    if (this.w) this.resize(this.w, this.h, this.scale); // the plants are tinted too
   };
 
   /** Haze colour for far-away fish: they fade into pale water, like distant silhouettes. */
@@ -136,30 +184,44 @@
   /** Lowest y fish should swim to (top of the sand). */
   Environment.prototype.floorY = function () { return this.sandY + this.tile * 0.15; };
 
+  /** Lowest crest under a sprite of the given width: on a slope its whole base stays hidden. */
+  Environment.prototype.footing = function (layer, x, width) {
+    return Math.max(this.crest(layer, x - width / 2), this.crest(layer, x), this.crest(layer, x + width / 2));
+  };
+
+  /** Screen y of a ground layer's crest at x. */
+  Environment.prototype.crest = function (layer, x) { return this.h - GROUND[layer](x / this.w) * this.tile; };
+
   Environment.prototype.resize = function (w, h, scale) {
     this.w = w; this.h = h; this.scale = scale;
     // Tile size follows the screen height: ~92 px at 1080p.
     this.tile = Math.max(40, Math.min(160, Math.round(h * 0.085)));
     const T = this.tile;
-    this.sandY = h - 2.5 * T;
+    this.sandY = h - 2.2 * T;
     const r = rng(1234);
 
-    this.vents = [r() * 0.25 + 0.08, r() * 0.2 + 0.45, r() * 0.2 + 0.75].map((v) => v * w);
+    // Bubbles rise from the reef and from two spots in the open sand.
+    this.vents = [REEF_X - 0.02, REEF_X + 0.03, 0.4, 0.13].map((u) => u * w);
 
-    // Swaying seaweed on the sand (drawn every frame).
-    this.weeds = [];
-    const n = Math.max(4, Math.round(w / (T * 1.6)));
-    for (let i = 0; i < n; i++) {
-      this.weeds.push({
-        name: pick(r, this.decor.weeds),
-        x: (i + 0.15 + r() * 0.7) / n * w,
-        y: this.sandY + T * (0.35 + r() * 0.95),          // lower on screen = nearer
-        size: T * (1.2 + r() * 0.9),
-        ph: r() * TAU,
-        f: 0.5 + r() * 0.5,
-      });
+    // Plants and rocks. Distant ones take on the colour of the water, near ones darken.
+    const mist = toHex(mix(this.water, [225, 245, 252], 0.25));
+    const deep = toHex(mix(this.water, [6, 30, 60], 0.6));
+    const LOOK = { backDune: [mist, 0.5], reef: [deep, 0.1], sand: [deep, 0.22], fold: [deep, 0.25], bank: [deep, 0.42] };
+    const item = (layer, name, x, y, cell, flip) => ({
+      name, x, y, cell, flip: !!flip, tint: LOOK[layer][0], tintAlpha: LOOK[layer][1],
+      sway: !/^(rock|seaweed_orange)/.test(name), // the orange coral is stiff
+      ph: r() * TAU, f: 0.45 + r() * 0.35,
+    });
+    this.plants = {};
+    for (const layer of Object.keys(PLANTS)) {
+      this.plants[layer] = PLANTS[layer].map(([name, u, size, flip]) =>
+        item(layer, name, u * w, this.footing(layer, u * w, size * T * 0.75) + T * 0.2, size * T, flip));
     }
-    this.weeds.sort((a, b) => a.y - b.y);
+    // The reef stands behind the main sand and shrinks on narrow screens.
+    const k = T * Math.min(1, w / (T * 13));
+    const rx = REEF_X * w;
+    this.plants.reef = REEF.map(([name, dx, dy, size, flip]) =>
+      item('reef', name, rx + dx * k, this.footing('sand', rx + dx * k, size * k * 0.75) - dy * k, size * k, flip));
 
     this.rays = [];
     for (let i = 0; i < 5; i++) {
@@ -168,10 +230,51 @@
     this.buildBackground();
   };
 
-  /** Draws `name` scaled so one 64-unit cell = `cell` px, with its cell's top-left at (x, y). */
-  Environment.prototype.blit = function (g, name, x, y, cell) {
-    const img = this.sprites.image(name);
-    if (img) g.drawImage(img, Math.round(x), Math.round(y), Math.ceil(cell) + 1, Math.ceil(cell) + 1);
+  /**
+   * Ground made of tiles that follow the layer's height profile: a flat strip is assembled
+   * first (unbroken top row, then fill rows) and copied column by column at the right height.
+   * Only the plain fill tiles (a, b) are used: a starfish or shell cut in half by the next
+   * layer looks like a mistake. Returns a canvas cropped to the part that is used, plus its y on screen.
+   */
+  Environment.prototype.ground = function (layer, top, fill, cell, r) {
+    const s = this.scale, w = this.w, h = this.h;
+    const W = Math.max(1, Math.round(w * s));
+    let minY = h;
+    for (let x = 0; x <= w; x += 8) minY = Math.min(minY, this.crest(layer, x));
+    minY = Math.floor(minY);
+    const depth = h - minY + 2;
+
+    const c = Math.max(1, Math.round(cell * s)); // whole device pixels: no seams between tiles
+    const cols = Math.ceil(W / c), rows = Math.ceil(depth * s / c);
+    const strip = document.createElement('canvas');
+    strip.width = W; strip.height = Math.max(1, rows * c);
+    const g = strip.getContext('2d');
+    for (let row = 0; row < rows; row++) {
+      const names = chain(r, row === 0 ? seamless(top) : fill.slice(0, 2), cols);
+      for (let i = 0; i < cols; i++) {
+        const img = this.sprites.image(names[i]);
+        if (img) g.drawImage(img, i * c, row * c, c, c);
+      }
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = Math.max(1, Math.ceil(depth * s));
+    const cg = canvas.getContext('2d');
+    for (let x = 0; x < W; x++) {
+      cg.drawImage(strip, x, 0, 1, strip.height, x, (this.crest(layer, x / s) - minY) * s, 1, strip.height);
+    }
+    return { canvas, y: minY };
+  };
+
+  /** Shades a ground layer. stops: [position, rgb, alpha]; vertical unless `across` is set. */
+  Environment.prototype.shade = function (layer, stops, across) {
+    const { canvas } = layer, g = canvas.getContext('2d');
+    const grd = across ? g.createLinearGradient(0, 0, canvas.width, 0) : g.createLinearGradient(0, 0, 0, canvas.height);
+    for (const [at, col, a] of stops) grd.addColorStop(at, css(col, a));
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = grd;
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.globalCompositeOperation = 'source-over';
   };
 
   /** Draws `name` standing on a baseline: bottom of its visible bounds at y, centred on x. */
@@ -197,7 +300,7 @@
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     const w = this.w, h = this.h, T = this.tile, water = this.water, d = this.decor;
     const r = rng(99);
-    const cols = Math.ceil(w / T) + 1;
+    const deep = mix(water, [6, 30, 60], 0.6), pale = [225, 245, 252];
 
     // 1. Water: light at the surface, deeper toward the bottom.
     const grd = g.createLinearGradient(0, 0, 0, h);
@@ -207,62 +310,61 @@
     g.fillStyle = grd;
     g.fillRect(0, 0, w, h);
 
-    // 2. Far hills with rock and seaweed silhouettes, drawn on their own layer
-    //    and tinted with the water colour so they blend into the distance.
-    const layer = document.createElement('canvas');
-    layer.width = W; layer.height = H;
-    const lg = layer.getContext('2d');
-    lg.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-    const farT = T * 0.9;
-    const farY = h - 3.1 * T;
-    const items = Math.round(w / (farT * 0.8));
-    for (let i = 0; i < items; i++) {
-      const name = r() < 0.3 ? pick(r, d.farRocks) : pick(r, d.farWeeds);
-      this.stand(lg, name, r() * w, farY + farT * (0.3 + r() * 0.3), farT * (0.8 + r() * 0.8), r() < 0.5);
-    }
-    for (let i = 0; i < cols * 2; i++) this.blit(lg, d.farTop[0], i * farT, farY, farT);
-    for (let y = farY + farT; y < h; y += farT) {
-      for (let i = 0; i < cols * 2; i++) this.blit(lg, d.far[0], i * farT, y, farT);
-    }
-    lg.globalCompositeOperation = 'source-atop';
-    lg.fillStyle = css(mix(water, [230, 248, 255], 0.45), 0.55);
-    lg.fillRect(0, 0, w, h);
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.drawImage(layer, 0, 0);
-    g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
-
-    // 3. Sand from the pack's tiles: an unbroken wavy top row, then fill rows.
-    //    Starfish and shells only go where the dirt bank won't hide them.
-    const sandY = this.sandY;
-    const dirtY = h - T * 0.7;
-    for (let y = sandY + T; y < h; y += T) {
-      const tiles = fillRow(r, d.sand, cols, y + T * 0.75 < dirtY ? 0.12 : 0);
-      for (let i = 0; i < cols; i++) this.blit(g, tiles[i], i * T, y, T);
-    }
-    const top = chain(r, seamless(d.sandTop), cols);
-    for (let i = 0; i < cols; i++) this.blit(g, top[i], i * T, sandY, T);
-
-    // 4. Rocks resting on the sand, in small clusters (a big one, sometimes a small one beside it).
-    const groups = Math.max(2, Math.round(w / (T * 5)));
-    for (let i = 0; i < groups; i++) {
-      const cx = (i + 0.2 + r() * 0.6) / groups * w;
-      const depth = r();                                   // 0 far .. 1 near
-      const base = sandY + T * (0.5 + depth * 0.9);
-      const size = T * (0.8 + depth * 0.5 + r() * 0.3);
-      const flip = r() < 0.5;
-      if (r() < 0.6) this.stand(g, pick(r, d.rocks), cx + (flip ? -1 : 1) * size * 0.5, base + T * 0.1, size * 0.55, !flip);
-      this.stand(g, pick(r, d.rocks), cx, base, size, flip);
+    // 2. Two misty ridges with rock and seaweed silhouettes. The farther one is closer
+    //    to the colour of the water behind it.
+    const put = (ctx, layer) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(layer.canvas, 0, Math.round(layer.y * this.scale));
+      ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    };
+    const RIDGES = [
+      { layer: 'farRidge', cell: 0.8, col: mix(mix(water, deep, 0.3), pale, 0.1), groves: [0.1, 0.33, 0.6, 0.94], size: 1.0 },
+      { layer: 'nearRidge', cell: 1, col: mix(mix(water, deep, 0.35), pale, 0.24), groves: [0.06, 0.5, 0.9], size: 1.5 },
+    ];
+    // Only tall, soft shapes: the spiky corals (e, f) turn into odd stars at this size.
+    const tall = d.farWeeds.filter((n) => !/_[ef]$/.test(n));
+    for (const ridge of RIDGES) {
+      const sheet = document.createElement('canvas');
+      sheet.width = W; sheet.height = H;
+      const sg = sheet.getContext('2d');
+      sg.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+      for (const u of ridge.groves) {
+        // A grove: tallest in the middle, lower toward its ends, one rock beside it.
+        const n = 4 + Math.floor(r() * 3);
+        for (let i = 0; i < n; i++) {
+          const t = n > 1 ? i / (n - 1) * 2 - 1 : 0;
+          const x = u * w + (t * 1.7 + (r() - 0.5) * 0.4) * T * ridge.size;
+          const size = T * ridge.size * (1.5 - Math.abs(t) * 0.7 + r() * 0.3);
+          this.stand(sg, i === 1 ? pick(r, d.farRocks) : pick(r, tall), x, this.crest(ridge.layer, x) + T * 0.3, size, r() < 0.5);
+        }
+      }
+      put(sg, this.ground(ridge.layer, d.farTop, d.far, T * ridge.cell, r));
+      sg.setTransform(1, 0, 0, 1, 0, 0);
+      sg.globalCompositeOperation = 'source-atop';
+      sg.fillStyle = css(ridge.col);
+      sg.fillRect(0, 0, W, H);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.drawImage(sheet, 0, 0);
+      g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     }
 
-    // 5. Dirt bank in front, at the very bottom: also an unbroken top line.
-    const dirtTop = chain(r, seamless(d.dirtTop), cols);
-    for (let i = 0; i < cols; i++) this.blit(g, dirtTop[i], i * T, dirtY, T);
-    for (let y = dirtY + T; y < h; y += T) {
-      const tiles = fillRow(r, d.dirt, cols, 0.1);
-      for (let i = 0; i < cols; i++) this.blit(g, tiles[i], i * T, y, T);
-    }
+    // 3. Ground layers. Tiles grow toward the viewer. Light falls on the clearing left of
+    //    the reef; the sand turns blue with depth and toward the sides.
+    const L = this.layers = {
+      backDune: this.ground('backDune', d.sandTop, d.sand, T * 0.75, r),
+      sand: this.ground('sand', d.sandTop, d.sand, T, r),
+      fold: this.ground('fold', d.sandTop, d.sand, T * 1.25, r),
+      bank: this.ground('bank', d.dirtTop, d.dirt, T * 1.5, r),
+    };
+    const warm = [255, 226, 160], umber = [58, 36, 40];
+    this.shade(L.backDune, [[0, mix(water, pale, 0.3), 0.38], [1, water, 0.5]]);
+    this.shade(L.sand, [[0, warm, 0.12], [0.45, warm, 0.05], [1, deep, 0.3]]);
+    this.shade(L.sand, [[0, deep, 0.3], [0.25, deep, 0.05], [0.5, deep, 0], [0.8, deep, 0.05], [1, deep, 0.3]], true);
+    this.shade(L.fold, [[0, warm, 0.2], [0.5, warm, 0.1], [1, umber, 0.2]]);
+    this.shade(L.fold, [[0, deep, 0.35], [0.3, deep, 0.03], [0.55, deep, 0], [0.75, deep, 0.03], [1, deep, 0.35]], true);
+    this.shade(L.bank, [[0, umber, 0.3], [1, umber, 0.65]]);
 
-    // 6. Soft vignette.
+    // 4. Soft vignette.
     const vg = g.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.4, w / 2, h * 0.45, Math.max(w, h) * 0.8);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
     vg.addColorStop(1, 'rgba(0,10,25,0.28)');
@@ -315,7 +417,7 @@
       b.on = true;
       const fromVent = Math.random() < 0.7 && this.vents.length;
       b.x = fromVent ? this.vents[(Math.random() * this.vents.length) | 0] + (Math.random() - 0.5) * 16 : Math.random() * this.w;
-      b.y = this.sandY + this.tile * 0.4 + Math.random() * 10;
+      b.y = this.crest('sand', b.x) + this.tile * 0.15 + Math.random() * 10;
       b.r = 2 + Math.random() * Math.random() * 7;
       b.vy = 35 + Math.random() * 40 + b.r * 6;
       b.ph = Math.random() * TAU;
@@ -355,18 +457,36 @@
     }
     ctx.globalAlpha = 1;
 
-    // Seaweed swaying with the current: the sprite is skewed around its base.
-    const bend = Math.min(0.25, this.current / 400);
-    for (let i = 0; i < this.weeds.length; i++) {
-      const wd = this.weeds[i];
-      const img = this.sprites.getImage(wd.name, wd.size);
+    this.drawPlants(ctx, this.plants.backDune);
+    this.drawLayer(ctx, this.layers.backDune);
+    this.drawPlants(ctx, this.plants.reef);
+    this.drawPlants(ctx, this.plants.sand);
+    this.drawLayer(ctx, this.layers.sand);
+    this.drawPlants(ctx, this.plants.fold);
+    this.drawLayer(ctx, this.layers.fold);
+  };
+
+  Environment.prototype.drawLayer = function (ctx, layer) {
+    if (!layer) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(layer.canvas, 0, Math.round(layer.y * this.scale));
+    ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+  };
+
+  /** Rocks stand still; plants are skewed around their base, swaying with the current. */
+  Environment.prototype.drawPlants = function (ctx, list) {
+    if (!list) return;
+    const s = this.scale, bend = Math.min(0.2, this.current / 450);
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const img = this.sprites.getImage(p.name, p.cell, false, p.tint, p.tintAlpha);
       if (!img) continue;
       const cw = img.canvas.width, ch = img.canvas.height;
-      const skew = Math.sin(this.time * wd.f + wd.ph) * 0.12 + bend;
-      ctx.setTransform(this.scale, 0, -skew * this.scale, this.scale, wd.x * this.scale, wd.y * this.scale);
+      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * 0.09 + bend : 0;
+      ctx.setTransform(p.flip ? -s : s, 0, -skew * s, s, p.x * s, p.y * s);
       ctx.drawImage(img.canvas, -cw / 2, -ch, cw, ch);
     }
-    ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    ctx.setTransform(s, 0, 0, s, 0, 0);
   };
 
   /** Plankton glows in the colour of its process (colorOf(p) gives a '#rrggbb'). */
@@ -392,6 +512,9 @@
       const img = this.sprites.getImage(names[b.img % names.length], 96);
       if (img) ctx.drawImage(img.canvas, b.x - b.r, b.y - b.r, d, d);
     }
+    // The dark banks at both sides are nearest to the viewer: fish swim behind them.
+    this.drawPlants(ctx, this.plants.bank);
+    this.drawLayer(ctx, this.layers.bank);
   };
 
   PP.Environment = Environment;

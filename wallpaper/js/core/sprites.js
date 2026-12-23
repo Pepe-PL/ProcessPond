@@ -140,10 +140,10 @@
 
   /**
    * Cached canvas of a decoration image, cropped to its visible bounds,
-   * `px` pixels per 64-unit cell. Returns { canvas, b } (b = bounds in cell units).
+   * `cellPx` pixels per 64-unit cell, optionally mixed with a tint. Returns { canvas, b } (b = bounds in cell units).
    */
-  Sprites.prototype.getImage = function (name, cellPx, full) {
-    const key = 'i|' + name + '|' + Math.round(cellPx * 4) + (full ? '|f' : '');
+  Sprites.prototype.getImage = function (name, cellPx, full, tint, tintAlpha) {
+    const key = 'i|' + name + '|' + Math.round(cellPx * 4) + (full ? '|f' : '') + (tint ? '|' + tint + tintAlpha : '');
     let c = this.cache.get(key);
     if (c) return c;
     const img = this.images.get(name);
@@ -153,7 +153,14 @@
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.ceil(b[2] * s));
     canvas.height = Math.max(1, Math.ceil(b[3] * s));
-    canvas.getContext('2d').drawImage(img, -b[0] * s, -b[1] * s, this.cell * s, this.cell * s);
+    const g = canvas.getContext('2d');
+    g.drawImage(img, -b[0] * s, -b[1] * s, this.cell * s, this.cell * s);
+    if (tint) {
+      g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = tintAlpha;
+      g.fillStyle = tint;
+      g.fillRect(0, 0, canvas.width, canvas.height);
+    }
     c = { canvas, b, s };
     this.cache.set(key, c);
     return c;

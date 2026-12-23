@@ -21,7 +21,7 @@ Każda ryba w akwarium to uruchomiony program na komputerze.
 | Obciążenie CPU | więcej bąbelków, szybszy prąd wody, migotanie światła |
 | Najechanie myszą | ryba dostaje obrys; dymek z nazwą procesu, RAM, PID i liczbą połączonych procesów |
 
-Grafika: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack) (CC0). Z jej kafelków jest zbudowane całe tło: woda, dalekie wzgórza z sylwetkami skał i wodorostów, piasek, skały, ziemia, kołyszące się wodorosty i bąbelki.
+Grafika: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack) (CC0). Z jej grafik jest zbudowane całe dno: dolina z jedną rafą, za nią zamglone grzbiety, przed nią wydmy, a po bokach ciemne brzegi, za którymi przepływają ryby.
 
 Ryby to **prawdziwe programy**. Listę procesów wysyła mały pomocnik (`helper/`), bo ani przeglądarka, ani Lively jej nie udostępniają. Procesy o tej samej nazwie są łączone: jeden program to jedna ryba, a jej wielkość to suma RAM. Procesy systemowe pozostają osobno, jako plankton.
 Gdy pomocnik nie działa, akwarium pokazuje przykładowe dane i informuje o tym napisem u góry.
@@ -87,7 +87,7 @@ Tapeta działa cały dzień, więc:
 
 - rysuje co najwyżej 30 klatek na sekundę (ustawienie 10–60) i między klatkami śpi na timerze, zamiast budzić się przy każdym odświeżeniu ekranu;
 - **zatrzymuje się całkowicie**, gdy karta jest ukryta (`visibilitychange`) albo gdy Lively wstrzymuje tapetę (`--pause-event`, np. przy grze na pełnym ekranie). Staje wtedy pętla i timery danych;
-- tło (woda, piasek, skały) jest rysowane raz, przy zmianie rozmiaru;
+- tło i warstwy terenu są rysowane raz, przy zmianie rozmiaru;
 - grafiki SVG są rasteryzowane raz dla danego rozmiaru i trzymane w pamięci podręcznej;
 - bąbelki i cząsteczki korzystają ze stałych pul, bez alokacji w każdej klatce;
 - trafienie myszą liczone jest tylko przy ruchu myszy;
@@ -98,7 +98,7 @@ Typowy koszt klatki to poniżej 1 ms przy 1024×768.
 ### Grafika (Kenney Fish Pack)
 
 Paczka leży w `assets/kenney_fish-pack/`. Tapeta używa jej plików SVG (ostre w każdym rozmiarze), skopiowanych do `wallpaper/assets/kenney/` razem z `manifest.js`, który podaje widoczne granice każdej grafiki i listę gatunków.
-Kształty: pięć ryb i rozdymka dla aplikacji, duża ryba i węgorz złożony z dwóch kafelków dla gier. Kształt wybiera się po nazwie procesu, a **kolor zależy od rodzaju procesu** (odcień z zakresu danego rodzaju). Dno jest złożone z kafelków paczki: w rzędzie górnym użyte są tylko kafelki, których krawędzie są na tej samej wysokości, więc linia piasku jest ciągła. Tapeta przebarwia grafiki w locie, zachowując ich światło i cień (do tego `manifest.js` podaje średnią jasność każdej grafiki).
+Kształty: pięć ryb i rozdymka dla aplikacji, duża ryba i węgorz złożony z dwóch kafelków dla gier. Kształt wybiera się po nazwie procesu, a **kolor zależy od rodzaju procesu** (odcień z zakresu danego rodzaju). Dno jest złożone z kafelków paczki ułożonych wzdłuż falistego profilu terenu. Kształt terenu (`GROUND`), rafę (`REEF`) i pozostałe rośliny (`PLANTS`) zmienisz na początku `js/core/environment.js`. Tapeta przebarwia grafiki w locie, zachowując ich światło i cień (do tego `manifest.js` podaje średnią jasność każdej grafiki).
 
 Jeśli zmienisz listę gatunków lub grafik w `tools/kenney-import.mjs`, uruchom ponownie:
 
@@ -165,7 +165,7 @@ Every fish in the tank is a program running on your computer.
 | CPU load | more bubbles, faster water current, flickering light |
 | Mouse hover | the fish gets an outline; tooltip with process name, RAM, PID and the number of merged processes |
 
-Art: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack) (CC0). The whole scene is built from its tiles: water, distant hills with rock and seaweed silhouettes, sand, rocks, dirt, swaying seaweed and bubbles.
+Art: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack) (CC0). The whole seabed is built from its art: a valley with one reef, misty ridges behind it, dunes in front, and dark banks at the sides that fish swim behind.
 
 The fish are your **real programs**. A small helper (`helper/`) sends the process list, because neither the browser nor Lively exposes it. Processes with the same name are merged: one program is one fish, sized by their total RAM. System processes stay separate, as plankton.
 While the helper is not running, the aquarium shows sample data and says so at the top.
@@ -213,7 +213,7 @@ After you change the code, zip and import again. Lively keeps its own copy.
 
 - At most 30 FPS (configurable 10–60). Between frames the page sleeps on a timer.
 - **Fully stopped** while the tab is hidden or Lively pauses the wallpaper (`--pause-event`, e.g. a fullscreen game). Both the frame loop and the data timers stop.
-- The static background is drawn once per resize.
+- The background and the ground layers are drawn once per resize.
 - SVG art is rasterized once per size and cached.
 - Pooled bubbles and particles: no per-frame allocations.
 - Hit-testing runs only on mouse movement.
@@ -224,7 +224,7 @@ A typical frame takes under 1 ms at 1024×768.
 ### Art (Kenney Fish Pack)
 
 The pack lives in `assets/kenney_fish-pack/`. The wallpaper uses its SVG files (sharp at any size), copied to `wallpaper/assets/kenney/` with a `manifest.js` that lists each image's visible bounds and the fish species.
-Shapes: five fish and a pufferfish for apps; a big fish and a two-tile eel for games. The shape is picked from the process name, while **the colour depends on the process kind** (a shade from that kind's range). The seabed is built from the pack's tiles; the top row uses only tiles whose edges meet at the same height, so the sand line has no steps. The wallpaper recolours the art on the fly and keeps its light and shade (`manifest.js` stores each image's mean luminosity for that).
+Shapes: five fish and a pufferfish for apps; a big fish and a two-tile eel for games. The shape is picked from the process name, while **the colour depends on the process kind** (a shade from that kind's range). The seabed is built from the pack's tiles, laid along a wavy height profile. Edit the terrain (`GROUND`), the reef (`REEF`) and the other plants (`PLANTS`) at the top of `js/core/environment.js`. The wallpaper recolours the art on the fly and keeps its light and shade (`manifest.js` stores each image's mean luminosity for that).
 
 If you change the species or image lists in `tools/kenney-import.mjs`, run `node tools/kenney-import.mjs` again.
 
