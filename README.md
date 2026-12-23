@@ -44,7 +44,7 @@ Do testów wystarczy `node helper/processpond-helper.mjs` w terminalu.
 
 - **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci.
 - **Obciążenie:** lista co 2 s, ok. 0,2% jednego rdzenia i ok. 100 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
-- **Gry** są rozpoznawane po folderze (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) i otwartym oknie albo po nazwie z listy w `js/core/species.js`.
+- **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/games.mjs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w Lively: **Customise** → „To też są gry” albo „To nie są gry”.
 
 ### Uruchomienie w przeglądarce
 
@@ -182,7 +182,7 @@ It starts now, without a window, and then with Windows (a shortcut in your Start
 
 - **Privacy:** it listens on `127.0.0.1:17865` only and accepts only local pages (Lively, a file on disk, localhost). Websites are refused. Nothing is stored or sent to the network.
 - **Load:** one list every 2 s, about 0.2% of one core and about 100 MB RAM. It collects nothing while the wallpaper is paused.
-- **Games** are recognised by folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) plus an open window, or by the name list in `js/core/species.js`.
+- **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/games.mjs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
 
 ### Run it in a browser
 

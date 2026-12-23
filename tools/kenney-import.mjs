@@ -20,15 +20,17 @@ const CELL = 64; // every sprite of the pack sits in a 64×64 cell (128×128 in 
 
 // ---------------------------------------------------------------- species
 // parts: images drawn side by side, each one cell wide (the eel is two cells).
+// pl/en: names shown in the tooltip. They describe the shape, never the colour,
+// because the wallpaper recolours every fish by process kind.
 // role: 'predator' is used for games, 'fish' for applications.
 const SPECIES = [
-  { id: 'blue',   parts: ['fish_blue'],   role: 'fish',     wiggle: 0.8, speed: 1.0, pl: 'Niebieska ryba',  en: 'Blue fish' },
-  { id: 'green',  parts: ['fish_green'],  role: 'fish',     wiggle: 0.7, speed: 0.9, pl: 'Zielona ryba',    en: 'Green fish' },
-  { id: 'grey',   parts: ['fish_grey'],   role: 'fish',     wiggle: 0.8, speed: 1.0, pl: 'Szara rybka',     en: 'Grey fish' },
-  { id: 'orange', parts: ['fish_orange'], role: 'fish',     wiggle: 0.9, speed: 1.1, pl: 'Pomarańczowa ryba', en: 'Orange fish' },
-  { id: 'pink',   parts: ['fish_pink'],   role: 'fish',     wiggle: 0.9, speed: 1.1, pl: 'Różowa rybka',    en: 'Pink fish' },
+  { id: 'blue',   parts: ['fish_blue'],   role: 'fish',     wiggle: 0.8, speed: 1.0, pl: 'Smukła ryba',     en: 'Slender fish' },
+  { id: 'green',  parts: ['fish_green'],  role: 'fish',     wiggle: 0.7, speed: 0.9, pl: 'Pękata ryba',     en: 'Round fish' },
+  { id: 'grey',   parts: ['fish_grey'],   role: 'fish',     wiggle: 0.8, speed: 1.0, pl: 'Mały węgorz',     en: 'Small eel' },
+  { id: 'orange', parts: ['fish_orange'], role: 'fish',     wiggle: 0.9, speed: 1.1, pl: 'Owalna ryba',     en: 'Oval fish' },
+  { id: 'pink',   parts: ['fish_pink'],   role: 'fish',     wiggle: 0.9, speed: 1.1, pl: 'Krępa ryba',      en: 'Stubby fish' },
   { id: 'brown',  parts: ['fish_brown'],  role: 'fish',     wiggle: 0.3, speed: 0.6, pl: 'Rozdymka',        en: 'Pufferfish' },
-  { id: 'red',    parts: ['fish_red'],    role: 'predator', wiggle: 0.7, speed: 1.2, pl: 'Czerwony drapieżnik', en: 'Red predator' },
+  { id: 'red',    parts: ['fish_red'],    role: 'predator', wiggle: 0.7, speed: 1.2, pl: 'Duża ryba',       en: 'Big fish' },
   { id: 'eel',    parts: ['fish_grey_long_a', 'fish_grey_long_b'], role: 'predator', wiggle: 1.0, speed: 1.0, pl: 'Węgorz', en: 'Eel' },
 ];
 

@@ -511,8 +511,8 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.8,
    "speed": 1,
-   "pl": "Niebieska ryba",
-   "en": "Blue fish",
+   "pl": "Smukła ryba",
+   "en": "Slender fish",
    "outline": [
     "fish_blue_outline"
    ]
@@ -525,8 +525,8 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.7,
    "speed": 0.9,
-   "pl": "Zielona ryba",
-   "en": "Green fish",
+   "pl": "Pękata ryba",
+   "en": "Round fish",
    "outline": [
     "fish_green_outline"
    ]
@@ -539,8 +539,8 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.8,
    "speed": 1,
-   "pl": "Szara rybka",
-   "en": "Grey fish",
+   "pl": "Mały węgorz",
+   "en": "Small eel",
    "outline": [
     "fish_grey_outline"
    ]
@@ -553,8 +553,8 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.9,
    "speed": 1.1,
-   "pl": "Pomarańczowa ryba",
-   "en": "Orange fish",
+   "pl": "Owalna ryba",
+   "en": "Oval fish",
    "outline": [
     "fish_orange_outline"
    ]
@@ -567,8 +567,8 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.9,
    "speed": 1.1,
-   "pl": "Różowa rybka",
-   "en": "Pink fish",
+   "pl": "Krępa ryba",
+   "en": "Stubby fish",
    "outline": [
     "fish_pink_outline"
    ]
@@ -595,8 +595,8 @@ window.ProcessPond.ASSETS = {
    "role": "predator",
    "wiggle": 0.7,
    "speed": 1.2,
-   "pl": "Czerwony drapieżnik",
-   "en": "Red predator",
+   "pl": "Duża ryba",
+   "en": "Big fish",
    "outline": [
     "fish_red_outline"
    ]

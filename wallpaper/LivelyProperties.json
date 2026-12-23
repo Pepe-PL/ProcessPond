@@ -40,6 +40,16 @@
     "text": "Prawdziwe CPU z Lively / Real CPU load from Lively",
     "value": true
   },
+  "extraGames": {
+    "type": "textbox",
+    "text": "To też są gry (nazwy z dymka, po przecinku) / These are games too (names from the tooltip, comma-separated)",
+    "value": ""
+  },
+  "notGames": {
+    "type": "textbox",
+    "text": "To nie są gry (nazwy z dymka, po przecinku) / These are not games (names from the tooltip, comma-separated)",
+    "value": ""
+  },
   "waterColor": {
     "type": "color",
     "text": "Kolor wody / Water colour",

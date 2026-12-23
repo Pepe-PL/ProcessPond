@@ -4,21 +4,17 @@
  *   - all other processes are merged by name: one program = one fish.
  */
 
+import { isGame } from './games.mjs';
+
 const WINDOWS = /^\\Device\\[^\\]+\\Windows\\|\\Windows Defender\\/i;
 // Vendor drivers and their services (Realtek, NVIDIA...) live here; they are not part of Windows itself.
 const DRIVER_STORE = /\\DriverStore\\/i;
-
-const GAME_FOLDER = /\\(steamapps\\common|Epic Games|GOG Galaxy\\Games|GOG Games|XboxGames|Riot Games|EA Games|Ubisoft Game Launcher\\games)\\/i;
-// Programs in those folders that are not games.
-const NOT_A_GAME = /\\(Launcher|Epic Online Services|DirectXRedist|Riot Client|SteamVR|wallpaper_engine|Blender|Steamworks Shared)\\|(crash|launcher|helper|redist|setup|unins)[^\\]*$/i;
 
 /** 'game' | 'app' | 'background' | 'system' for all processes that share a name. */
 function kindOf(name, members) {
   if (name === 'explorer.exe') return 'app'; // desktop and taskbar, even with no folder open
   const windowed = members.some((m) => m.window);
-  if (windowed) {
-    return members.some((m) => GAME_FOLDER.test(m.path) && !NOT_A_GAME.test(m.path)) ? 'game' : 'app';
-  }
+  if (windowed) return members.some((m) => !WINDOWS.test(m.path) && isGame(m.path)) ? 'game' : 'app';
   const system = members.every((m) => !m.path.includes('\\Device\\') || (WINDOWS.test(m.path) && !DRIVER_STORE.test(m.path)));
   return system ? 'system' : 'background';
 }

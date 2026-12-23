@@ -37,6 +37,8 @@
     showTooltips: true,
     showPlankton: true,
     useLivelyCpu: true,
+    extraGames: '',   // the user's corrections: program names, separated by commas
+    notGames: '',
     waterColor: '#2a8ccf',
     gameColor: '#e5383b',
     gameColor2: '#d6337f',
@@ -78,8 +80,28 @@
 
   // ------------------------------------------------------------------ data
   let livelyCpuAt = -1e9;
+  let lastSnap = null;
+  let extraGames = new Set(), notGames = new Set();
+
+  /** "Untitled.exe, notepad" -> names without ".exe", lower case. */
+  function nameSet(text) {
+    return new Set(String(text || '').split(/[,;\n]/).map(PP.species.baseName).filter(Boolean));
+  }
+
+  /** Detection cannot be right for every program, so the user's own lists have the last word. */
+  function corrected(snap) {
+    if (!extraGames.size && !notGames.size) return snap;
+    const processes = snap.processes.map((p) => {
+      const n = PP.species.baseName(p.name);
+      if (notGames.has(n)) return PP.species.classify(p) === 'game' ? Object.assign({}, p, { kind: 'app' }) : p;
+      return extraGames.has(n) ? Object.assign({}, p, { kind: 'game' }) : p;
+    });
+    return Object.assign({}, snap, { processes });
+  }
+
   function onSnapshot(snap) {
-    aquarium.applySnapshot(snap);
+    lastSnap = snap;
+    aquarium.applySnapshot(corrected(snap));
     const livelyCpuFresh = settings.useLivelyCpu && performance.now() - livelyCpuAt < 5000;
     if (typeof snap.cpu === 'number' && !livelyCpuFresh) aquarium.setCpu(snap.cpu);
   }
@@ -185,6 +207,11 @@
       case 'gameColor2': case 'appColor2': case 'systemColor2':
       case 'backgroundColor': case 'backgroundColor2':
         aquarium.setOptions({ colors: kindColors() }); tipFor = null; break;
+      case 'extraGames': case 'notGames':
+        extraGames = nameSet(settings.extraGames);
+        notGames = nameSet(settings.notGames);
+        if (lastSnap) aquarium.applySnapshot(corrected(lastSnap));
+        break;
       case 'showTooltips': if (!value) hideTooltip(); break;
       case 'useLivelyCpu': if (!value) livelyCpuAt = -1e9; break;
     }
