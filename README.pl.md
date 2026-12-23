@@ -60,7 +60,9 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 
 **🎵 Muzyka**
 - Rośliny tańczą do wszystkiego, co gra komputer
+- Słucha bębnów i basu, a nie talerzy
 - Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
+- Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie
 - Działa z każdym odtwarzaczem i przy każdej głośności; domyślnie wyłączone
 
 **🔎 Informacje**

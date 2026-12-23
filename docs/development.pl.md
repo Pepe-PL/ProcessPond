@@ -80,11 +80,13 @@ Kod jest w `helper/src`.
 
 ## Muzyka
 
-`helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku i samego basu i wysyła ją osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
+`helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku i wysyła ją osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
 
 ```json
-{ "type": "audio", "bass": 0.0731, "all": 0.1205 }
+{ "type": "audio", "bass": 0.0731, "mid": 0.1205 }
 ```
+
+`bass` to dźwięki poniżej 150 Hz, `mid` to wszystko poniżej 2 kHz. Talerze są pominięte celowo: często grają między uderzeniami i mylą tempo.
 
 Tapeta otwiera je tylko przy włączonej opcji muzyki i tylko wtedy pomocnik słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
 

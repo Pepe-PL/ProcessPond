@@ -9,7 +9,8 @@
  *   aq.resize(cssWidth, cssHeight)
  *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind?, id?, count?, label?, cpu?, hung? }] })
  *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s)
- *   aq.beat(0..1)            // a beat of the music, right now
+ *   aq.setLoudness(0..1)     // how loud the music is now; call it often, it wears off in 0.5 s
+ *   aq.beat(0..1, seconds)   // a beat of the music, right now, and the time to the next one (0 = not known)
  *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
@@ -153,7 +154,8 @@
   Aquarium.prototype.setGpu = function (v) { this.targets.gpu = unit(v); };
   /** Bytes per second, on a log scale: 1 MB/s is about 1/3, 100 MB/s is the maximum. */
   Aquarium.prototype.setDownload = function (v) { this.targets.net = unit(Math.log10(1 + Math.max(0, v || 0) / 1e5) / 3); };
-  Aquarium.prototype.beat = function (strength) { this.env.hit(unit(strength)); };
+  Aquarium.prototype.setLoudness = function (level) { this.env.setLoudness(unit(level)); };
+  Aquarium.prototype.beat = function (strength, period) { this.env.hit(unit(strength), period > 0 ? period : 0); };
 
   Aquarium.prototype.setCpu = function (v) {
     if (typeof v === 'number' && isFinite(v)) this.cpuTarget = Math.max(0, Math.min(1, v));

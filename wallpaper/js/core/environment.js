@@ -15,7 +15,7 @@
  * CPU load (world.cpu, 0..1) drives the water current, the number of bubbles
  * and how fast the light flickers. Downloads (world.net) add to the current, the graphics
  * card (world.gpu) lights up the reef, full memory (world.murk) makes the water murky and
- * music (hit(strength) on every beat) makes the plants dance. Fixed-size pools: no allocations per frame.
+ * music (hit(strength, period) on every beat) makes the plants dance. Fixed-size pools: no allocations per frame.
  */
 (function (PP) {
   'use strict';
@@ -124,11 +124,19 @@
     this.tile = 64;
     this.water = hexToRgb('#2a8ccf');
     this.mood = null;   // light of the scene, see mood.js
-    // Music: every beat throws the plants to the other side at once.
+    // Music: the plants swing like a pendulum that reaches one side exactly on every beat.
     this.beat = 0;      // flash of the last beat, fades in ~0.2 s
     this.lean = 0;      // where the plants lean now, -1..1
-    this.leanTo = 0;    // and where the last beat sent them
-    this.side = 1;
+    this.dance = 0;     // how far they swing, and what the last beat asked for
+    this.danceTo = 0;
+    this.phase = 0;     // of the swing; a multiple of PI = on a beat
+    this.phaseFix = 0;  // correction still to be made, spread over some frames
+    this.period = 0;    // s between beats
+    this.quiet = 0;     // s since the last beat
+    // Loud music makes the plants grow, quiet music makes them shrink; 0.5 = their own height.
+    this.loud = 0.5;
+    this.loudTo = 0.5;
+    this.loudAge = 0;   // s since the last reading
     this.reef = { x: 0, y: 0, r: 0 };
     this.bg = null;
     this.time = 0;
@@ -405,8 +413,18 @@
     world.current = this.current;
     this.rayPhase += dt * (0.25 + cpu * 1.6);
     this.beat *= Math.exp(-dt * 5);
-    this.lean += (this.leanTo - this.lean) * (1 - Math.exp(-dt * 24));
-    this.leanTo *= Math.exp(-dt * 0.9); // no more beats: back to the calm swaying
+    this.quiet += dt;
+    this.loudAge += dt;
+    if (this.loudAge > 0.5) this.loudTo = 0.5; // nothing plays
+    this.loud += (this.loudTo - this.loud) * (1 - Math.exp(-dt * (this.loudTo > this.loud ? 22 : 7))); // up at once, down softly
+    if (this.quiet > this.period * 1.6) this.danceTo = 0; // no more beats: back to the calm swaying
+    this.dance += (this.danceTo - this.dance) * (1 - Math.exp(-dt * 2.5));
+    if (this.period) {
+      const fix = this.phaseFix * (1 - Math.exp(-dt * 6));
+      this.phaseFix -= fix;
+      this.phase = (this.phase + dt * Math.PI / this.period + fix) % TAU;
+    }
+    this.lean = this.dance * Math.cos(this.phase);
 
     // Bubbles.
     this.bubbleAcc += dt * (1.2 + cpu * 28);
@@ -434,11 +452,18 @@
     }
   };
 
-  /** A beat of the music, strength 0..1. */
-  Environment.prototype.hit = function (strength) {
-    this.side = -this.side;
-    this.leanTo = this.side * strength;
-    this.beat = Math.max(this.beat, strength);
+  /** How loud the music is now, 0..1. */
+  Environment.prototype.setLoudness = function (level) { this.loudTo = level; this.loudAge = 0; };
+
+  /** A beat of the music, strength 0..1; period = s to the next one, 0 = not known (then only a small pulse). */
+  Environment.prototype.hit = function (strength, period) {
+    this.beat = Math.max(this.beat, strength * (period ? 0.7 : 0.5));
+    this.quiet = 0;
+    if (!period) { this.danceTo = 0; return; }
+    this.period = period;
+    this.danceTo = strength;
+    const off = Math.round(this.phase / Math.PI) * Math.PI - this.phase;
+    if (this.dance < 0.05) { this.phase += off; this.phaseFix = 0; } else this.phaseFix = off;
   };
 
   /** A bubble at the given point (from a fish's mouth). */
@@ -558,7 +583,7 @@
   Environment.prototype.drawPlants = function (ctx, list) {
     if (!list) return;
     const s = this.scale, bend = Math.min(0.24, this.current / 450);
-    const swing = 0.09 * (1 - 0.7 * Math.min(1, Math.abs(this.leanTo))), stretch = 1 + this.beat * 0.09;
+    const swing = 0.09 * (1 - 0.7 * this.dance), stretch = 0.7 + this.loud * 0.6;
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       const img = this.sprites.getImage(p.name, p.cell, false, p.tint, p.tintAlpha);

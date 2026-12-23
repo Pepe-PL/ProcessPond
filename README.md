@@ -60,7 +60,9 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 
 **🎵 Music**
 - Plants dance to whatever your computer plays
+- Listens to the drums and bass, not the cymbals
 - Follows the tempo and predicts the next beat, so the movement does not lag behind
+- Plants grow when the music gets louder and shrink when it gets quieter
 - Works with any player and any volume; off by default
 
 **🔎 Information**

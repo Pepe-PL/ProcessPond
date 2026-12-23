@@ -1,6 +1,7 @@
 /*
  * Loudness of the music from the helper (helper/src/Audio.cs), about 100 readings per second:
- *   {"type":"audio","bass":0.0731,"all":0.1205}
+ *   {"type":"audio","bass":0.0731,"mid":0.1205}
+ * bass = below 150 Hz, mid = everything below 2 kHz, so without cymbals.
  * A separate connection, open only while the music option is on: the helper does not
  * listen to anything otherwise. While nothing plays, nothing is sent.
  */
@@ -20,7 +21,7 @@
         if (socket !== s) return;
         let msg;
         try { msg = JSON.parse(e.data); } catch { return; }
-        if (msg && msg.type === 'audio' && msg.bass >= 0 && msg.all >= 0) onReading(msg.bass, msg.all);
+        if (msg && msg.type === 'audio' && msg.bass >= 0 && msg.mid >= 0) onReading(msg.bass, msg.mid);
       };
       s.onclose = () => {
         if (socket !== s) return; // stopped on purpose

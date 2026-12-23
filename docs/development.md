@@ -50,11 +50,13 @@ The code is in `helper/src`.
 
 ## Music
 
-`helper/src/Audio.cs` measures the loudness of the sound and of its bass 100 times a second and sends it on a separate connection, `ws://127.0.0.1:17865/audio`:
+`helper/src/Audio.cs` measures how loud the sound is 100 times a second and sends it on a separate connection, `ws://127.0.0.1:17865/audio`:
 
 ```json
-{ "type": "audio", "bass": 0.0731, "all": 0.1205 }
+{ "type": "audio", "bass": 0.0731, "mid": 0.1205 }
 ```
+
+`bass` is below 150 Hz, `mid` is everything below 2 kHz. Cymbals are left out on purpose: they often play between the beats and mislead the tempo.
 
 The wallpaper opens it only while the music option is on, and the helper listens only then. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
 
