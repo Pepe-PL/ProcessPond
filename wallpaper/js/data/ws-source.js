@@ -1,5 +1,5 @@
 /*
- * Real process list from the helper (helper/processpond-helper.mjs) over a local WebSocket.
+ * Real process list from the helper (helper/src, ProcessPondHelper.exe) over a local WebSocket.
  * Keeps trying to connect, so the helper may start before or after the wallpaper.
  *
  * Options: { url?: string, onStatus?: (connected: boolean) => void }

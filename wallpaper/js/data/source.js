@@ -23,7 +23,7 @@
  * @property {number=} cpu            Total CPU load 0..1 (optional).
  * @property {ProcessInfo[]} processes Full list of processes (not a delta).
  *
- * WebSocket message sent by helper/processpond-helper.mjs:
+ * WebSocket message sent by the helper (helper/src):
  *   {"type":"snapshot","time":1734200000000,"cpu":0.23,
  *    "processes":[{"id":"chrome.exe","pid":1234,"name":"chrome.exe","ramMB":512.4,"kind":"app","count":7}]}
  */

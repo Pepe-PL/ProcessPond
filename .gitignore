@@ -1,4 +1,5 @@
-# Packaged wallpaper for Lively
+# Built by tools/build.ps1
+dist/
 *.zip
 
 # Local tooling

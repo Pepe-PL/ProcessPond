@@ -28,23 +28,18 @@ Gdy pomocnik nie działa, akwarium pokazuje przykładowe dane i informuje o tym 
 
 ### Pomocnik
 
-Wymaga Node 18+ i Windows 64-bit. Nie trzeba nic instalować przez `npm` ani mieć praw administratora. Uruchom w folderze projektu:
+`ProcessPondHelper.exe` to jeden mały plik (ok. 60 KB) dla 64-bitowego Windows 10 i 11. Nie trzeba nic instalować ani mieć praw administratora.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File helper\autostart.ps1
-```
+1. Zapisz go w stałym miejscu, np. w Dokumentach, i uruchom.
+2. Na pytanie o start z Windowsem odpowiedz **Tak**.
 
-Pomocnik wystartuje od razu, bez okna, i będzie startował z Windowsem (skrót w folderze Autostart). Po przeniesieniu folderu projektu uruchom polecenie ponownie. Wyłączenie i usunięcie z autostartu:
+Pomocnik działa jako ikona ryby przy zegarze. Kliknij ją, żeby sprawdzić połączenie z tapetą, zmienić autostart albo zakończyć program. Po przeniesieniu pliku uruchom go raz z nowego miejsca. Żeby go odinstalować, wyłącz autostart w menu, wybierz **Zakończ** i usuń plik.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File helper\autostart.ps1 -Remove
-```
-
-Do testów wystarczy `node helper/processpond-helper.mjs` w terminalu.
+Plik nie jest podpisany cyfrowo, więc Windows może ostrzec przed nieznanym wydawcą. Możesz sprawdzić kod w `helper/src` i zbudować program samodzielnie (niżej).
 
 - **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci.
-- **Obciążenie:** lista co 2 s, ok. 0,2% jednego rdzenia i ok. 100 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
-- **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/games.mjs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w Lively: **Customise** → „To też są gry” albo „To nie są gry”.
+- **Obciążenie:** lista co 2 s, ok. 0,2% jednego rdzenia i ok. 30 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
+- **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/src/Games.cs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w Lively: **Customise** → „To też są gry” albo „To nie są gry”.
 
 ### Uruchomienie w przeglądarce
 
@@ -71,15 +66,20 @@ Potem wejdź na <http://127.0.0.1:8787/wallpaper/index.html>.
 
 ### Dodanie do Lively
 
-1. Spakuj **zawartość** folderu `wallpaper` (plik `LivelyInfo.json` ma być w głównym katalogu zipa):
-   ```powershell
-   Compress-Archive -Path "wallpaper\*" -DestinationPath "$env:USERPROFILE\Desktop\ProcessPond.zip" -Force
-   ```
+1. Przygotuj plik `ProcessPond.zip`: gotowy albo zbudowany samodzielnie (zobacz *Budowanie*).
 2. W Lively kliknij **+** (Dodaj tapetę) i wybierz `ProcessPond.zip` albo przeciągnij zip na okno Lively.
 3. Ustaw tapetę. Ustawienia otworzysz prawym przyciskiem na kafelku → **Customise**: FPS, jakość, limit ryb, dymki, plankton, CPU z Lively, kolor wody oraz zakresy kolorów (od / do) dla gier, aplikacji, procesów w tle i procesów systemowych.
 4. Dymki po najechaniu wymagają włączonej myszy dla tapet. W Lively jest to domyślne: *Settings → Wallpaper → Interaction → Wallpaper Input*. Działają tylko tam, gdzie pulpit nie jest zasłonięty oknem.
 
-Po zmianach w kodzie spakuj folder ponownie i zaimportuj go jeszcze raz. Lively trzyma własną kopię.
+Po zmianach w kodzie zbuduj paczkę ponownie i zaimportuj ją jeszcze raz. Lively trzyma własną kopię.
+
+### Budowanie
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+
+W folderze `dist` powstaną `ProcessPondHelper.exe` i `ProcessPond.zip`. Wystarczy kompilator C# wbudowany w Windows. Przed budowaniem zamknij pomocnika, bo działający plik jest zablokowany.
 
 ### Wydajność
 
@@ -116,7 +116,8 @@ wallpaper/                 ← folder tapety (to idzie do Lively)
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
   js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU)
   js/main.js               łączy wszystko
-helper/                    pomocnik: lista procesów przez lokalny WebSocket
+helper/src/                pomocnik (C#): lista procesów przez lokalny WebSocket, ikona przy zegarze
+tools/build.ps1            buduje dist/ProcessPondHelper.exe i dist/ProcessPond.zip
 tools/kenney-import.mjs    kopiuje grafiki z paczki i liczy ich granice
 tools/serve.mjs            lokalny serwer do podglądu (opcjonalny)
 assets/kenney_fish-pack/   oryginalna paczka Kenney (CC0)
@@ -139,7 +140,7 @@ Połączone procesy mają też `id` (stała tożsamość programu) i `count` (il
 ### Plan
 
 - [x] Etap 1: akwarium na zmyślonych danych, struktura pod Lively i GitHuba
-- [x] Etap 2: pomocnik w Node wysyłający listę procesów przez lokalny WebSocket, `js/data/ws-source.js`
+- [x] Etap 2: pomocnik (`ProcessPondHelper.exe`) wysyłający listę procesów przez lokalny WebSocket, `js/data/ws-source.js`
 - [ ] Etap 3: wersja w Tauri (ten sam `js/core`)
 
 ### Licencja
@@ -172,17 +173,18 @@ While the helper is not running, the aquarium shows sample data and says so at t
 
 ### Helper
 
-Needs Node 18+ and 64-bit Windows; no `npm install`, no admin rights. In the project folder:
+`ProcessPondHelper.exe` is one small file (about 60 KB) for 64-bit Windows 10 and 11. Nothing to install, no admin rights.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File helper\autostart.ps1
-```
+1. Save it somewhere permanent, e.g. in Documents, and run it.
+2. Answer **Yes** when it asks whether to start with Windows.
 
-It starts now, without a window, and then with Windows (a shortcut in your Startup folder). Run it again if you move the project. Add `-Remove` to stop and uninstall it. For a quick test run `node helper/processpond-helper.mjs`.
+It lives as a fish icon by the clock. Click the icon to check the connection to the wallpaper, change autostart or exit. If you move the file, run it once from the new place. To uninstall, turn autostart off in the menu, choose **Exit** and delete the file.
+
+The file is not digitally signed, so Windows may warn about an unknown publisher. You can read the code in `helper/src` and build it yourself (below).
 
 - **Privacy:** it listens on `127.0.0.1:17865` only and accepts only local pages (Lively, a file on disk, localhost). Websites are refused. Nothing is stored or sent to the network.
-- **Load:** one list every 2 s, about 0.2% of one core and about 100 MB RAM. It collects nothing while the wallpaper is paused.
-- **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/games.mjs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
+- **Load:** one list every 2 s, about 0.2% of one core and about 30 MB RAM. It collects nothing while the wallpaper is paused.
+- **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/src/Games.cs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
 
 ### Run it in a browser
 
@@ -199,15 +201,20 @@ Then open <http://127.0.0.1:8787/wallpaper/index.html>.
 
 ### Add it to Lively
 
-1. Zip the **contents** of `wallpaper` (`LivelyInfo.json` must be at the root of the zip):
-   ```powershell
-   Compress-Archive -Path "wallpaper\*" -DestinationPath "$env:USERPROFILE\Desktop\ProcessPond.zip" -Force
-   ```
+1. Get `ProcessPond.zip`: ready-made, or built by you (see *Build*).
 2. In Lively click **+** (Add wallpaper) and pick `ProcessPond.zip`, or drag the zip onto the Lively window.
 3. Set it as your wallpaper. Right-click the tile → **Customise** for FPS, render scale, fish limit, tooltips, plankton, Lively CPU, water colour and the colour ranges (from / to) for games, apps, background processes and system processes.
 4. Hover tooltips need mouse input for wallpapers. That is Lively's default: *Settings → Wallpaper → Interaction → Wallpaper Input*. They only work where no window covers the desktop.
 
-After you change the code, zip and import again. Lively keeps its own copy.
+After you change the code, build and import again. Lively keeps its own copy.
+
+### Build
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+
+This creates `ProcessPondHelper.exe` and `ProcessPond.zip` in `dist`. It only needs the C# compiler built into Windows. Close the helper first: a running file is locked.
 
 ### Performance
 
@@ -246,7 +253,7 @@ Merged processes also have `id` (the program's stable identity) and `count`; `pi
 ### Roadmap
 
 - [x] Stage 1: aquarium on fake data, Lively and GitHub layout
-- [x] Stage 2: Node helper streaming processes over a local WebSocket (`js/data/ws-source.js`)
+- [x] Stage 2: helper (`ProcessPondHelper.exe`) streaming processes over a local WebSocket (`js/data/ws-source.js`)
 - [ ] Stage 3: Tauri app reusing `js/core`
 
 ### License
