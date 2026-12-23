@@ -10,7 +10,7 @@
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 
-[**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
+[**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
 
 <img src="docs/images/day.webp" width="800" alt="Akwarium procesów: tapeta z akwarium od dnia do nocy">
 
@@ -19,6 +19,17 @@
 Otwierasz program, a mała rybka wpływa i rośnie. Zamykasz go i ryba odpływa. Włączasz grę i zjawia się drapieżnik. Gdy coś się zawiesi, jego ryba zmienia się w szkielet.
 
 To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim komputerze. Działa w darmowym programie [Lively Wallpaper](https://github.com/rocksdanister/lively).
+
+## 🎵 Tańczy do Twojej muzyki
+
+<div align="center">
+<img src="docs/images/music.webp" width="800" alt="Rośliny kołyszą się w rytm, a pomarańczowa rybka ciągnie flagę z okładką, tytułem, wykonawcą i albumem">
+</div>
+
+Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**, rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie. Gdy zaczyna się nowy utwór, przepływa rybka z flagą, a na niej **okładka, tytuł, wykonawca i album**.
+
+> [!TIP]
+> Na początku muzyka jest wyłączona. Kliknij tapetę w Lively prawym przyciskiem, wybierz **Customise** i włącz **Rośliny kołyszą się do muzyki**.
 
 ## Zobacz, jak działa
 
@@ -63,8 +74,8 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 - Słucha bębnów i basu, a nie talerzy
 - Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
 - Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie
-- Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z tytułem i wykonawcą (można wyłączyć)
-- Taniec działa z każdym odtwarzaczem i przy każdej głośności; flaga wymaga odtwarzacza widocznego w sterowaniu multimediami Windows
+- Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z okładką, tytułem, wykonawcą i albumem (można wyłączyć)
+- Taniec działa z każdym odtwarzaczem i przy każdej głośności; flaga wymaga odtwarzacza widocznego w sterowaniu multimediami Windows i pokazuje tyle, ile on poda
 - Domyślnie wyłączone
 
 **🔎 Informacje**
@@ -74,7 +85,7 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 **⚙️ Ustawienia w Lively**
 - Liczba klatek (10 do 60) i jakość renderowania (100%, 75%, 50%)
 - Największa liczba ryb; reszta staje się planktonem
-- Włączanie i wyłączanie dymków, planktonu, dnia i nocy, mętnej wody i muzyki
+- Włączanie i wyłączanie dymków, planktonu, dnia i nocy, mętnej wody, muzyki i flagi z utworem
 
 **🪶 Lekkie i prywatne**
 - Zatrzymuje się całkowicie, gdy Lively ją wstrzyma albo tapeta jest ukryta
@@ -134,7 +145,7 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 Ani strona internetowa, ani Lively nie widzą listy uruchomionych programów. Pomocnik ją odczytuje i przekazuje tapecie. Bez niego akwarium pokazuje przykładowe ryby i informuje o tym napisem u góry.
 
 **Czy to jest prywatne?**
-Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa. Tytuły utworów podaje Lively i są tylko pokazywane na ekranie.
+Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Poza muzyką (niżej) tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa. Dane utworu podaje Lively i są tylko pokazywane na ekranie. Jeśli używasz foobar2000, pomocnik czyta też utwór i album z tytułu jego okna, bo foobar2000 nie podaje Windowsowi albumu.
 
 **Czy spowolni komputer?**
 Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.

@@ -34,7 +34,7 @@ namespace ProcessPond
             return system ? "system" : "background";
         }
 
-        public string Snapshot(List<Proc> list, double cpu, double memory, double download, DateTime now)
+        public string Snapshot(List<Proc> list, double cpu, double memory, double download, DateTime now, bool withSong)
         {
             var groups = new Dictionary<string, List<Proc>>();
             foreach (var p in list)
@@ -51,6 +51,7 @@ namespace ProcessPond
             if (cpu >= 0) sb.Append(",\"cpu\":").Append(Number(cpu, "0.###"));
             if (memory >= 0) sb.Append(",\"mem\":").Append(Number(memory, "0.##"));
             if (download >= 0) sb.Append(",\"net\":").Append(Number(download, "0"));
+            if (withSong) Song(sb, list);
             sb.Append(",\"processes\":[");
             bool first = true;
             foreach (var pair in groups)
@@ -84,6 +85,31 @@ namespace ProcessPond
             }
             foreach (string gone in lastWindowed.Keys.Where(k => !groups.ContainsKey(k)).ToList()) lastWindowed.Remove(gone);
             return sb.Append("]}").ToString();
+        }
+
+        // "Artist - [Album CD1 #02] Title // Guest  [foobar2000]", the standard look of its window title.
+        // The album may contain brackets, so the track number is looked for first.
+        static readonly Regex[] Foobar =
+        {
+            new Regex(@"^(?:.*? - )?\[(?<album>.+?)(?: CD\d+)? #\d+\] (?<title>.+?)(?: // .*?)?\s+\[foobar2000[^\]]*\]$"),
+            new Regex(@"^(?:.*? - )?\[(?<album>.+?)(?: CD\d+)?\] (?<title>.+?)(?: // .*?)?\s+\[foobar2000[^\]]*\]$"),
+        };
+
+        /// <summary>foobar2000 tells Windows the title of a song but not its album. Only these two are passed on.</summary>
+        static void Song(StringBuilder sb, List<Proc> list)
+        {
+            foreach (var p in list)
+            {
+                if (p.Title == null || !p.Name.Equals("foobar2000.exe", StringComparison.OrdinalIgnoreCase)) continue;
+                var m = Foobar.Select(r => r.Match(p.Title)).FirstOrDefault(x => x.Success);
+                if (m == null) continue;
+                sb.Append(",\"song\":{\"title\":");
+                Text(sb, m.Groups["title"].Value.Trim());
+                sb.Append(",\"album\":");
+                Text(sb, m.Groups["album"].Value.Trim());
+                sb.Append('}');
+                return;
+            }
         }
 
         static void Append(StringBuilder sb, bool first, string id, Proc p, long bytes, double cpu, bool hung, string kind, int count)

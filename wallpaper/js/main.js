@@ -123,6 +123,7 @@
     if (typeof snap.cpu === 'number' && !livelyCpuFresh) aquarium.setCpu(snap.cpu);
     if (typeof snap.mem === 'number') { helperAt = performance.now(); setMemory(snap.mem); }
     if (typeof snap.net === 'number') aquarium.setDownload(snap.net);
+    songHint = snap.song || null;
   }
 
   let memory = 0;
@@ -142,17 +143,29 @@
   // A new song: a fish carries its title across. It waits until the song is heard for a moment,
   // because a paused player hands over to the next one in line (say, a paused video in the
   // browser), and that title is not what plays.
+  // The cover often comes a moment after the title, so it also waits up to 2.5 s for that.
   let song = null, songAt = 0, shownSong = '';
+  let songHint = null; // { title, album } from the helper, for players that do not tell Windows the album
   const songId = (s) => s.title + '\n' + s.artist;
   function setSong(s) {
-    if (s && song && songId(s) === songId(song)) return; // Lively repeats itself
-    song = s;
-    songAt = performance.now();
+    const same = s && song && songId(s) === songId(song); // Lively repeats itself, sometimes with more
+    if (!same) { song = s && { title: s.title, artist: s.artist, album: '', cover: null, src: '' }; songAt = performance.now(); }
+    if (!s) return;
+    if (s.album) song.album = s.album;
+    if (s.cover && s.cover !== song.src) {
+      const target = song, img = new Image();
+      target.src = s.cover;
+      img.onload = () => { if (target.src === s.cover) target.cover = img; };
+      img.src = s.cover;
+    }
   }
   function showSong() {
-    if (!song || !settings.songFish || performance.now() - songAt < 800 || songId(song) === shownSong) return;
+    if (!song || !settings.songFish || songId(song) === shownSong) return;
+    if (!song.album && songHint && songHint.title === song.title) song.album = songHint.album;
+    const age = performance.now() - songAt;
+    if (age < 800 || (age < 2500 && !(song.album && song.cover))) return;
     shownSong = songId(song);
-    aquarium.announce(song.title, song.artist);
+    aquarium.announce(song);
   }
   function hideSong() { if (!settings.music || !settings.songFish) aquarium.dismiss(); }
 

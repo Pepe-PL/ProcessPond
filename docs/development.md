@@ -44,7 +44,7 @@ Merged processes also have `id` (the program's stable identity) and `count`; `pi
 
 The code is in `helper/src`.
 
-- **Privacy:** it listens on `127.0.0.1:17865` only and accepts only local pages (Lively, a file on disk, localhost). Websites are refused. Nothing is stored or sent to the network. It passes window titles to the wallpaper for games only, because in other programs they can contain names of documents and web pages.
+- **Privacy:** it listens on `127.0.0.1:17865` only and accepts only local pages (Lively, a file on disk, localhost). Websites are refused. Nothing is stored or sent to the network. It passes window titles to the wallpaper for games only (and the song and album from foobar2000, see Music), because in other programs they can contain names of documents and web pages.
 - **Load:** one list every 2 s, about 0.4% of one core and about 35 MB RAM. It collects nothing while the wallpaper is paused.
 - **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/src/Games.cs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
 
@@ -60,7 +60,9 @@ The code is in `helper/src`.
 
 The wallpaper opens it only while the music option is on, and the helper listens only then. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
 
-The title and artist for the banner (`wallpaper/js/core/herald.js`) come from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. To see it in a browser: `ProcessPond.app.aquarium.announce('Title', 'Artist')` in the console.
+The title, artist, album and cover for the banner (`wallpaper/js/core/herald.js`) come from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. To see it in a browser: `ProcessPond.app.aquarium.announce({ title: 'Title', artist: 'Artist', album: 'Album' })` in the console.
+
+foobar2000 does not report the album. While the music option is on, the helper reads it from the standard window title and adds `"song": { "title": "…", "album": "…" }` to the list (`Song` in `helper/src/Classifier.cs`).
 
 ## Performance
 

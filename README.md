@@ -10,7 +10,7 @@
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 
-[**Download**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
+[**Download**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
 <img src="docs/images/day.webp" width="800" alt="Process Pond: an aquarium wallpaper going from day to night">
 
@@ -19,6 +19,17 @@
 Open a program and a tiny fish swims in and grows. Close it and the fish leaves. Start a game and a predator shows up. When something freezes, its fish turns into a skeleton.
 
 It is a calm aquarium for your desktop that happens to tell the truth about your computer. It runs on [Lively Wallpaper](https://github.com/rocksdanister/lively), which is free.
+
+## 🎵 It dances to your music
+
+<div align="center">
+<img src="docs/images/music.webp" width="800" alt="Plants sway to the beat while an orange fish tows a banner with the cover, title, artist and album of a song">
+</div>
+
+Play something and the whole reef joins in. The plants **sway to the beat**, grow when the music gets louder and shrink when it goes quiet. When a new song starts, a fish swims by with a banner showing its **cover, title, artist and album**.
+
+> [!TIP]
+> Music is off at first. Right-click the wallpaper in Lively, choose **Customise** and turn on **Plants move to the music**.
 
 ## See it in action
 
@@ -63,8 +74,8 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 - Listens to the drums and bass, not the cymbals
 - Follows the tempo and predicts the next beat, so the movement does not lag behind
 - Plants grow when the music gets louder and shrink when it gets quieter
-- When a new song starts, a fish tows a banner with its title and artist across the screen (can be turned off)
-- Dancing works with any player and any volume; the banner needs a player that shows up in the Windows media controls
+- When a new song starts, a fish tows a banner with its cover, title, artist and album across the screen (can be turned off)
+- Dancing works with any player and any volume; the banner needs a player that shows up in the Windows media controls, and shows as much as the player tells
 - Off by default
 
 **🔎 Information**
@@ -74,7 +85,7 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 **⚙️ Settings in Lively**
 - Frame rate (10 to 60) and render scale (100%, 75%, 50%)
 - Maximum number of fish; the rest become plankton
-- Turn tooltips, plankton, day and night, murky water and music on or off
+- Turn tooltips, plankton, day and night, murky water, music and the song banner on or off
 
 **🪶 Light and private**
 - Stops completely when Lively pauses it or the wallpaper is hidden
@@ -115,7 +126,7 @@ The water reacts too:
 | Graphics card load | the reef glows |
 | More than 80% of memory in use | the water slowly turns murky |
 | Time of day | bright day, warm evening, dark night with glowing plankton |
-| Music (off by default) | the plants dance to the beat |
+| Music (off by default) | the plants dance to the beat, and a fish shows each new song |
 
 ## Make it yours
 
@@ -134,7 +145,7 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 Neither a web page nor Lively can see the list of running programs. The helper reads it and passes it to the wallpaper. Without it the aquarium shows sample fish and says so at the top.
 
 **Is it private?**
-Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. It passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song titles come from Lively and are only shown on the screen.
+Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. Apart from music (below), it passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song details come from Lively and are only shown on the screen. If you use foobar2000, the helper also reads the song and album from its window title, because foobar2000 does not tell Windows the album.
 
 **Will it slow my computer down?**
 The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale.

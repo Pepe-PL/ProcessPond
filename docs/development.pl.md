@@ -74,7 +74,7 @@ Połączone procesy mają też `id` (stała tożsamość programu) i `count` (il
 
 Kod jest w `helper/src`.
 
-- **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci. Tytuły okien przekazuje tapecie tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron.
+- **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci. Tytuły okien przekazuje tapecie tylko dla gier (oraz utwór i album z foobar2000, zobacz Muzyka), bo w innych programach mogą zawierać nazwy dokumentów i stron.
 - **Obciążenie:** lista co 2 s, ok. 0,4% jednego rdzenia i ok. 35 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
 - **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/src/Games.cs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w Lively: **Customise** → „To też są gry” albo „To nie są gry”.
 
@@ -90,7 +90,9 @@ Kod jest w `helper/src`.
 
 Tapeta otwiera je tylko przy włączonej opcji muzyki i tylko wtedy pomocnik słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
 
-Tytuł i wykonawcę na flagę (`wallpaper/js/core/herald.js`) podaje Lively (`--system-nowplaying`). Rybka czeka, aż słychać dźwięk, bo wstrzymany odtwarzacz oddaje miejsce następnemu, na przykład zatrzymanemu filmowi w przeglądarce. Podgląd w przeglądarce: `ProcessPond.app.aquarium.announce('Tytuł', 'Wykonawca')` w konsoli.
+Tytuł, wykonawcę, album i okładkę na flagę (`wallpaper/js/core/herald.js`) podaje Lively (`--system-nowplaying`). Rybka czeka, aż słychać dźwięk, bo wstrzymany odtwarzacz oddaje miejsce następnemu, na przykład zatrzymanemu filmowi w przeglądarce. Podgląd w przeglądarce: `ProcessPond.app.aquarium.announce({ title: 'Tytuł', artist: 'Wykonawca', album: 'Album' })` w konsoli.
+
+foobar2000 nie podaje albumu. Przy włączonej muzyce pomocnik czyta go ze standardowego tytułu okna i dodaje do listy `"song": { "title": "…", "album": "…" }` (`Song` w `helper/src/Classifier.cs`).
 
 ## Wydajność
 

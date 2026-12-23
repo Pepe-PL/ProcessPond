@@ -11,7 +11,7 @@
  *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s)
  *   aq.setLoudness(0..1)     // how loud the music is now; call it often, it wears off in 0.5 s
  *   aq.beat(0..1, seconds)   // a beat of the music, right now, and the time to the next one (0 = not known)
- *   aq.announce(title, artist) // a fish tows a banner with it across the screen; aq.dismiss() removes it
+ *   aq.announce({ title, artist, album, cover }) // a fish tows a banner with it across the screen; aq.dismiss() removes it
  *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
@@ -159,7 +159,7 @@
   Aquarium.prototype.setLoudness = function (level) { this.env.setLoudness(unit(level)); };
   Aquarium.prototype.beat = function (strength, period) { this.env.hit(unit(strength), period > 0 ? period : 0); };
 
-  Aquarium.prototype.announce = function (title, artist) { this.herald.announce(title, artist); };
+  Aquarium.prototype.announce = function (song) { this.herald.announce(song); };
   Aquarium.prototype.dismiss = function () { this.herald.dismiss(); };
 
   Aquarium.prototype.setCpu = function (v) {
