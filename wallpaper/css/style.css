@@ -32,6 +32,7 @@ html, body {
 #tooltip[hidden] { display: none; }
 #tooltip b { font-size: 14px; font-weight: 600; }
 #tooltip .ram { font-size: 18px; font-weight: 300; color: #9fe7ff; }
+#tooltip .hung { font-size: 12px; font-weight: 600; color: #ffb4a2; }
 #tooltip .meta { font-size: 11px; color: rgba(227, 246, 255, 0.7); }
 #tooltip .dot {
   display: inline-block;

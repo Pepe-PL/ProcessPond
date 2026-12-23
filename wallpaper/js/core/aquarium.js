@@ -7,9 +7,9 @@
  *   const aq = new ProcessPond.Aquarium(canvas, { assets, options })   // assets = ProcessPond.ASSETS
  *   await aq.ready()
  *   aq.resize(cssWidth, cssHeight)
- *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind?, id?, count? }] })
- *   aq.setCpu(0..1)
- *   aq.setOptions({ maxFish, showPlankton, renderScale, waterColor, colors: { game: [from, to], app, background, system } })
+ *   aq.applySnapshot({ processes: [{ pid, name, ramMB, kind?, id?, count?, label?, cpu?, hung? }] })
+ *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s), setMusic (0..1)
+ *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
  *   aq.setHighlight(creature)  // outline the hovered creature
@@ -57,7 +57,7 @@
     }
     return out;
   }
-  const DEFAULTS = { maxFish: 60, showPlankton: true, renderScale: 1, waterColor: '#2a8ccf', colors: DEFAULT_COLORS };
+  const DEFAULTS = { maxFish: 60, showPlankton: true, renderScale: 1, schoolBelow: 20, mood: null, colors: DEFAULT_COLORS };
 
   function Aquarium(canvas, opts) {
     opts = opts || {};
@@ -71,13 +71,14 @@
     this.buildPalette();
     this.fish = [];       // sorted by depth, far -> near
     this.plankton = [];
-    this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byKey: new Map() };
+    this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byKey: new Map(), schools: [], bubble: (x, y) => this.env.bubbleAt(x, y),
+      net: 0, gpu: 0, murk: 0, music: 0 };
+    this.targets = { net: 0, gpu: 0, murk: 0 };
     this.cpuTarget = 0.15;
     this.lastSnapshot = null;
     this.hasSnapshot = false;
     this.highlight = null;
-    this.env.setWaterColor(this.options.waterColor);
-    this.sprites.setTint(this.env.hazeTint());
+    this.setMood(this.options.mood || PP.mood.get(PP.mood.THEMES.reef, null));
   }
 
   Aquarium.prototype.ready = function () {
@@ -114,12 +115,10 @@
       this.options.colors = Object.assign({}, prev.colors, o.colors);
       this.buildPalette();
     }
-    if (o.waterColor && o.waterColor !== prev.waterColor) {
-      this.env.setWaterColor(o.waterColor);
-      this.sprites.setTint(this.env.hazeTint());
-    }
+    if (o.mood) this.setMood(o.mood);
     if (o.renderScale && o.renderScale !== prev.renderScale) this.resize(this.world.w, this.world.h);
     if ((o.maxFish !== undefined && o.maxFish !== prev.maxFish) ||
+        (o.schoolBelow !== undefined && o.schoolBelow !== prev.schoolBelow) ||
         (o.showPlankton !== undefined && o.showPlankton !== prev.showPlankton)) {
       if (this.lastSnapshot) this.applySnapshot(this.lastSnapshot);
     }
@@ -135,6 +134,25 @@
     const list = this.palette[c.kind] || this.palette.app;
     return list[c.shade % list.length];
   };
+
+  /** Light and colour of the scene, see mood.js. Does nothing when it is the same as before. */
+  Aquarium.prototype.setMood = function (mood) {
+    const id = JSON.stringify(mood);
+    if (id === this.moodId) return;
+    this.moodId = id;
+    this.sprites.setGrade(mood.grade);
+    this.env.setMood(mood);
+    this.sprites.setTint(this.env.hazeTint());
+  };
+
+  const unit = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
+
+  /** Share of memory in use. The water stays clear up to 80%, then slowly turns murky. */
+  Aquarium.prototype.setMemory = function (v) { this.targets.murk = unit((v - 0.8) / 0.17); };
+  Aquarium.prototype.setGpu = function (v) { this.targets.gpu = unit(v); };
+  /** Bytes per second, on a log scale: 1 MB/s is about 1/3, 100 MB/s is the maximum. */
+  Aquarium.prototype.setDownload = function (v) { this.targets.net = unit(Math.log10(1 + Math.max(0, v || 0) / 1e5) / 3); };
+  Aquarium.prototype.setMusic = function (v) { this.world.music = unit(v); };
 
   Aquarium.prototype.setCpu = function (v) {
     if (typeof v === 'number' && isFinite(v)) this.cpuTarget = Math.max(0, Math.min(1, v));
@@ -152,6 +170,7 @@
 
     // Decide what each process should be.
     const candidates = [];
+    const small = [];
     const desired = new Map();
     for (let i = 0; i < snap.processes.length; i++) {
       const p = snap.processes[i];
@@ -160,7 +179,12 @@
       if (kind === 'system') {
         if (opts.showPlankton) desired.set(PP.processKey(p), { p, kind, as: 'plankton' });
       } else {
-        candidates.push({ p, kind, as: 'fish' });
+        // The smallest background programs swim together. A fish that is already in a school
+        // may grow a little before it leaves, so it does not go back and forth.
+        const known = byKey.get(PP.processKey(p));
+        const limit = opts.schoolBelow * (known && known.school >= 0 ? 1.3 : 1);
+        if (kind === 'background' && !p.hung && p.ramMB < limit && small.length < MAX_SCHOOLED) small.push({ p, kind, as: 'fish', school: 0 });
+        else candidates.push({ p, kind, as: 'fish' });
       }
     }
     // Games first, then apps, then background processes, each by RAM; the rest become plankton.
@@ -175,6 +199,13 @@
       desired.set(PP.processKey(c.p), c);
     }
 
+    // One school per ~22 fish. Members are split by name, so a program stays with its school.
+    this.setSchools(small.length ? Math.min(4, Math.ceil(small.length / 22)) : 0);
+    for (const c of small) {
+      c.school = PP.species.hash(c.p.name) % world.schools.length;
+      desired.set(PP.processKey(c.p), c);
+    }
+
     // Existing creatures: update, or send away.
     for (const [key, c] of byKey) {
       const d = desired.get(key);
@@ -185,9 +216,10 @@
         if (this.highlight === c) this.highlight = null;
       } else {
         c.setRam(d.p.ramMB, world);
-        c.pid = d.p.pid;
-        c.count = d.p.count || 1;
         c.kind = d.kind; // app <-> background: the fish only changes colour
+        describe(c, d.p);
+        const school = d.school === undefined ? -1 : d.school;
+        if (c.type === 'fish' && c.school !== school) c.joinSchool(school, world, false);
       }
     }
 
@@ -199,6 +231,10 @@
       if (d.as === 'fish') {
         const role = d.kind === 'game' ? 'predator' : 'fish';
         c = new PP.Fish(d.p, d.kind, PP.species.pickSpecies(d.p.name, role, this.assets), world, isNew);
+        if (d.school !== undefined) {
+          c.z = 0.5 + Math.random() * 0.2;
+          c.joinSchool(d.school, world, !isNew);
+        }
         this.fish.push(c);
         addedFish = true;
       } else {
@@ -206,10 +242,53 @@
         this.plankton.push(c);
       }
       c.shade = PP.species.shadeOf(d.p.name);
+      describe(c, d.p);
       byKey.set(key, c);
     }
     if (addedFish) this.fish.sort((a, b) => b.z - a.z);
     this.refreshPredators();
+  };
+
+  const MAX_SCHOOLED = 120;
+
+  function describe(c, p) {
+    c.pid = p.pid;
+    c.count = p.count || 1;
+    c.label = p.label || '';
+    c.cpu = p.cpu || 0;
+    c.hung = !!p.hung;
+  }
+
+  Aquarium.prototype.setSchools = function (n) {
+    const { schools, w, h } = this.world;
+    while (schools.length < n) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      schools.push({ x: w * (0.2 + Math.random() * 0.6), y: h * (0.25 + Math.random() * 0.35), wander: dir > 0 ? 0 : Math.PI, vx: dir * 30, vy: 0, speed: 34 });
+    }
+    schools.length = n;
+  };
+
+  /** The middle of each school wanders like a big, calm fish. */
+  Aquarium.prototype.updateSchools = function (dt) {
+    const world = this.world, { w, h } = world;
+    for (const s of world.schools) {
+      s.speed = 34 * (1 + world.cpu * 0.5);
+      s.wander += (Math.random() - 0.5) * 1.1 * dt;
+      let dx = Math.cos(s.wander), dy = Math.sin(s.wander) * 0.35;
+      const m = Math.min(w * 0.3, h * 0.22);
+      let edge = true;
+      if (s.x < m) dx += (m - s.x) / m * 2;
+      else if (s.x > w - m) dx -= (s.x - (w - m)) / m * 2;
+      else edge = false;
+      if (s.y < h * 0.2) { dy += 0.9; edge = true; }
+      else if (s.y > h * 0.62) { dy -= 0.9; edge = true; }
+      if (edge) s.wander = Math.atan2(Math.sin(s.wander) + dy * dt * 2, Math.cos(s.wander) + dx * dt * 2);
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(1, dt * 0.7);
+      s.vx += (dx / d * s.speed - s.vx) * k;
+      s.vy += (dy / d * s.speed - s.vy) * k;
+      s.x += (s.vx + world.current * 0.18) * dt;
+      s.y += s.vy * dt;
+    }
   };
 
   Aquarium.prototype.refreshPredators = function () {
@@ -235,6 +314,10 @@
     const world = this.world;
     world.time += dt;
     world.cpu += (this.cpuTarget - world.cpu) * Math.min(1, dt * 0.8);
+    world.net += (this.targets.net - world.net) * Math.min(1, dt * 0.5);
+    world.gpu += (this.targets.gpu - world.gpu) * Math.min(1, dt * 0.6);
+    world.murk += (this.targets.murk - world.murk) * Math.min(1, dt * 0.08); // takes about half a minute
+    this.updateSchools(dt);
     this.env.update(dt, world);
     for (let i = 0; i < this.fish.length; i++) this.fish[i].update(dt, world);
     for (let i = 0; i < this.plankton.length; i++) this.plankton[i].update(dt, world);
@@ -250,7 +333,7 @@
     const s = this.options.renderScale;
     ctx.setTransform(s, 0, 0, s, 0, 0);
     ctx.imageSmoothingEnabled = true;
-    this.env.drawBack(ctx);
+    this.env.drawBack(ctx, this.world);
     this.env.drawPlankton(ctx, this.plankton, this.colorFn || (this.colorFn = (c) => this.colorOf(c)));
 
     const sprites = this.sprites;
@@ -258,13 +341,20 @@
       const f = this.fish[i];
       const L = f.drawLen();
       const face = Math.abs(f.face) < 0.12 ? (f.face < 0 ? -0.12 : 0.12) : f.face;
+      if (f.hung && f.sp.bones) {
+        // Same area as the living fish, in natural bone colour, without swimming moves.
+        const b = f.sp.bones;
+        const len = L * Math.sqrt((b.w / b.h) / (f.sp.w / f.sp.h));
+        sprites.draw(ctx, b, f.x, f.y, len, f.z, face, 0, 0, f.tilt, f.alpha, f === this.highlight);
+        continue;
+      }
       const amp = L * (f.sp.h / f.sp.w) * 0.05 * f.sp.wiggle;
       // The hovered fish is drawn with the pack's outlined variant.
       sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight, this.colorOf(f));
     }
 
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);
-    this.env.drawFront(ctx);
+    this.env.drawFront(ctx, this.world);
   };
 
   Aquarium.prototype.drawHighlight = function (ctx, c) {

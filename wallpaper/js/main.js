@@ -9,6 +9,8 @@
  *   ?scale=1   render scale (0.5 .. 1)
  *   ?data=fake  fake data only (default: the helper, fake data while it is not running)
  *   ?seed=42   repeatable fake data
+ *   ?hour=21.5 pretend it is this hour (day and night)
+ *   ?theme=deep  reef, deep, lake, lagoon or custom
  *   ?lang=en   tooltip language (pl/en; default from the browser)
  */
 (function (PP) {
@@ -19,11 +21,11 @@
   const lang = (params.get('lang') || navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en';
 
   const TEXT = {
-    pl: { game: 'gra · drapieżnik', app: 'aplikacja', background: 'proces w tle', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)',
+    pl: { game: 'gra · drapieżnik', app: 'aplikacja', background: 'proces w tle', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)', hung: 'nie odpowiada',
           processes: (n) => n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' procesy' : ' procesów'),
           fakeData: 'Dane przykładowe – pomocnik nie działa',
           noSprites: 'Brak grafik: uruchom node tools/kenney-import.mjs (zobacz README).' },
-    en: { game: 'game · predator', app: 'application', background: 'background process', system: 'system process · plankton', demoted: 'plankton (fish limit)',
+    en: { game: 'game · predator', app: 'application', background: 'background process', system: 'system process · plankton', demoted: 'plankton (fish limit)', hung: 'not responding',
           processes: (n) => n + ' processes',
           fakeData: 'Sample data – the helper is not running',
           noSprites: 'Graphics missing: run node tools/kenney-import.mjs (see README).' },
@@ -39,6 +41,12 @@
     useLivelyCpu: true,
     extraGames: '',   // the user's corrections: program names, separated by commas
     notGames: '',
+    schoolBelow: 20,  // MB; smaller background programs swim in schools, 0 = none do
+    murkyWater: true, // when memory runs out
+    music: false,
+    dayNight: true,
+    theme: PP.mood.THEMES[params.get('theme')] ? params.get('theme') : 'reef',
+    // The colours below are used by the 'custom' theme only.
     waterColor: '#2a8ccf',
     gameColor: '#e5383b',
     gameColor2: '#d6337f',
@@ -50,12 +58,20 @@
     systemColor2: '#8ac8ff',
   };
   // Colour range [from, to] per process kind.
-  const kindColors = () => ({
+  const kindColors = () => settings.theme !== 'custom' ? PP.mood.THEMES[settings.theme].colors : ({
     game: [settings.gameColor, settings.gameColor2],
     app: [settings.appColor, settings.appColor2],
     background: [settings.backgroundColor, settings.backgroundColor2],
     system: [settings.systemColor, settings.systemColor2],
   });
+
+  /** Light for this moment. The hour moves in steps of 10 minutes: each step redraws the scenery. */
+  function currentMood() {
+    const theme = PP.mood.THEMES[settings.theme];
+    const d = new Date();
+    const hour = num(params.get('hour'), d.getHours() + Math.floor(d.getMinutes() / 10) / 6);
+    return PP.mood.get(settings.theme === 'custom' ? Object.assign({}, theme, { water: settings.waterColor }) : theme, settings.dayNight ? hour : null);
+  }
 
   const canvas = document.getElementById('pond');
   const tip = document.getElementById('tooltip');
@@ -68,7 +84,7 @@
 
   const aquarium = new PP.Aquarium(canvas, {
     assets,
-    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, waterColor: settings.waterColor, colors: kindColors() },
+    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, mood: currentMood(), colors: kindColors() },
   });
 
   const notice = document.getElementById('notice');
@@ -79,7 +95,7 @@
   });
 
   // ------------------------------------------------------------------ data
-  let livelyCpuAt = -1e9;
+  let livelyCpuAt = -1e9, helperAt = -1e9;
   let lastSnap = null;
   let extraGames = new Set(), notGames = new Set();
 
@@ -92,9 +108,9 @@
   function corrected(snap) {
     if (!extraGames.size && !notGames.size) return snap;
     const processes = snap.processes.map((p) => {
-      const n = PP.species.baseName(p.name);
-      if (notGames.has(n)) return PP.species.classify(p) === 'game' ? Object.assign({}, p, { kind: 'app' }) : p;
-      return extraGames.has(n) ? Object.assign({}, p, { kind: 'game' }) : p;
+      const n = PP.species.baseName(p.name), l = PP.species.baseName(p.label);
+      if (notGames.has(n) || (l && notGames.has(l))) return PP.species.classify(p) === 'game' ? Object.assign({}, p, { kind: 'app' }) : p;
+      return extraGames.has(n) || (l && extraGames.has(l)) ? Object.assign({}, p, { kind: 'game' }) : p;
     });
     return Object.assign({}, snap, { processes });
   }
@@ -104,12 +120,41 @@
     aquarium.applySnapshot(corrected(snap));
     const livelyCpuFresh = settings.useLivelyCpu && performance.now() - livelyCpuAt < 5000;
     if (typeof snap.cpu === 'number' && !livelyCpuFresh) aquarium.setCpu(snap.cpu);
+    if (typeof snap.mem === 'number') { helperAt = performance.now(); setMemory(snap.mem); }
+    if (typeof snap.net === 'number') aquarium.setDownload(snap.net);
+  }
+
+  let memory = 0;
+  function setMemory(v) {
+    memory = v;
+    aquarium.setMemory(settings.murkyWater ? v : 0);
+  }
+
+  // Music: the low bands carry the rhythm. Their level is compared with the loudest recent
+  // one, so quiet and loud music move the plants alike; near silence counts as nothing.
+  let peak = 0, floor = 0, audioAt = -1e9;
+  function onAudio(bands) {
+    if (!settings.music) return;
+    let level = 0;
+    const n = Math.min(12, bands.length);
+    for (let i = 0; i < n; i++) level += Number(bands[i]) || 0;
+    level /= n;
+    const now = performance.now(), dt = Math.min(0.2, (now - audioAt) / 1000);
+    audioAt = now;
+    peak = Math.max(level, peak * Math.exp(-dt / 6));
+    floor += (level - floor) * Math.min(1, dt / 1.5);
+    // What stands out from the average is the beat; the rest is a gentle background.
+    const beat = peak > 0.002 ? Math.max(0, level - floor * 0.7) / Math.max(peak - floor * 0.7, 1e-6) : 0;
+    aquarium.setMusic(beat);
   }
 
   // ------------------------------------------------------------------ loop
   const loop = PP.createLoop(tick, settings.fps);
 
+  let moodAt = 0;
   function tick(dt, now) {
+    if (now - moodAt > 20000) { moodAt = now; aquarium.setMood(currentMood()); }
+    if (now - audioAt > 400) aquarium.setMusic(0); // the music stopped
     aquarium.frame(dt);
     if (pointer.inside && now - pointer.lastHit > 200) updateHover(now);
   }
@@ -140,7 +185,7 @@
 
   // ------------------------------------------------------------------ hover tooltip
   const pointer = { x: 0, y: 0, inside: false, lastHit: 0 };
-  let tipFor = null, tipRam = -1, tipKind = '', tipCount = 0;
+  let tipFor = null, tipRam = -1, tipKind = '', tipText = '';
 
   window.addEventListener('mousemove', (e) => {
     pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true;
@@ -155,18 +200,23 @@
     const c = settings.showTooltips && loop.running ? aquarium.hitTest(pointer.x, pointer.y) : null;
     aquarium.setHighlight(c);
     if (!c) { hideTooltip(); return; }
-    if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05 || c.kind !== tipKind || c.count !== tipCount) {
-      tipFor = c; tipRam = c.ramMB; tipKind = c.kind; tipCount = c.count;
+    const text = [c.count, c.label, c.hung, formatCpu(c.cpu)].join('|');
+    if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05 || c.kind !== tipKind || text !== tipText) {
+      tipFor = c; tipRam = c.ramMB; tipKind = c.kind; tipText = text;
       const kind = c.type === 'plankton' && c.kind !== 'system' ? t.demoted : t[c.kind] || c.kind;
       const species = c.type === 'fish' ? (lang === 'pl' ? c.sp.pl : c.sp.en) : '';
       tip.innerHTML = '';
-      const b = document.createElement('b'); b.textContent = c.name;
-      const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB);
+      const b = document.createElement('b'); b.textContent = c.label || c.name;
+      const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB) + (c.cpu ? ' · CPU ' + formatCpu(c.cpu) : '');
       const l2 = document.createElement('div'); l2.className = 'meta';
       const dot = document.createElement('span'); dot.className = 'dot';
       dot.style.background = aquarium.colorOf(c);
       l2.append(dot, 'PID ' + c.pid + (c.count > 1 ? ' · ' + t.processes(c.count) : '') + ' · ' + kind + (species ? ' · ' + species : ''));
-      tip.append(b, l1, l2);
+      tip.append(b);
+      if (c.hung) { const e = document.createElement('div'); e.className = 'hung'; e.textContent = t.hung; tip.append(e); }
+      tip.append(l1);
+      if (c.label && c.label !== c.name) { const e = document.createElement('div'); e.className = 'meta'; e.textContent = c.name; tip.append(e); }
+      tip.append(l2);
     }
     tip.hidden = false;
     placeTooltip();
@@ -187,6 +237,8 @@
     aquarium.setHighlight(null);
   }
 
+  function formatCpu(v) { return !v ? '0%' : v < 0.01 ? '<1%' : Math.round(v * 100) + '%'; }
+
   function formatRam(mb) {
     if (mb >= 1024) return (mb / 1024).toFixed(mb >= 10240 ? 0 : 1) + ' GB';
     if (mb >= 10) return Math.round(mb) + ' MB';
@@ -202,7 +254,13 @@
       case 'renderScale': aquarium.setOptions({ renderScale: Number(value) || 1 }); break;
       case 'maxFish': aquarium.setOptions({ maxFish: Math.max(1, Math.round(Number(value))) }); break;
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
-      case 'waterColor': aquarium.setOptions({ waterColor: String(value) }); break;
+      case 'schoolBelow': aquarium.setOptions({ schoolBelow: Math.max(0, Number(value) || 0) }); break;
+      case 'murkyWater': setMemory(memory); break;
+      case 'music': if (!value) aquarium.setMusic(0); break;
+      case 'theme':
+        if (!PP.mood.THEMES[value]) settings.theme = 'reef';
+        aquarium.setOptions({ mood: currentMood(), colors: kindColors() }); tipFor = null; break;
+      case 'waterColor': case 'dayNight': aquarium.setOptions({ mood: currentMood() }); break;
       case 'gameColor': case 'appColor': case 'systemColor':
       case 'gameColor2': case 'appColor2': case 'systemColor2':
       case 'backgroundColor': case 'backgroundColor2':
@@ -220,10 +278,16 @@
 
   PP.lively.on('property', (p) => applySetting(p.name, p.value));
   PP.lively.on('pause', (paused) => { livelyPaused = paused; updateRunning(); });
+  PP.lively.on('audio', onAudio);
   PP.lively.on('system', (s) => {
     if (settings.useLivelyCpu && typeof s.cpu === 'number') {
       livelyCpuAt = performance.now();
       aquarium.setCpu(s.cpu);
+    }
+    if (typeof s.gpu === 'number') aquarium.setGpu(s.gpu);
+    if (performance.now() - helperAt > 6000) { // the helper knows these better: Lively watches one network card
+      if (typeof s.mem === 'number') setMemory(s.mem);
+      aquarium.setDownload(s.net);
     }
   });
 

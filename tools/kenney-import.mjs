@@ -34,6 +34,14 @@ const SPECIES = [
   { id: 'eel',    parts: ['fish_grey_long_a', 'fish_grey_long_b'], role: 'predator', wiggle: 1.0, speed: 1.0, pl: 'Węgorz', en: 'Eel' },
 ];
 
+// Skeleton shown when a program stops responding. The pack has none for the pufferfish
+// and the eels, so they borrow the one of the most similar shape.
+const BONES = { blue: 'fish_blue', green: 'fish_green', grey: 'fish_blue', orange: 'fish_orange', pink: 'fish_pink', brown: 'fish_green', red: 'fish_red', eel: 'fish_blue' };
+for (const s of SPECIES) {
+  const name = BONES[s.id] + '_skeleton';
+  s.bones = { id: 'bones_' + s.id, parts: [name], outline: [name + '_outline'] };
+}
+
 // Background and decoration sprites used by js/core/environment.js.
 const DECOR = {
   sandTop: letters('terrain_sand_top_', 'abcdefgh'),
@@ -133,7 +141,7 @@ function measure(name) {
 
 // ---------------------------------------------------------------- run
 const names = new Set();
-for (const s of SPECIES) for (const p of s.parts) { names.add(p); names.add(p + '_outline'); }
+for (const s of SPECIES) for (const p of [...s.parts, ...s.bones.parts]) { names.add(p); names.add(p + '_outline'); }
 for (const list of Object.values(DECOR)) for (const n of list) names.add(n);
 
 fs.mkdirSync(OUT, { recursive: true });

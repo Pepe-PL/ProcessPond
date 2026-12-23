@@ -173,7 +173,7 @@ namespace ProcessPond
             try
             {
                 if (ClientCount == 0) return;
-                byte[] frame = TextFrame(classifier.Snapshot(Collector.Read(), Collector.CpuLoad(), DateTime.UtcNow));
+                byte[] frame = TextFrame(classifier.Snapshot(Collector.Read(), Collector.CpuLoad(), Collector.MemoryLoad(), Collector.Download(), DateTime.UtcNow));
                 lock (clients)
                 {
                     foreach (var client in clients)

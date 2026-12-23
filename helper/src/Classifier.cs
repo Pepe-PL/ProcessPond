@@ -34,7 +34,7 @@ namespace ProcessPond
             return system ? "system" : "background";
         }
 
-        public string Snapshot(List<Proc> list, double cpu, DateTime now)
+        public string Snapshot(List<Proc> list, double cpu, double memory, double download, DateTime now)
         {
             var groups = new Dictionary<string, List<Proc>>();
             foreach (var p in list)
@@ -49,6 +49,8 @@ namespace ProcessPond
             long time = (long)(now - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds;
             sb.Append("{\"type\":\"snapshot\",\"time\":").Append(time);
             if (cpu >= 0) sb.Append(",\"cpu\":").Append(Number(cpu, "0.###"));
+            if (memory >= 0) sb.Append(",\"mem\":").Append(Number(memory, "0.##"));
+            if (download >= 0) sb.Append(",\"net\":").Append(Number(download, "0"));
             sb.Append(",\"processes\":[");
             bool first = true;
             foreach (var pair in groups)
@@ -72,19 +74,19 @@ namespace ProcessPond
 
                 if (kind == "system")
                 {
-                    foreach (var m in members) { Append(sb, first, null, m, m.Bytes, kind, 1); first = false; }
+                    foreach (var m in members) { Append(sb, first, null, m, m.Bytes, m.Cpu, false, kind, 1); first = false; }
                     continue;
                 }
                 // The PID shown in the tooltip: the process with a window, otherwise the biggest one.
                 var main = members.OrderByDescending(m => m.Window).ThenByDescending(m => m.Bytes).First();
-                Append(sb, first, key, main, members.Sum(m => m.Bytes), kind, members.Count);
+                Append(sb, first, key, main, members.Sum(m => m.Bytes), members.Sum(m => m.Cpu), members.Any(m => m.Hung), kind, members.Count);
                 first = false;
             }
             foreach (string gone in lastWindowed.Keys.Where(k => !groups.ContainsKey(k)).ToList()) lastWindowed.Remove(gone);
             return sb.Append("]}").ToString();
         }
 
-        static void Append(StringBuilder sb, bool first, string id, Proc p, long bytes, string kind, int count)
+        static void Append(StringBuilder sb, bool first, string id, Proc p, long bytes, double cpu, bool hung, string kind, int count)
         {
             if (!first) sb.Append(',');
             sb.Append('{');
@@ -92,6 +94,10 @@ namespace ProcessPond
             sb.Append("\"pid\":").Append(p.Pid).Append(",\"name\":");
             Text(sb, p.Name);
             sb.Append(",\"ramMB\":").Append(Number(bytes / 1048576.0, "0.#")).Append(",\"kind\":\"").Append(kind).Append('"');
+            string label = Labels.For(p, kind);
+            if (label != null) { sb.Append(",\"label\":"); Text(sb, label); }
+            if (cpu >= 0.0005) sb.Append(",\"cpu\":").Append(Number(Math.Min(1, cpu), "0.###"));
+            if (hung) sb.Append(",\"hung\":true");
             if (id != null) sb.Append(",\"count\":").Append(count);
             sb.Append('}');
         }

@@ -119,7 +119,7 @@ namespace ProcessPond
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int QueryDosDevice(string name, StringBuilder target, int max);
 
         /// <summary>\Device\HarddiskVolume3\x -> C:\x, or null when the volume has no drive letter.</summary>
-        static string ToDrivePath(string devicePath)
+        public static string ToDrivePath(string devicePath)
         {
             foreach (string root in Environment.GetLogicalDrives())
             {

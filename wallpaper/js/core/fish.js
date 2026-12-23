@@ -45,6 +45,15 @@
     this.ramMB = proc.ramMB;
     this.kind = kind;
     this.sp = sp;
+    this.hung = false;     // the program does not respond: the fish is a drifting skeleton
+    this.cpu = 0;          // share of the whole processor, 0..1
+    this.activity = 0;     // how lively that makes the fish, 0..1, smoothed
+    this.bubbleAcc = 0;
+    this.school = -1;      // index in world.schools, or -1 for a fish that swims alone
+    // Place inside a school: denser in the middle.
+    const a = Math.random() * TAU, d = Math.pow(Math.random(), 0.7) * world.h * 0.085;
+    this.ox = Math.cos(a) * d * 1.7;
+    this.oy = Math.sin(a) * d;
     // Tall sprites (seahorse, angelfish) are drawn narrower so that the visible size,
     // not just the width, follows RAM use. 1.8 is a typical fish width/height ratio.
     this.aspectK = clamp(Math.sqrt((sp.w / sp.h) / 1.8), 0.55, 1.3);
@@ -95,6 +104,25 @@
     this.baseLen = lengthFor(this.ramMB, world.h);
   };
 
+  /** Joins school i (or leaves it with -1). At start-up the fish is already in its place. */
+  Fish.prototype.joinSchool = function (i, world, inPlace) {
+    this.school = i;
+    const s = world.schools[i];
+    if (!s) return;
+    if (inPlace) {
+      this.x = s.x + this.ox; this.y = s.y + this.oy;
+      this.face = s.vx < 0 ? -1 : 1;
+    } else if (this.state === 'enter') {
+      this.tx = s.x + this.ox; this.ty = s.y + this.oy;
+    }
+  };
+
+  /**
+   * CPU use to liveliness. The scale is steep at the start: one busy core of a 12-core
+   * processor is only 8% of the whole, but it should already be obvious.
+   */
+  function activityOf(cpu) { return cpu < 0.004 ? 0 : Math.min(1, Math.sqrt(cpu / 0.1)); }
+
   Fish.prototype.leave = function (world) {
     if (this.state === 'leave') return;
     this.state = 'leave';
@@ -110,6 +138,8 @@
     const L = this.drawLen();
     let speed = (25 + Math.sqrt(L) * 4.5) * this.sp.speed * (1 + world.cpu * 0.5) * (1 - 0.35 * this.z);
     if (this.grow < 1) speed *= 1.25;
+    this.activity += ((this.hung ? 0 : activityOf(this.cpu)) - this.activity) * Math.min(1, dt * 0.8);
+    speed *= 1 + this.activity * 1.3;
 
     let dx = 0, dy = 0;
     const W = world.w, top = swimTop(world), bottom = swimBottom(world);
@@ -128,6 +158,14 @@
           this.state = 'swim';
           this.wander = Math.atan2(dy, dx);
         }
+      } else if (this.school >= 0 && world.schools[this.school]) {
+        // Follow the school: its heading plus a pull toward this fish's own place in it.
+        const s = world.schools[this.school];
+        const ex = s.x + this.ox - this.x, ey = s.y + this.oy - this.y;
+        dx = s.vx / s.speed + ex / 70;
+        dy = s.vy / s.speed + ey / 70;
+        speed = s.speed * (0.75 + Math.min(1.6, Math.hypot(ex, ey) / 90));
+        this.wander = Math.atan2(s.vy, s.vx);
       } else {
         this.wander += (Math.random() - 0.5) * 1.6 * dt;
         dx = Math.cos(this.wander);
@@ -144,7 +182,7 @@
           this.wander += angleDiff(want, this.wander) * Math.min(1, dt * 2);
         }
 
-        if (this.kind === 'game') this.hunt(dt, world, (ax, ay, w) => { dx += ax * w; dy += ay * w; });
+        if (this.kind === 'game' && !this.hung) this.hunt(dt, world, (ax, ay, w) => { dx += ax * w; dy += ay * w; });
       }
 
       // Flee from predators that are close and at a similar depth.
@@ -166,6 +204,8 @@
       }
     }
 
+    if (this.hung && this.state !== 'leave') { speed *= 0.18; dy *= 0.2; }
+
     const dl = Math.hypot(dx, dy) || 1;
     const tvx = (dx / dl) * speed, tvy = (dy / dl) * speed;
     const k = Math.min(1, dt * 1.3);
@@ -180,8 +220,17 @@
     const wantFace = this.vx > 4 ? 1 : this.vx < -4 ? -1 : (this.face >= 0 ? 1 : -1);
     this.face += (wantFace - this.face) * Math.min(1, dt * 3.5);
     const sp = Math.hypot(this.vx, this.vy) || 1;
-    this.tilt = clamp(this.vy / sp, -0.5, 0.5) * 0.5;
-    this.phase += dt * (3 + (sp / Math.max(L, 20)) * 5) * (0.6 + this.sp.wiggle * 0.6);
+    this.tilt = this.hung ? Math.sin(world.time * 0.5 + this.ox) * 0.16 : clamp(this.vy / sp, -0.5, 0.5) * 0.5;
+    if (!this.hung) this.phase += dt * (3 + (sp / Math.max(L, 20)) * 5) * (0.6 + this.sp.wiggle * 0.6);
+
+    // A program that works hard breathes hard.
+    if (this.activity > 0.25 && world.bubble) {
+      this.bubbleAcc += dt * this.activity * this.activity * 5;
+      if (this.bubbleAcc >= 1) {
+        this.bubbleAcc = 0;
+        world.bubble(this.x + this.face * L * 0.4, this.y - L * 0.06);
+      }
+    }
   };
 
   /** Predators now and then chase a fish for a few seconds. */

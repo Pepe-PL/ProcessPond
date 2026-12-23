@@ -13,7 +13,9 @@
  * The ground layers are drawn once per resize into cached canvases. Per frame only light
  * rays, marine snow, plants (swaying), reef rocks and bubbles are drawn.
  * CPU load (world.cpu, 0..1) drives the water current, the number of bubbles
- * and how fast the light flickers. Fixed-size pools: no allocations per frame.
+ * and how fast the light flickers. Downloads (world.net) add to the current, the graphics
+ * card (world.gpu) lights up the reef, full memory (world.murk) makes the water murky and
+ * music (world.music) moves the plants. Fixed-size pools: no allocations per frame.
  */
 (function (PP) {
   'use strict';
@@ -121,6 +123,9 @@
     this.w = 0; this.h = 0; this.scale = 1;
     this.tile = 64;
     this.water = hexToRgb('#2a8ccf');
+    this.mood = null;   // light of the scene, see mood.js
+    this.beat = 0;      // music, smoothed
+    this.reef = { x: 0, y: 0, r: 0 };
     this.bg = null;
     this.time = 0;
     this.current = 10;
@@ -173,8 +178,9 @@
     return c;
   }
 
-  Environment.prototype.setWaterColor = function (hex) {
-    this.water = hexToRgb(hex);
+  Environment.prototype.setMood = function (mood) {
+    this.mood = mood;
+    this.water = hexToRgb(mood.water);
     if (this.w) this.resize(this.w, this.h, this.scale); // the plants are tinted too
   };
 
@@ -222,6 +228,8 @@
     const rx = REEF_X * w;
     this.plants.reef = REEF.map(([name, dx, dy, size, flip]) =>
       item('reef', name, rx + dx * k, this.footing('sand', rx + dx * k, size * k * 0.75) - dy * k, size * k, flip));
+
+    this.reef = { x: rx + 0.5 * k, y: this.crest('sand', rx) - 1.6 * k, r: 5 * k };
 
     this.rays = [];
     for (let i = 0; i < 5; i++) {
@@ -304,7 +312,7 @@
 
     // 1. Water: light at the surface, deeper toward the bottom.
     const grd = g.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, css(mix(water, [235, 250, 255], 0.5)));
+    grd.addColorStop(0, css(mix(water, this.mood.sky, this.mood.skyAmount)));
     grd.addColorStop(0.45, css(water));
     grd.addColorStop(1, css(mix(water, [6, 30, 60], 0.45)));
     g.fillStyle = grd;
@@ -364,6 +372,15 @@
     this.shade(L.fold, [[0, deep, 0.35], [0.3, deep, 0.03], [0.55, deep, 0], [0.75, deep, 0.03], [1, deep, 0.35]], true);
     this.shade(L.bank, [[0, umber, 0.3], [1, umber, 0.65]]);
 
+    // Light of the day: everything so far is multiplied by one colour.
+    if (this.sprites.grade) {
+      for (const name of Object.keys(L)) this.sprites.multiply(L[name].canvas, this.sprites.grade);
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = this.sprites.grade;
+      g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = 'source-over';
+    }
+
     // 4. Soft vignette.
     const vg = g.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.4, w / 2, h * 0.45, Math.max(w, h) * 0.8);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -378,10 +395,12 @@
     this.time += dt;
     const cpu = world.cpu;
     // Water current: gentle drift that speeds up with CPU load.
-    const target = (8 + cpu * 55) * (0.75 + 0.25 * Math.sin(this.time * 0.07));
+    const target = (8 + cpu * 55 + world.net * 70) * (0.75 + 0.25 * Math.sin(this.time * 0.07));
     this.current += (target - this.current) * Math.min(1, dt * 0.5);
     world.current = this.current;
     this.rayPhase += dt * (0.25 + cpu * 1.6);
+    // Music: up at once with the beat, down slowly.
+    this.beat += (world.music - this.beat) * Math.min(1, dt * (world.music > this.beat ? 20 : 5));
 
     // Bubbles.
     this.bubbleAcc += dt * (1.2 + cpu * 28);
@@ -409,6 +428,21 @@
     }
   };
 
+  /** A bubble at the given point (from a fish's mouth). */
+  Environment.prototype.bubbleAt = function (x, y) {
+    for (let i = 0; i < this.bubbles.length; i++) {
+      const b = this.bubbles[i];
+      if (b.on) continue;
+      b.on = true;
+      b.x = x; b.y = y;
+      b.r = 1.5 + Math.random() * 3;
+      b.vy = 40 + Math.random() * 30 + b.r * 6;
+      b.ph = Math.random() * TAU;
+      b.img = (Math.random() * 3) | 0;
+      return;
+    }
+  };
+
   Environment.prototype.spawnBubble = function () {
     const bubbles = this.bubbles;
     for (let i = 0; i < bubbles.length; i++) {
@@ -426,7 +460,7 @@
     }
   };
 
-  Environment.prototype.drawBack = function (ctx) {
+  Environment.prototype.drawBack = function (ctx, world) {
     const w = this.w, h = this.h;
     if (this.bg) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -438,7 +472,8 @@
     ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < this.rays.length; i++) {
       const r = this.rays[i];
-      const a = 0.35 + 0.35 * Math.sin(this.rayPhase + r.ph) * Math.sin(this.rayPhase * 0.37 + r.ph * 2);
+      const a = Math.min(1, (0.35 + 0.35 * Math.sin(this.rayPhase + r.ph) * Math.sin(this.rayPhase * 0.37 + r.ph * 2)) *
+        this.mood.rays * (1 - world.murk * 0.7) * (1 + this.beat * 0.6));
       if (a <= 0.02) continue;
       ctx.globalAlpha = a;
       ctx.setTransform(this.scale, 0, r.skew * this.scale, this.scale, (r.x + Math.sin(this.time * 0.1 + r.ph) * 20) * this.scale, 0);
@@ -460,10 +495,43 @@
     this.drawPlants(ctx, this.plants.backDune);
     this.drawLayer(ctx, this.layers.backDune);
     this.drawPlants(ctx, this.plants.reef);
+    this.drawReefLight(ctx, world.gpu);
     this.drawPlants(ctx, this.plants.sand);
     this.drawLayer(ctx, this.layers.sand);
     this.drawPlants(ctx, this.plants.fold);
     this.drawLayer(ctx, this.layers.fold);
+    this.drawMurk(ctx, world.murk * 0.5);
+  };
+
+  /** Corals glow when the graphics card works: nothing below 15%, full at 90%. */
+  Environment.prototype.drawReefLight = function (ctx, gpu) {
+    const a = Math.max(0, Math.min(1, (gpu - 0.15) / 0.75));
+    if (a < 0.01) return;
+    const { x, y, r } = this.reef;
+    const pulse = 0.85 + 0.15 * Math.sin(this.time * 1.3);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.36 * a * pulse;
+    ctx.drawImage(this.glow('#ff5fa8'), x - r, y - r * 0.8, r * 2, r * 1.6);
+    ctx.globalAlpha = 0.26 * a * (1.7 - pulse);
+    ctx.drawImage(this.glow('#33e0ff'), x - r * 1.5, y - r * 0.9, r * 1.7, r * 1.7);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  };
+
+  /** Silt in the water: once behind the fish and once, thinner, in front of them. */
+  Environment.prototype.drawMurk = function (ctx, alpha) {
+    if (alpha < 0.005) return;
+    const g = this.mood.grade;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = css([112 * g[0], 122 * g[1], 84 * g[2]]);
+    ctx.fillRect(0, 0, this.w, this.h);
+    ctx.globalAlpha = 1;
+  };
+
+  Environment.prototype.glow = function (hex) {
+    let g = this.glows.get(hex);
+    if (!g) { g = makeGlowSprite(hex); this.glows.set(hex, g); }
+    return g;
   };
 
   Environment.prototype.drawLayer = function (ctx, layer) {
@@ -476,14 +544,15 @@
   /** Rocks stand still; plants are skewed around their base, swaying with the current. */
   Environment.prototype.drawPlants = function (ctx, list) {
     if (!list) return;
-    const s = this.scale, bend = Math.min(0.2, this.current / 450);
+    const s = this.scale, bend = Math.min(0.24, this.current / 450);
+    const swing = 0.09 + this.beat * 0.14, stretch = 1 + this.beat * 0.07;
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       const img = this.sprites.getImage(p.name, p.cell, false, p.tint, p.tintAlpha);
       if (!img) continue;
       const cw = img.canvas.width, ch = img.canvas.height;
-      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * 0.09 + bend : 0;
-      ctx.setTransform(p.flip ? -s : s, 0, -skew * s, s, p.x * s, p.y * s);
+      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend : 0;
+      ctx.setTransform(p.flip ? -s : s, 0, -skew * s, p.sway ? s * stretch : s, p.x * s, p.y * s);
       ctx.drawImage(img.canvas, -cw / 2, -ch, cw, ch);
     }
     ctx.setTransform(s, 0, 0, s, 0, 0);
@@ -491,19 +560,18 @@
 
   /** Plankton glows in the colour of its process (colorOf(p) gives a '#rrggbb'). */
   Environment.prototype.drawPlankton = function (ctx, list, colorOf) {
+    const light = this.mood.glow, size = 7 * Math.sqrt(light);
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
-      const hex = colorOf(p);
-      let g = this.glows.get(hex);
-      if (!g) { g = makeGlowSprite(hex); this.glows.set(hex, g); }
-      const s = p.r * 7 * (1 - p.z * 0.3);
-      ctx.globalAlpha = p.alpha * (0.95 - p.z * 0.35) * (0.7 + 0.3 * Math.sin(p.phase * 3));
+      const g = this.glow(colorOf(p));
+      const s = p.r * size * (1 - p.z * 0.3);
+      ctx.globalAlpha = p.alpha * Math.min(1, light) * (0.95 - p.z * 0.35) * (0.7 + 0.3 * Math.sin(p.phase * 3));
       ctx.drawImage(g, p.x - s / 2, p.y - s / 2, s, s);
     }
     ctx.globalAlpha = 1;
   };
 
-  Environment.prototype.drawFront = function (ctx) {
+  Environment.prototype.drawFront = function (ctx, world) {
     const bubbles = this.bubbles, names = this.decor.bubbles;
     for (let i = 0; i < bubbles.length; i++) {
       const b = bubbles[i];
@@ -515,6 +583,7 @@
     // The dark banks at both sides are nearest to the viewer: fish swim behind them.
     this.drawPlants(ctx, this.plants.bank);
     this.drawLayer(ctx, this.layers.bank);
+    this.drawMurk(ctx, world.murk * 0.25);
   };
 
   PP.Environment = Environment;

@@ -5,6 +5,7 @@
  *   livelyPropertyListener(name, value)      – customise panel (also once per property at start-up)
  *   livelyWallpaperPlaybackChanged(json)     – {"IsPaused": true|false}, needs --pause-event true
  *   livelySystemInformation(json)            – hardware stats (CurrentCpu in %), needs --system-information
+ *   livelyAudioListener(array)               – what the computer plays, 128 bands low to high, needs --audio
  *
  * Events are queued until main.js subscribes, because Lively may call them early.
  * In a normal browser none of them fire and nothing happens.
@@ -12,11 +13,11 @@
 (function (PP) {
   'use strict';
 
-  const handlers = { property: [], pause: [], system: [] };
+  const handlers = { property: [], pause: [], system: [], audio: [] };
   const queue = [];
 
   function emit(type, payload) {
-    if (!handlers[type].length) { queue.push([type, payload]); return; }
+    if (!handlers[type].length) { if (type !== 'audio') queue.push([type, payload]); return; }
     for (const fn of handlers[type]) {
       try { fn(payload); } catch (e) { console.error('ProcessPond lively handler', e); }
     }
@@ -30,6 +31,7 @@
   // Dropdown index -> value, for properties that are dropdowns.
   const DROPDOWNS = {
     renderScale: [1, 0.75, 0.5],
+    theme: ['reef', 'deep', 'lake', 'lagoon', 'custom'],
   };
 
   window.livelyPropertyListener = function (name, val) {
@@ -48,18 +50,23 @@
     PP.lively.detected = true;
     const obj = parse(data);
     if (!obj) return;
-    const cpu = Number(obj.CurrentCpu);
+    const percent = (v) => (v != null && isFinite(Number(v)) ? Math.max(0, Math.min(1, Number(v) / 100)) : undefined);
+    const total = Number(obj.TotalRam), free = Number(obj.CurrentRamAvail);
     emit('system', {
-      cpu: isFinite(cpu) ? Math.max(0, Math.min(1, cpu / 100)) : undefined,
-      totalRamMB: Number(obj.TotalRam) || undefined,
-      availRamMB: Number(obj.CurrentRamAvail) || undefined,
-      raw: obj,
+      cpu: percent(obj.CurrentCpu),
+      gpu: percent(obj.CurrentGpu3D),
+      mem: total > 0 && free > 0 ? Math.max(0, 1 - free / total) : undefined, // both in MB
+      net: Number(obj.CurrentNetDown) || 0, // bytes per second
     });
+  };
+
+  window.livelyAudioListener = function (bands) {
+    if (bands && bands.length) emit('audio', bands);
   };
 
   PP.lively = {
     detected: false,
-    /** type: 'property' | 'pause' | 'system' */
+    /** type: 'property' | 'pause' | 'system' | 'audio' */
     on(type, fn) {
       handlers[type].push(fn);
       for (let i = 0; i < queue.length; i++) {

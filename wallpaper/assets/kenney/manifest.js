@@ -123,6 +123,20 @@ window.ProcessPond.ASSETS = {
    36,
    0.46
   ],
+  "fish_blue_skeleton": [
+   10,
+   16,
+   50.5,
+   27,
+   0.872
+  ],
+  "fish_blue_skeleton_outline": [
+   8,
+   14,
+   54.5,
+   31,
+   0.756
+  ],
   "fish_brown": [
    5.5,
    6.5,
@@ -150,6 +164,20 @@ window.ProcessPond.ASSETS = {
    58,
    42,
    0.478
+  ],
+  "fish_green_skeleton": [
+   10,
+   14,
+   49,
+   34.5,
+   0.88
+  ],
+  "fish_green_skeleton_outline": [
+   7,
+   12,
+   54,
+   38.5,
+   0.77
   ],
   "fish_grey": [
    5,
@@ -207,6 +235,20 @@ window.ProcessPond.ASSETS = {
    33,
    0.589
   ],
+  "fish_orange_skeleton": [
+   12.5,
+   22,
+   46.5,
+   22,
+   0.868
+  ],
+  "fish_orange_skeleton_outline": [
+   10.5,
+   20,
+   50.5,
+   26,
+   0.756
+  ],
   "fish_pink": [
    12.5,
    20.5,
@@ -221,6 +263,20 @@ window.ProcessPond.ASSETS = {
    27,
    0.604
   ],
+  "fish_pink_skeleton": [
+   16,
+   20.5,
+   35.5,
+   23,
+   0.865
+  ],
+  "fish_pink_skeleton_outline": [
+   14,
+   18.5,
+   39.5,
+   27,
+   0.741
+  ],
   "fish_red": [
    4,
    10,
@@ -234,6 +290,20 @@ window.ProcessPond.ASSETS = {
    60,
    48,
    0.411
+  ],
+  "fish_red_skeleton": [
+   9,
+   10,
+   51,
+   40,
+   0.868
+  ],
+  "fish_red_skeleton_outline": [
+   7,
+   8,
+   55,
+   44,
+   0.76
   ],
   "rock_a": [
    5.5,
@@ -513,6 +583,15 @@ window.ProcessPond.ASSETS = {
    "speed": 1,
    "pl": "Smukła ryba",
    "en": "Slender fish",
+   "bones": {
+    "id": "bones_blue",
+    "parts": [
+     "fish_blue_skeleton"
+    ],
+    "outline": [
+     "fish_blue_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_blue_outline"
    ]
@@ -527,6 +606,15 @@ window.ProcessPond.ASSETS = {
    "speed": 0.9,
    "pl": "Pękata ryba",
    "en": "Round fish",
+   "bones": {
+    "id": "bones_green",
+    "parts": [
+     "fish_green_skeleton"
+    ],
+    "outline": [
+     "fish_green_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_green_outline"
    ]
@@ -541,6 +629,15 @@ window.ProcessPond.ASSETS = {
    "speed": 1,
    "pl": "Mały węgorz",
    "en": "Small eel",
+   "bones": {
+    "id": "bones_grey",
+    "parts": [
+     "fish_blue_skeleton"
+    ],
+    "outline": [
+     "fish_blue_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_grey_outline"
    ]
@@ -555,6 +652,15 @@ window.ProcessPond.ASSETS = {
    "speed": 1.1,
    "pl": "Owalna ryba",
    "en": "Oval fish",
+   "bones": {
+    "id": "bones_orange",
+    "parts": [
+     "fish_orange_skeleton"
+    ],
+    "outline": [
+     "fish_orange_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_orange_outline"
    ]
@@ -569,6 +675,15 @@ window.ProcessPond.ASSETS = {
    "speed": 1.1,
    "pl": "Krępa ryba",
    "en": "Stubby fish",
+   "bones": {
+    "id": "bones_pink",
+    "parts": [
+     "fish_pink_skeleton"
+    ],
+    "outline": [
+     "fish_pink_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_pink_outline"
    ]
@@ -583,6 +698,15 @@ window.ProcessPond.ASSETS = {
    "speed": 0.6,
    "pl": "Rozdymka",
    "en": "Pufferfish",
+   "bones": {
+    "id": "bones_brown",
+    "parts": [
+     "fish_green_skeleton"
+    ],
+    "outline": [
+     "fish_green_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_brown_outline"
    ]
@@ -597,6 +721,15 @@ window.ProcessPond.ASSETS = {
    "speed": 1.2,
    "pl": "Duża ryba",
    "en": "Big fish",
+   "bones": {
+    "id": "bones_red",
+    "parts": [
+     "fish_red_skeleton"
+    ],
+    "outline": [
+     "fish_red_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_red_outline"
    ]
@@ -612,6 +745,15 @@ window.ProcessPond.ASSETS = {
    "speed": 1,
    "pl": "Węgorz",
    "en": "Eel",
+   "bones": {
+    "id": "bones_eel",
+    "parts": [
+     "fish_blue_skeleton"
+    ],
+    "outline": [
+     "fish_blue_skeleton_outline"
+    ]
+   },
    "outline": [
     "fish_grey_long_a_outline",
     "fish_grey_long_b_outline"

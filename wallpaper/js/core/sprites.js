@@ -20,8 +20,10 @@
     this.images = new Map();   // name -> HTMLImageElement
     this.cache = new Map();    // key -> canvas
     this.tint = '#9fd3ea';
+    this.grade = null;         // 'rgb(...)' the scenery is multiplied by, or null in daylight
+    this.fishGrade = null;     // the same for fish: weaker, so they stay easy to see
     // Frame of each species: union of its parts and outline parts, in cell units.
-    for (const sp of assets.species) {
+    for (const sp of assets.species.concat(assets.species.map((s) => s.bones).filter(Boolean))) {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const list of [sp.parts, sp.outline]) {
         list.forEach((name, i) => {
@@ -48,6 +50,36 @@
 
   Sprites.prototype.setTint = function (color) {
     if (color !== this.tint) { this.tint = color; this.cache.clear(); }
+  };
+
+  function gradeCss(g) {
+    if (g.every((v) => v > 0.995)) return null;
+    return 'rgb(' + g.map((v) => Math.round(v * 255)).join(',') + ')';
+  }
+
+  /** Light of the scene, see mood.js. */
+  Sprites.prototype.setGrade = function (g) {
+    this.grade = gradeCss(g);
+    this.fishGrade = gradeCss(g.map((v) => v + (1 - v) * 0.55));
+    this.cache.clear();
+  };
+
+  /** Multiplies the opaque pixels of a canvas by a colour. */
+  Sprites.prototype.multiply = function (canvas, color) {
+    if (!color) return;
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width; copy.height = canvas.height;
+    copy.getContext('2d').drawImage(canvas, 0, 0);
+    const g = canvas.getContext('2d');
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = color;
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.globalCompositeOperation = 'destination-in'; // the fill also covered transparent pixels
+    g.drawImage(copy, 0, 0);
+    g.restore();
   };
 
   Sprites.prototype.clearCache = function () { this.cache.clear(); };
@@ -134,6 +166,7 @@
       paint(ctx);
     }
     this.haze(ctx, c.width, c.height, DEPTH_ALPHA[level]);
+    this.multiply(c, this.fishGrade);
     this.cache.set(key, c);
     return c;
   };
@@ -161,6 +194,7 @@
       g.fillStyle = tint;
       g.fillRect(0, 0, canvas.width, canvas.height);
     }
+    this.multiply(canvas, this.grade);
     c = { canvas, b, s };
     this.cache.set(key, c);
     return c;

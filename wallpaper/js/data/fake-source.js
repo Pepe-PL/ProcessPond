@@ -31,6 +31,9 @@
     ['nvcontainer.exe', 20, 70, 2], ['NVIDIA Share.exe', 40, 120, 1], ['RtkAudUService64.exe', 5, 15, 1],
     ['lghub_agent.exe', 40, 130, 1], ['PowerToys.exe', 40, 120, 1], ['Everything.exe', 20, 90, 1],
     ['crashpad_handler.exe', 2, 8, 2], ['AdobeUpdateService.exe', 5, 20, 1], ['Dropbox.exe', 80, 260, 1],
+    ['jusched.exe', 3, 9, 1], ['GoogleUpdate.exe', 3, 9, 1], ['armsvc.exe', 2, 6, 1], ['AdobeIPCBroker.exe', 5, 14, 1],
+    ['OfficeClickToRun.exe', 12, 18, 1], ['IntelAudioService.exe', 3, 8, 1], ['WavesSysSvc64.exe', 3, 9, 1], ['ShareX.exe', 10, 18, 1],
+    ['f.lux.exe', 5, 12, 1], ['Ditto.exe', 5, 14, 1], ['EarTrumpet.exe', 8, 17, 1], ['QtWebEngineProcess.exe', 8, 18, 3],
   ];
 
   const GAMES = [
@@ -178,8 +181,18 @@
     return {
       time: Date.now(),
       cpu,
-      processes: this.procs.map((p) => ({ pid: p.pid, name: p.name, ramMB: Math.round(p.ramMB * 10) / 10, kind: p.kind })),
+      processes: this.list(),
     };
+  };
+
+  FakeProcessSource.prototype.list = function () {
+    return this.procs.map((p) => {
+      // A few programs work hard for a while; a game always does.
+      if (p.kind === 'game') p.cpu = this.rnd(0.25, 0.4);
+      else if (p.kind === 'app' && this.rand() < 0.02) p.cpu = this.rnd(0.03, 0.15);
+      else if (p.cpu) p.cpu = p.cpu > 0.004 ? p.cpu * 0.9 : 0;
+      return { pid: p.pid, name: p.name, ramMB: Math.round(p.ramMB * 10) / 10, kind: p.kind, cpu: p.cpu || 0 };
+    });
   };
 
   FakeProcessSource.prototype.start = function (onSnapshot) {
@@ -188,7 +201,7 @@
     onSnapshot({
       time: Date.now(),
       cpu: this.cpuBase,
-      processes: this.procs.map((p) => ({ pid: p.pid, name: p.name, ramMB: Math.round(p.ramMB * 10) / 10, kind: p.kind })),
+      processes: this.list(),
     });
     this.timer = setInterval(emit, this.tickMs);
   };

@@ -25,6 +25,14 @@
     "max": 150,
     "step": 5
   },
+  "schoolBelow": {
+    "type": "slider",
+    "text": "Ławice: programy w tle poniżej tylu MB (0 = bez ławic) / Schools: background programs below this many MB (0 = none)",
+    "value": 20,
+    "min": 0,
+    "max": 100,
+    "step": 5
+  },
   "showTooltips": {
     "type": "checkbox",
     "text": "Dymek po najechaniu myszą / Hover tooltip",
@@ -49,6 +57,33 @@
     "type": "textbox",
     "text": "To nie są gry (nazwy z dymka, po przecinku) / These are not games (names from the tooltip, comma-separated)",
     "value": ""
+  },
+  "dayNight": {
+    "type": "checkbox",
+    "text": "Dzień i noc według zegara / Day and night by the clock",
+    "value": true
+  },
+  "murkyWater": {
+    "type": "checkbox",
+    "text": "Mętna woda, gdy kończy się RAM / Murky water when memory runs out",
+    "value": true
+  },
+  "music": {
+    "type": "checkbox",
+    "text": "Rośliny kołyszą się do muzyki / Plants move to the music",
+    "value": false
+  },
+  "theme": {
+    "type": "dropdown",
+    "text": "Motyw (kolory poniżej działają tylko w „Własne kolory”) / Theme (the colours below work only in “Custom colours”)",
+    "value": 0,
+    "items": [
+      "Rafa / Reef",
+      "Głębina / Deep sea",
+      "Zielone jezioro / Green lake",
+      "Laguna / Lagoon",
+      "Własne kolory / Custom colours"
+    ]
   },
   "waterColor": {
     "type": "color",
