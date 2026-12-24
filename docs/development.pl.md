@@ -8,7 +8,15 @@
 powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
-W folderze `dist` powstaną `ProcessPondHelper.exe` i `ProcessPond.zip`. Wystarczy kompilator C# wbudowany w Windows. Przed budowaniem zamknij pomocnika, bo działający plik jest zablokowany.
+W folderze `dist` powstaną trzy pliki:
+
+| Plik | Co to jest | Z czego powstaje |
+|---|---|---|
+| `ProcessPond.exe` | aplikacja | `app/src`, wspólna część `helper/src` oraz strony z `wallpaper` i `app/page` spakowane w środku |
+| `ProcessPondHelper.exe` | pomocnik do Lively | `helper/src` |
+| `ProcessPond-Lively.zip` | tapeta do Lively | `wallpaper` |
+
+Dopisz `app`, `helper` lub `lively`, żeby zbudować tylko część. Potrzebny jest kompilator C# wbudowany w Windows (dlatego kod jest w C# 5), a za pierwszym razem także internet: `tools/get-webview2.ps1` pobiera z nuget.org jedną stałą wersję biblioteki WebView2 do `app/lib` i sprawdza jej SHA-256. Przed budowaniem zamknij programy, bo działający plik jest zablokowany.
 
 Po zmianach w tapecie zaimportuj nową paczkę do Lively, bo Lively trzyma własną kopię.
 
@@ -40,16 +48,21 @@ Potem wejdź na <http://127.0.0.1:8787/wallpaper/index.html>.
 ## Struktura
 
 ```
-wallpaper/                 ← folder tapety (to idzie do Lively)
+wallpaper/                 strona z akwarium, wspólna (ten folder idzie do Lively)
   index.html, LivelyInfo.json, LivelyProperties.json, css/
   assets/kenney/           grafiki SVG z paczki Kenney + manifest.js (generowane)
   thumbnail.jpg, preview.gif  obrazki dla biblioteki Lively
   js/core/                 logika akwarium – bez Lively i bez źródła danych (motywy i pory dnia: mood.js)
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
-  js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU)
+  js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU, utwór)
+  js/platform/app.js       adapter aplikacji (wiadomości z app/src i przyciski w oknie)
   js/main.js               łączy wszystko
-helper/src/                pomocnik (C#): lista procesów przez lokalny WebSocket, ikona przy zegarze
-tools/build.ps1            buduje dist/ProcessPondHelper.exe i dist/ProcessPond.zip
+app/src/                   aplikacja (C#): okno, tapeta, ikona przy zegarze, ustawienia, utwory, GPU
+app/page/                  okno ustawień
+app/lib/                   biblioteka WebView2 (pobierana, poza repozytorium)
+helper/src/                zbieranie danych (C#), wspólne; Server.cs i Program.cs to pomocnik do Lively
+tools/build.ps1            buduje trzy pliki w dist/
+tools/get-webview2.ps1     pobiera bibliotekę WebView2
 tools/kenney-import.mjs    kopiuje grafiki z paczki i liczy ich granice
 tools/serve.mjs            lokalny serwer do podglądu (opcjonalny)
 docs/                      dokumentacja, logo i zrzuty ekranu
@@ -60,7 +73,7 @@ Kod to zwykłe skrypty `<script>` z przestrzenią nazw `window.ProcessPond`, bez
 
 ## Kontrakt danych
 
-Każde źródło (fake, WebSocket, w przyszłości Tauri) ma `start(onSnapshot)` i `stop()` oraz wysyła **pełną** listę:
+Każde źródło (fake, WebSocket, aplikacja) ma `start(onSnapshot)` i `stop()` oraz wysyła **pełną** listę:
 
 ```json
 { "time": 1734200000000, "cpu": 0.23,
@@ -70,17 +83,28 @@ Każde źródło (fake, WebSocket, w przyszłości Tauri) ma `start(onSnapshot)`
 `kind` (`game` / `app` / `background` / `system`) jest opcjonalne. Pomocnik ustawia `background` dla procesów bez widocznego okna. Bez tego pola akwarium zgaduje rodzaj z nazwy (`js/core/species.js`).
 Połączone procesy mają też `id` (stała tożsamość programu) i `count` (ile procesów); wtedy `pid` to proces główny. Opcjonalne są też `label` (nazwa dla ludzi), `cpu` (0–1) i `hung` (nie odpowiada) oraz, dla całego komputera, `mem` (0–1) i `net` (pobieranie w bajtach na sekundę). Akwarium porównuje listy po `id`, a gdy go nie ma, po `pid`. Ta sama aplikacja (np. `chrome.exe`) jest zawsze tym samym gatunkiem ryby.
 
-## Pomocnik
+## Aplikacja
+
+Kod jest w `app/src`. Aplikacja pokazuje `wallpaper/index.html?host=app` w WebView2 i rozmawia ze stroną wiadomościami, opisanymi na początku `wallpaper/js/platform/app.js`. Nie ma serwera ani otwartego portu. Strony są podawane z pamięci, a innego adresu nie da się otworzyć (`Browser.cs`).
+
+- **`App.cs`** łączy wszystko: akwarium, okno lub tapetę, dane, ustawienia i ikonę przy zegarze. Przełączanie między oknem a tapetą przenosi tę samą stronę, więc ryby pływają dalej.
+- **`Desktop.cs`** wstawia okno za ikony pulpitu. Windows nie ma na to oficjalnego sposobu; oba znane układy (Windows 11 24H2 i nowsze oraz starsze) są tam opisane. Gdy się nie uda, akwarium zostaje w oknie.
+- **Pauza:** tapeta staje, gdy okno zasłania cały monitor, gdy komputer jest zablokowany albo z menu. Zminimalizowane okno też staje.
+- **`Feed.cs`** zbiera dane tymi samymi klasami co pomocnik. **`Songs.cs`** czyta utwór ze sterowania multimediami Windows, a **`Gpu.cs`** obciążenie karty graficznej.
+- **Ustawienia** opisuje `wallpaper/LivelyProperties.json`, wspólnie dla Lively i aplikacji: nowa opcja sama pojawia się w oknie ustawień (`app/page`). Wartości są w `%LOCALAPPDATA%\ProcessPond\settings.json`.
+- **Opcje do testów:** `--data FOLDER` trzyma ustawienia gdzie indziej, `--lang en` lub `--lang pl` ustawia język. Narzędzia programistyczne: ustaw zmienną środowiskową `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` i wejdź na `edge://inspect`.
+
+## Pomocnik (do Lively)
 
 Kod jest w `helper/src`.
 
 - **Prywatność:** pomocnik nasłuchuje tylko na `127.0.0.1:17865` i przyjmuje tylko lokalne strony (Lively, plik z dysku, localhost). Strony internetowe dostają odmowę. Niczego nie zapisuje i nie wysyła do sieci. Tytuły okien przekazuje tapecie tylko dla gier (oraz utwór i album z foobar2000, zobacz Muzyka), bo w innych programach mogą zawierać nazwy dokumentów i stron.
 - **Obciążenie:** lista co 2 s, ok. 0,4% jednego rdzenia i ok. 35 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
-- **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/src/Games.cs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w Lively: **Customise** → „To też są gry” albo „To nie są gry”.
+- **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/src/Games.cs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w ustawieniach (w Lively: **Customise**): „To też są gry” albo „To nie są gry”.
 
 ## Muzyka
 
-`helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku i wysyła ją osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
+`helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku. Aplikacja przekazuje ją wiadomością, a pomocnik osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
 
 ```json
 { "type": "audio", "bass": 0.0731, "mid": 0.1205 }
@@ -88,23 +112,23 @@ Kod jest w `helper/src`.
 
 `bass` to dźwięki poniżej 150 Hz, `mid` to wszystko poniżej 2 kHz. Talerze są pominięte celowo: często grają między uderzeniami i mylą tempo.
 
-Tapeta otwiera je tylko przy włączonej opcji muzyki i tylko wtedy pomocnik słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
+Przy wyłączonej muzyce nic nie słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
 
-Tytuł, wykonawcę, album i okładkę na flagę (`wallpaper/js/core/herald.js`) podaje Lively (`--system-nowplaying`). Rybka czeka, aż słychać dźwięk, bo wstrzymany odtwarzacz oddaje miejsce następnemu, na przykład zatrzymanemu filmowi w przeglądarce. Podgląd w przeglądarce: `ProcessPond.app.aquarium.announce({ title: 'Tytuł', artist: 'Wykonawca', album: 'Album' })` w konsoli.
+Tytuł, wykonawcę, album i okładkę na flagę (`wallpaper/js/core/herald.js`) podaje Windows (`app/src/Songs.cs`), a w Lively samo Lively (`--system-nowplaying`). Rybka czeka, aż słychać dźwięk, bo wstrzymany odtwarzacz oddaje miejsce następnemu, na przykład zatrzymanemu filmowi w przeglądarce. Podgląd w przeglądarce: `ProcessPond.app.aquarium.announce({ title: 'Tytuł', artist: 'Wykonawca', album: 'Album' })` w konsoli.
 
-foobar2000 nie podaje albumu. Przy włączonej muzyce pomocnik czyta go ze standardowego tytułu okna i dodaje do listy `"song": { "title": "…", "album": "…" }` (`Song` w `helper/src/Classifier.cs`).
+foobar2000 nie podaje albumu. Przy włączonej muzyce jest czytany ze standardowego tytułu okna i dodawany do listy jako `"song": { "title": "…", "album": "…" }` (`Song` w `helper/src/Classifier.cs`).
 
 ## Wydajność
 
 Tapeta działa cały dzień, więc:
 
 - rysuje co najwyżej 30 klatek na sekundę (ustawienie 10–60) i między klatkami śpi na timerze, zamiast budzić się przy każdym odświeżeniu ekranu;
-- **zatrzymuje się całkowicie**, gdy karta jest ukryta (`visibilitychange`) albo gdy Lively wstrzymuje tapetę (`--pause-event`, np. przy grze na pełnym ekranie). Staje wtedy pętla i timery danych;
+- **zatrzymuje się całkowicie**, gdy strona jest ukryta (`visibilitychange`) albo gdy wstrzymuje ją aplikacja lub Lively, np. przy grze na pełnym ekranie. Staje wtedy pętla i timery danych;
 - tło i warstwy terenu są rysowane raz, przy zmianie rozmiaru lub światła (rano i wieczorem co 10 minut);
 - grafiki SVG są rasteryzowane raz dla danego rozmiaru i trzymane w pamięci podręcznej;
 - bąbelki i cząsteczki korzystają ze stałych pul, bez alokacji w każdej klatce;
 - trafienie myszą liczone jest tylko przy ruchu myszy;
-- dla ekranów 4K jest opcja 75% lub 50% rozdzielczości.
+- przy powiększeniu ekranu, np. 150%, obraz ma 1,5 raza więcej pikseli (najwyżej 2), więc zostaje ostry. Na ekranach 4K pracę zmniejsza opcja 75% lub 50% jakości.
 
 Typowy koszt klatki to poniżej 1 ms przy 1920×1080.
 

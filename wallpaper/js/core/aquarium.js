@@ -1,7 +1,7 @@
 /*
  * The aquarium: owns the creatures and draws them on a <canvas>.
  * It knows nothing about where the process list comes from (fake data,
- * WebSocket helper, Tauri) or where it runs (browser, Lively): main.js wires that up.
+ * helper, app) or where it runs (browser, Lively, app): main.js wires that up.
  *
  * API:
  *   const aq = new ProcessPond.Aquarium(canvas, { assets, options })   // assets = ProcessPond.ASSETS
@@ -109,7 +109,7 @@
         c.rescale(this.world);
       }
     }
-    this.sprites.clearCache();
+    this.sprites.setDensity(scale);
   };
 
   Aquarium.prototype.setOptions = function (o) {

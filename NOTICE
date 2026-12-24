@@ -1,0 +1,16 @@
+ProcessPond - an aquarium where every fish is a running program
+Copyright (C) 2026 Patryk Powirski
+https://github.com/Pepe-PL/ProcessPond
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3. It comes with ABSOLUTELY NO WARRANTY. The full text is
+in the file LICENSE.
+
+Additional term under section 7(b) of the GNU General Public License:
+every copy and every modified version must keep this notice, including the name
+of the author and the address of the project. A version with a user interface
+must show them there as well, among its legal notices. Modified versions must
+be marked as changed (section 5a).
+
+Parts made by others are listed in THIRD-PARTY.md.

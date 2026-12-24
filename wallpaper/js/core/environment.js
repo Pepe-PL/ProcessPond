@@ -582,13 +582,13 @@
   /** Rocks stand still; plants are skewed around their base, swaying with the current. */
   Environment.prototype.drawPlants = function (ctx, list) {
     if (!list) return;
-    const s = this.scale, bend = Math.min(0.24, this.current / 450);
+    const s = this.scale, density = this.sprites.density, bend = Math.min(0.24, this.current / 450);
     const swing = 0.09 * (1 - 0.7 * this.dance), stretch = 0.7 + this.loud * 0.6;
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
-      const img = this.sprites.getImage(p.name, p.cell, false, p.tint, p.tintAlpha);
+      const img = this.sprites.getImage(p.name, p.cell * density, false, p.tint, p.tintAlpha);
       if (!img) continue;
-      const cw = img.canvas.width, ch = img.canvas.height;
+      const cw = img.canvas.width / density, ch = img.canvas.height / density;
       const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend + this.lean * p.dance : 0;
       ctx.setTransform(p.flip ? -s : s, 0, -skew * s, p.sway ? s * stretch : s, p.x * s, p.y * s);
       ctx.drawImage(img.canvas, -cw / 2, -ch, cw, ch);

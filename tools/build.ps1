@@ -1,9 +1,13 @@
 # Builds everything people need to download, into dist\:
-#   ProcessPondHelper.exe   the helper (helper\src), compiled with the C# compiler built into Windows
-#   ProcessPond.zip         the wallpaper for Lively
+#   ProcessPond.exe          the app: app\src, the shared part of helper\src and all pages in one file
+#   ProcessPondHelper.exe    the helper for Lively (helper\src)
+#   ProcessPond-Lively.zip   the wallpaper for Lively
 #
-# Usage:  powershell -ExecutionPolicy Bypass -File tools\build.ps1
-# Nothing to install. Close the helper first (fish icon by the clock > Exit), or its file is locked.
+# Usage:  powershell -ExecutionPolicy Bypass -File tools\build.ps1 [app] [helper] [lively]
+# Without names it builds everything. Nothing to install: the C# compiler is built into Windows, and
+# the WebView2 library is downloaded once (tools\get-webview2.ps1).
+# Close the programs first (fish icon by the clock > Exit), or their files are locked.
+param([Parameter(ValueFromRemainingArguments)][ValidateSet('app', 'helper', 'lively')][string[]]$only = @('app', 'helper', 'lively'))
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $dist = Join-Path $root 'dist'
@@ -40,25 +44,66 @@ foreach ($i in $images) {
 foreach ($i in $images) { $w.Write([byte[]]$i[1]) }
 $w.Close()
 
-# --- helper
-$exe = Join-Path $dist 'ProcessPondHelper.exe'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /warn:4 /codepage:65001 "/win32icon:$ico" "/out:$exe" `
-    /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll /r:Microsoft.CSharp.dll (Join-Path $root 'helper\src\*.cs')
-$failed = $LASTEXITCODE
-Remove-Item $ico
-if ($failed) { throw 'The helper did not compile (see above). If the file is in use, close the helper first.' }
+$shared = '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warn:4', '/codepage:65001', "/win32icon:$ico",
+    '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Core.dll', '/r:Microsoft.CSharp.dll'
 
-# --- wallpaper: LivelyInfo.json must be at the root of the zip, paths need forward slashes
-$zip = Join-Path $dist 'ProcessPond.zip'
-if (Test-Path $zip) { Remove-Item $zip }
-$source = Join-Path $root 'wallpaper'
-$archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
-foreach ($file in Get-ChildItem $source -Recurse -File) {
-    $name = $file.FullName.Substring($source.Length + 1).Replace('\', '/')
-    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, 'Optimal')
+function Compile([string]$name, [string[]]$options) {
+    & $csc $shared "/out:$(Join-Path $dist $name)" $options
+    if ($LASTEXITCODE) { throw "$name did not compile (see above). If the file is in use, close the program first." }
 }
-[void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root 'LICENSE'), 'LICENSE.txt', 'Optimal')
-$archive.Dispose()
+
+# Packs folders into a zip; paths inside need forward slashes.
+function Pack([string]$zip, [Collections.IDictionary]$folders, [string]$skip) {
+    if (Test-Path $zip) { Remove-Item $zip }
+    $archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
+    foreach ($folder in $folders.Keys) {
+        foreach ($file in Get-ChildItem $folder -Recurse -File) {
+            $name = $folders[$folder] + $file.FullName.Substring($folder.Length + 1).Replace('\', '/')
+            if ($skip -and $name -match $skip) { continue }
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name, 'Optimal')
+        }
+    }
+    foreach ($name in 'LICENSE', 'NOTICE') {
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $root $name), "$name.txt", 'Optimal')
+    }
+    $archive.Dispose()
+}
+$wallpaper = Join-Path $root 'wallpaper'
+$helper = Join-Path $root 'helper\src'
+
+try {
+    # --- the app
+    if ($only -contains 'app') {
+        & (Join-Path $PSScriptRoot 'get-webview2.ps1')
+        $lib = Join-Path $root 'app\lib'
+        $pages = Join-Path $env:TEMP 'processpond-pages.zip'
+        Pack $pages ([ordered]@{ $wallpaper = ''; (Join-Path $root 'app\page') = 'app/'; $lib = 'licenses/' }) '^(LivelyInfo\.json|preview\.gif|thumbnail\.jpg)$|^licenses/(?!WebView2-)'
+        # Descriptions of Windows' own functions (for the song that plays now) are part of Windows.
+        $net = Split-Path $csc
+        $winmd = Join-Path $env:WINDIR 'System32\WinMetadata'
+        try {
+            Compile 'ProcessPond.exe' (@(
+                "/win32manifest:$(Join-Path $root 'app\src\app.manifest')"
+                '/r:System.IO.Compression.dll', '/r:System.Web.Extensions.dll'
+                "/r:$net\System.Runtime.dll", "/r:$net\System.Runtime.InteropServices.WindowsRuntime.dll"
+                "/r:$winmd\Windows.Foundation.winmd", "/r:$winmd\Windows.Media.winmd", "/r:$winmd\Windows.Storage.winmd"
+                "/r:$lib\Microsoft.Web.WebView2.Core.dll"
+                "/res:$lib\Microsoft.Web.WebView2.Core.dll,Microsoft.Web.WebView2.Core.dll"
+                "/res:$lib\WebView2Loader.dll,WebView2Loader.dll"
+                "/res:$pages,pages.zip"
+                (Join-Path $root 'app\src\*.cs')
+            ) + ('Audio', 'Classifier', 'Collector', 'Common', 'Games', 'Labels' | ForEach-Object { Join-Path $helper "$_.cs" }))
+        }
+        finally { Remove-Item $pages }
+    }
+
+    # --- the helper for Lively
+    if ($only -contains 'helper') { Compile 'ProcessPondHelper.exe' (Join-Path $helper '*.cs') }
+}
+finally { Remove-Item $ico }
+
+# --- the wallpaper for Lively: LivelyInfo.json must be at the root of the zip
+if ($only -contains 'lively') { Pack (Join-Path $dist 'ProcessPond-Lively.zip') @{ $wallpaper = '' } }
 
 Get-ChildItem $dist | Select-Object Name, @{ n = 'KB'; e = { [math]::Round($_.Length / 1KB) } } | Format-Table -AutoSize

@@ -1,8 +1,7 @@
 /*
  * Wires everything together for the wallpaper page:
- *   data source -> aquarium, frame loop, pause when hidden, tooltip, Lively settings.
- * For a Tauri build only this file (and the source) needs a counterpart;
- * js/core stays the same.
+ *   data source -> aquarium, frame loop, pause when hidden, tooltip, settings.
+ * The same page runs in Lively, in the app (js/platform/app.js) and in a browser.
  *
  * URL parameters (handy in a browser):
  *   ?fps=30    frame-rate cap
@@ -12,6 +11,7 @@
  *   ?hour=21.5 pretend it is this hour (day and night)
  *   ?theme=deep  reef, deep, lake, lagoon or custom
  *   ?lang=en   tooltip language (pl/en; default from the browser)
+ *   ?host=app  set by the app itself
  */
 (function (PP) {
   'use strict';
@@ -74,6 +74,9 @@
     return PP.mood.get(settings.theme === 'custom' ? Object.assign({}, theme, { water: settings.waterColor }) : theme, settings.dayNight ? hour : null);
   }
 
+  /** Canvas pixels per page unit: on a screen enlarged to 150% a page unit is 1.5 pixels wide. */
+  const quality = () => settings.renderScale * Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+
   const canvas = document.getElementById('pond');
   const tip = document.getElementById('tooltip');
 
@@ -85,12 +88,12 @@
 
   const aquarium = new PP.Aquarium(canvas, {
     assets,
-    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, mood: currentMood(), colors: kindColors() },
+    options: { renderScale: quality(), maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, mood: currentMood(), colors: kindColors() },
   });
 
   const notice = document.getElementById('notice');
   notice.textContent = t.fakeData;
-  const source = PP.sources.create(params.get('data') === 'fake' ? 'fake' : 'auto', {
+  const source = PP.host ? PP.host.source : PP.sources.create(params.get('data') === 'fake' ? 'fake' : 'auto', {
     seed: params.has('seed') ? num(params.get('seed'), 1) : undefined,
     onStatus(connected) { notice.hidden = connected; },
   });
@@ -133,7 +136,7 @@
   }
 
   const beats = PP.createBeatDetector();
-  const audio = PP.createAudioSource((bass, mid) => {
+  const audio = (PP.host || PP).createAudioSource((bass, mid) => {
     const strength = beats.push(bass, mid, performance.now());
     aquarium.setLoudness(beats.level);
     if (mid > 1e-4) showSong();
@@ -198,7 +201,10 @@
 
   // ------------------------------------------------------------------ size
   let resizeTimer = 0;
-  function fit() { aquarium.resize(window.innerWidth, window.innerHeight); }
+  function fit() {
+    aquarium.options.renderScale = quality(); // the window may have moved to a screen with another scale
+    aquarium.resize(window.innerWidth, window.innerHeight);
+  }
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(fit, 150);
@@ -266,13 +272,13 @@
     return mb.toFixed(1) + ' MB';
   }
 
-  // ------------------------------------------------------------------ settings (Lively or console)
+  // ------------------------------------------------------------------ settings (Lively, the app or console)
   function applySetting(name, value) {
     if (!(name in settings)) return;
     settings[name] = value;
     switch (name) {
       case 'fps': loop.setFps(Number(value)); break;
-      case 'renderScale': aquarium.setOptions({ renderScale: Number(value) || 1 }); break;
+      case 'renderScale': settings.renderScale = Number(value) || 1; aquarium.setOptions({ renderScale: quality() }); break;
       case 'maxFish': aquarium.setOptions({ maxFish: Math.max(1, Math.round(Number(value))) }); break;
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'schoolBelow': aquarium.setOptions({ schoolBelow: Math.max(0, Number(value) || 0) }); break;

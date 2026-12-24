@@ -8,7 +8,15 @@
 powershell -ExecutionPolicy Bypass -File tools\build.ps1
 ```
 
-This creates `ProcessPondHelper.exe` and `ProcessPond.zip` in `dist`. It only needs the C# compiler built into Windows. Close the helper first: a running file is locked.
+This creates three files in `dist`:
+
+| File | What it is | Built from |
+|---|---|---|
+| `ProcessPond.exe` | the app | `app/src`, the shared part of `helper/src`, and the pages in `wallpaper` and `app/page` packed inside |
+| `ProcessPondHelper.exe` | the helper for Lively | `helper/src` |
+| `ProcessPond-Lively.zip` | the wallpaper for Lively | `wallpaper` |
+
+Add `app`, `helper` or `lively` to build only some of them. It needs the C# compiler built into Windows (so the code is C# 5) and, the first time, a connection: `tools/get-webview2.ps1` downloads one fixed version of the WebView2 library from nuget.org into `app/lib` and checks its SHA-256. Close the programs first: a running file is locked.
 
 After you change the wallpaper, import the new package into Lively: it keeps its own copy.
 
@@ -27,7 +35,7 @@ Then open <http://127.0.0.1:8787/wallpaper/index.html>.
 
 ## Architecture
 
-`wallpaper/js/core` holds the aquarium logic. It has no knowledge of Lively or of the data source. `js/data` holds the sources, `js/platform/lively.js` adapts Lively, and `js/main.js` wires them together.
+`wallpaper/js/core` holds the aquarium logic. It has no knowledge of where it runs or where the data comes from. `js/data` holds the sources, `js/platform` the adapters for Lively (`lively.js`) and the app (`app.js`), and `js/main.js` wires them together.
 The scripts are classic `<script>` files under the `window.ProcessPond` namespace, with no ES modules and no local `fetch`, so the page works from `file://`.
 
 Data contract: every source implements `start(onSnapshot)` and `stop()` and sends a **full** list:
@@ -40,17 +48,28 @@ Data contract: every source implements `start(onSnapshot)` and `stop()` and send
 `kind` (`game` / `app` / `background` / `system`) is optional. The helper sends `background` for processes without a visible window. Without it, the kind is guessed from the name (`js/core/species.js`).
 Merged processes also have `id` (the program's stable identity) and `count`; `pid` is then the main process. Also optional: `label` (the name people know), `cpu` (0–1) and `hung` (not responding), plus `mem` (0–1) and `net` (download in bytes per second) for the whole computer. The aquarium compares lists by `id`, or by `pid` when there is none.
 
-## Helper
+## App
 
-The code is in `helper/src`.
+The code is in `app/src`. It shows `wallpaper/index.html?host=app` in WebView2 and talks to it with web messages, listed at the top of `wallpaper/js/platform/app.js`. There is no server and no open port. The pages are answered from memory, and no other address can be opened (`Browser.cs`).
+
+- **`App.cs`** joins everything: the aquarium, the window or the wallpaper, the data, the settings and the icon by the clock. Switching between the window and the wallpaper moves the same page, so the fish carry on.
+- **`Desktop.cs`** puts the window behind the desktop icons. Windows has no official way to do this; the two known layouts (Windows 11 24H2 and newer, and older ones) are described there. When it fails, the aquarium stays in a window.
+- **Pause:** the wallpaper stops when a window covers the whole monitor, when the computer is locked, or from the menu. A minimised window stops too.
+- **`Feed.cs`** collects the data with the same classes as the helper. **`Songs.cs`** reads the song from the Windows media controls, **`Gpu.cs`** the load of the graphics card.
+- **Settings** are described in `wallpaper/LivelyProperties.json`, for Lively and the app alike: a new option appears in the settings window (`app/page`) by itself. Values are saved in `%LOCALAPPDATA%\ProcessPond\settings.json`.
+- **Options for testing:** `--data FOLDER` keeps the settings elsewhere, `--lang en` or `--lang pl` sets the language. To open the developer tools, set the environment variable `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` and go to `edge://inspect`.
+
+## Helper (for Lively)
+
+The code is in `helper/src`. `Server.cs` and `Program.cs` belong to the helper alone; the app uses the rest.
 
 - **Privacy:** it listens on `127.0.0.1:17865` only and accepts only local pages (Lively, a file on disk, localhost). Websites are refused. Nothing is stored or sent to the network. It passes window titles to the wallpaper for games only (and the song and album from foobar2000, see Music), because in other programs they can contain names of documents and web pages.
 - **Load:** one list every 2 s, about 0.4% of one core and about 35 MB RAM. It collects nothing while the wallpaper is paused.
-- **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/src/Games.cs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
+- **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/src/Games.cs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in the settings (in Lively: **Customise**): “These are games too” or “These are not games”.
 
 ## Music
 
-`helper/src/Audio.cs` measures how loud the sound is 100 times a second and sends it on a separate connection, `ws://127.0.0.1:17865/audio`:
+`helper/src/Audio.cs` measures how loud the sound is 100 times a second. The app passes it on as a message, the helper on a separate connection, `ws://127.0.0.1:17865/audio`:
 
 ```json
 { "type": "audio", "bass": 0.0731, "mid": 0.1205 }
@@ -58,21 +77,21 @@ The code is in `helper/src`.
 
 `bass` is below 150 Hz, `mid` is everything below 2 kHz. Cymbals are left out on purpose: they often play between the beats and mislead the tempo.
 
-The wallpaper opens it only while the music option is on, and the helper listens only then. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
+Nothing listens while the music option is off. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
 
-The title, artist, album and cover for the banner (`wallpaper/js/core/herald.js`) come from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. To see it in a browser: `ProcessPond.app.aquarium.announce({ title: 'Title', artist: 'Artist', album: 'Album' })` in the console.
+The title, artist, album and cover for the banner (`wallpaper/js/core/herald.js`) come from Windows (`app/src/Songs.cs`), or in Lively from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. To see it in a browser: `ProcessPond.app.aquarium.announce({ title: 'Title', artist: 'Artist', album: 'Album' })` in the console.
 
-foobar2000 does not report the album. While the music option is on, the helper reads it from the standard window title and adds `"song": { "title": "…", "album": "…" }` to the list (`Song` in `helper/src/Classifier.cs`).
+foobar2000 does not report the album. While the music option is on, it is read from the standard window title and added to the list as `"song": { "title": "…", "album": "…" }` (`Song` in `helper/src/Classifier.cs`).
 
 ## Performance
 
 - At most 30 FPS (configurable 10–60). Between frames the page sleeps on a timer.
-- **Fully stopped** while the tab is hidden or Lively pauses the wallpaper (`--pause-event`, e.g. a fullscreen game). Both the frame loop and the data timers stop.
+- **Fully stopped** while the page is hidden or the app or Lively pauses it, e.g. behind a fullscreen game. Both the frame loop and the data timers stop.
 - The background and the ground layers are drawn once per resize or change of light (every 10 minutes in the morning and evening).
 - SVG art is rasterized once per size and cached.
 - Pooled bubbles and particles: no per-frame allocations.
 - Hit-testing runs only on mouse movement.
-- 75% or 50% render scale for 4K screens.
+- On a screen enlarged to 150%, say, the canvas has 1.5 times more pixels (at most 2), so the picture stays sharp. 75% or 50% render scale lightens the work on 4K screens.
 
 A typical frame takes under 1 ms at 1920×1080.
 

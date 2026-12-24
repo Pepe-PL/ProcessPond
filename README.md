@@ -1,16 +1,18 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" width="170" alt="Process Pond: an aquarium wallpaper going from day to night">
+<img src="docs/images/logo.svg" width="170" alt="Process Pond logo: an orange fish in the sea">
 
 # Process Pond
 
-**A live wallpaper where every fish is a program running on your PC.**
+**An aquarium for your desktop where every fish is a program running on your PC.**
 
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
-[![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 
-[**Download**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
+### [⬇ Download ProcessPond.exe](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe)
+
+One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
 <img src="docs/images/day.webp" width="800" alt="Process Pond: an aquarium wallpaper going from day to night">
 
@@ -18,7 +20,11 @@
 
 Open a program and a tiny fish swims in and grows. Close it and the fish leaves. Start a game and a predator shows up. When something freezes, its fish turns into a skeleton.
 
-It is a calm aquarium for your desktop that happens to tell the truth about your computer. It runs on [Lively Wallpaper](https://github.com/rocksdanister/lively), which is free.
+It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and it sends nothing to the internet.
+
+<div align="center">
+<img src="docs/images/window-en.jpg" width="800" alt="The ProcessPond window with buttons: Set as wallpaper, Settings, Full screen">
+</div>
 
 ## 🎵 It dances to your music
 
@@ -29,7 +35,7 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 Play something and the whole reef joins in. The plants **sway to the beat**, grow when the music gets louder and shrink when it goes quiet. When a new song starts, a fish swims by with a banner showing its **cover, title, artist and album**.
 
 > [!TIP]
-> Music is off at first. Right-click the wallpaper in Lively, choose **Customise** and turn on **Plants move to the music**.
+> Music is off at first. Open **Settings** and turn on **Plants move to the music**.
 
 ## See it in action
 
@@ -39,6 +45,12 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 | <img src="docs/images/not-responding.jpg" width="400" alt="A fish skeleton drifting near the surface"><br>**Not responding?** The fish becomes a skeleton until the program recovers | <img src="docs/images/reef-glow.jpg" width="400" alt="The coral reef glowing at night"><br>**The reef glows** when your graphics card is working |
 
 ## Features
+
+**🖥️ Window or wallpaper**
+- A normal window, full screen (F11), or a live wallpaper behind your desktop icons
+- One click moves it from the window to the desktop and back; the fish carry on swimming
+- An icon by the clock: window or wallpaper, monitor, pause, settings, start with Windows
+- Also available [for Lively Wallpaper](#already-using-lively-wallpaper)
 
 **🐠 Fish**
 - One fish for every program; its processes are added together
@@ -80,30 +92,37 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 
 **🔎 Information**
 - Point at a fish to see its real name, memory, processor use, number of processes, PID and kind
-- A clear message when the helper is not running, with sample fish instead of an empty tank
 
-**⚙️ Settings in Lively**
+**⚙️ Settings**
 - Frame rate (10 to 60) and render scale (100%, 75%, 50%)
 - Maximum number of fish; the rest become plankton
 - Turn tooltips, plankton, day and night, murky water, music and the song banner on or off
 
 **🪶 Light and private**
-- Stops completely when Lively pauses it or the wallpaper is hidden
-- A tiny helper with nothing to install and no administrator rights
-- An icon by the clock: connection status, start with Windows, exit
-- Works offline, sends nothing to the internet and refuses websites
+- Pauses by itself when a game or another window covers the screen, or the computer is locked
+- One file of about 1 MB, with nothing to install and no administrator rights
+- Works offline, sends nothing to the internet and opens no ports
 - In English and Polish
 
 ## Install
 
-You need Windows 10 or 11 (64-bit) and [Lively Wallpaper](https://github.com/rocksdanister/lively). There are two files to download, about 750 KB together.
+You need Windows 10 or 11 (64-bit).
 
-1. **The helper.** Download [`ProcessPondHelper.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPondHelper.exe), put it somewhere permanent (for example in Documents) and run it. Answer **Yes** when it asks about starting with Windows.
-2. **The wallpaper.** Download [`ProcessPond.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.zip) and drag it onto the Lively window. Do not unpack it.
-3. Click the new tile in Lively. That's it, say hello to your programs.
+1. Download [`ProcessPond.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) and put it somewhere permanent, for example in Documents.
+2. Run it. That's it, say hello to your programs.
+3. Want it on your desktop? Click **Set as wallpaper**. From then on you will find the menu under the fish icon by the clock.
 
 > [!NOTE]
-> The helper is not digitally signed, so Windows may say it comes from an unknown publisher. Choose **More info → Run anyway**, or [build it yourself](docs/development.md#build).
+> The program is not digitally signed yet, so Windows may say it protected your PC. Choose **More info → Run anyway**, or [build it yourself](docs/development.md#build).
+
+### Already using Lively Wallpaper?
+
+The same aquarium is also a wallpaper for [Lively](https://github.com/rocksdanister/lively). You need two files instead of `ProcessPond.exe`:
+
+1. Run [`ProcessPondHelper.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPondHelper.exe). It gives the wallpaper the list of programs. Answer **Yes** when it asks about starting with Windows.
+2. Drag [`ProcessPond-Lively.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-Lively.zip) onto the Lively window without unpacking it, then click the new tile.
+
+The settings are in Lively: right-click the wallpaper and choose **Customise**. If pointing at a fish shows nothing, turn on *Settings → Wallpaper → Interaction → Wallpaper Input*.
 
 ## Who is who in the pond
 
@@ -126,11 +145,11 @@ The water reacts too:
 | Graphics card load | the reef glows |
 | More than 80% of memory in use | the water slowly turns murky |
 | Time of day | bright day, warm evening, dark night with glowing plankton |
-| Music (off by default) | the plants dance to the beat, and a fish shows each new song |
+| Music (off at first) | the plants dance to the beat, and a fish shows each new song |
 
 ## Make it yours
 
-Right-click the tile in Lively and choose **Customise**.
+Open **Settings**: the button in the window, or the fish icon by the clock.
 
 | | |
 |:---:|:---:|
@@ -139,40 +158,47 @@ Right-click the tile in Lively and choose **Customise**.
 
 The fifth theme, **Custom colours**, lets you pick the water and the colours of every kind of fish. You can also change the frame rate, the number of fish, the size of schools, day and night, murky water and music.
 
+<div align="center">
+<img src="docs/images/settings-en.jpg" width="380" alt="The settings window">
+</div>
+
 ## FAQ
 
-**Why is a separate helper needed?**
-Neither a web page nor Lively can see the list of running programs. The helper reads it and passes it to the wallpaper. Without it the aquarium shows sample fish and says so at the top.
-
 **Is it private?**
-Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. Apart from music (below), it passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song details come from Lively and are only shown on the screen. If you use foobar2000, the helper also reads the song and album from its window title, because foobar2000 does not tell Windows the album.
+Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing to the internet, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites.
 
 **Will it slow my computer down?**
-The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale.
+While you can see it at 1920 × 1080, it uses about 1.5% of a 6-core processor and 230 MB of memory, most of it for the browser engine that draws the picture. When a game or a window covers the wallpaper, it pauses and the processor use drops to almost nothing. On a slower PC lower the frame rate or the render scale.
+
+**Does it work on Windows 10?**
+It is made for both, but so far it has been tested on Windows 11 only. If something is wrong on Windows 10, please [tell me](https://github.com/Pepe-PL/ProcessPond/issues). If WebView2, a free part of Windows from Microsoft, is missing, the app says so and opens the page to download it.
 
 **A game is not a predator, or an app is.**
-In **Customise** type the name from the tooltip (such as `Untitled.exe`) into "These are games too" or "These are not games".
+In **Settings** type the name from the tooltip (such as `Untitled.exe`) into "These are games too" or "These are not games".
 
-**Pointing at a fish shows nothing.**
-Turn on mouse input in Lively: *Settings → Wallpaper → Interaction → Wallpaper Input*. It works where no window covers the desktop.
+**The banner has no album or cover.**
+It shows what the player tells Windows. Web browsers, for example, do not pass on the album.
+
+**I have several monitors.**
+The wallpaper is on one of them. Pick which one under the fish icon by the clock.
 
 **How do I remove it?**
-Click the fish icon by the clock, turn off starting with Windows, choose **Exit** and delete the file. Then delete the wallpaper in Lively.
+Click the fish icon by the clock, turn off **Start with Windows**, choose **Exit** and delete the file. The settings are in `%LOCALAPPDATA%\ProcessPond`; you can delete that folder too.
 
 ## For developers
 
-Plain JavaScript on a canvas, no libraries and no build step. The helper is a small C# program that compiles with what Windows already has. See [docs/development.md](docs/development.md).
+The aquarium is plain JavaScript on a canvas, without libraries. The app around it is a small C# program that compiles with what Windows already has, and shows the page with WebView2, the engine of Microsoft Edge. See [docs/development.md](docs/development.md).
 
 Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessPond/issues).
 
 ## Credits and license
 
-Created by **Patryk Powirski**, © 2026. License: [MIT with the Commons Clause](LICENSE).
+Created by **Patryk Powirski**, © 2026. License: [GPL-3.0](LICENSE).
 
-- ✅ Use it, change it and share it for free, at home and at work.
-- ✅ Keep the author's name and the license with every copy and every modified version.
-- ❌ Do not sell it, or a product or service based mainly on it. Only the author may do that.
+- ✅ Use it, change it and share it, at home and at work.
+- ✅ Keep the author's name and the address of this project with every copy and every modified version ([NOTICE](NOTICE)).
+- ✅ If you share a modified version, share its source code under the same license.
 
-This is a short summary. The [LICENSE](LICENSE) file is what counts.
+This is only a summary; the [LICENSE](LICENSE) file is what counts. Parts made by others are listed in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Art: [Kenney Fish Pack 2.0](https://kenney.nl/assets/fish-pack), CC0. Thank you, Kenney! 🐟

@@ -1,7 +1,5 @@
 using System;
 using System.Drawing;
-using System.Globalization;
-using System.IO;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
@@ -11,7 +9,7 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("ProcessPond helper")]
 [assembly: AssemblyProduct("ProcessPond")]
 [assembly: AssemblyDescription("Sends the list of running programs to the ProcessPond wallpaper")]
-[assembly: AssemblyCopyright("© 2026 Patryk Powirski, MIT License with Commons Clause")]
+[assembly: AssemblyCopyright("© 2026 Patryk Powirski, GPL-3.0")]
 [assembly: AssemblyVersion("1.0.0.0")]
 
 namespace ProcessPond
@@ -22,14 +20,14 @@ namespace ProcessPond
     /// </summary>
     static class Program
     {
-        static readonly bool Polish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
-        static string T(string pl, string en) { return Polish ? pl : en; }
+        static string T(string pl, string en) { return Language.T(pl, en); }
         const string Title = "ProcessPond";
 
         [STAThread]
         static void Main(string[] args)
         {
             bool quiet = Array.IndexOf(args, "--quiet") >= 0;
+            Autostart.Name = "ProcessPond helper";
             bool isFirst;
             using (var mutex = new Mutex(true, "ProcessPondHelper", out isFirst))
             {
@@ -117,35 +115,6 @@ namespace ProcessPond
                 SetAutostart(answer == DialogResult.Yes);
                 key.SetValue("AutostartAsked", 1);
             }
-        }
-    }
-
-    /// <summary>Autostart = one shortcut in the user's own Startup folder (Win+R, shell:startup).</summary>
-    static class Autostart
-    {
-        static readonly string Link = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "ProcessPond helper.lnk");
-
-        public static bool IsOn { get { return File.Exists(Link); } }
-
-        public static void TurnOn()
-        {
-            Type type = Type.GetTypeFromProgID("WScript.Shell");
-            dynamic shell = Activator.CreateInstance(type);
-            dynamic shortcut = shell.CreateShortcut(Link);
-            shortcut.TargetPath = Application.ExecutablePath;
-            shortcut.Arguments = "--quiet";
-            shortcut.WorkingDirectory = Path.GetDirectoryName(Application.ExecutablePath);
-            shortcut.Description = "ProcessPond";
-            shortcut.Save();
-        }
-
-        public static void TurnOff() { File.Delete(Link); }
-
-        /// <summary>If autostart is on, points it at this copy: the program may have been moved.</summary>
-        public static void Refresh()
-        {
-            try { if (IsOn) TurnOn(); }
-            catch (Exception) { } // the old shortcut stays; the tray menu can fix it
         }
     }
 }

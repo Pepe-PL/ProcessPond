@@ -38,6 +38,10 @@
     }
   }
 
+  /** Screen pixels per unit. Above 1 (a screen enlarged to 150%, say) the pictures are cached bigger, so they stay sharp. */
+  Sprites.prototype.density = 1;
+  Sprites.prototype.setDensity = function (v) { this.density = Math.max(1, v); this.cache.clear(); };
+
   Sprites.prototype.load = function () {
     const names = Object.keys(this.assets.images);
     return Promise.all(names.map((name) => new Promise((resolve) => {
@@ -82,7 +86,6 @@
     g.restore();
   };
 
-  Sprites.prototype.clearCache = function () { this.cache.clear(); };
 
   /** Blend-mode luminosity (0..1) of '#rrggbb'. */
   function luminosity(hex) {
@@ -209,7 +212,7 @@
    * phase: tail-wave phase; amp: wave amplitude in px; tilt: body angle in radians.
    */
   Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline, color) {
-    const c = this.getFish(sp, w, z, outline, color);
+    const c = this.getFish(sp, w * this.density, z, outline, color);
     const h = w * sp.h / sp.w;
     ctx.save();
     ctx.translate(x, y);
