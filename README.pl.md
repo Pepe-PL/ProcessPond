@@ -37,6 +37,17 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 > [!TIP]
 > Na początku muzyka jest wyłączona. Kliknij **♪ Muzyka** w oknie albo włącz **Rośliny kołyszą się do muzyki** w ustawieniach.
 
+## 🎄 Święta w akwarium
+
+<div align="center">
+<img src="docs/images/christmas.webp" width="800" alt="Ryby w czapkach Mikołaja pływają wokół choinki w śniegu; nocą jej lampki migają w rytm muzyki">
+</div>
+
+Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikołaja**, grom wyrasta **poroże**, pada śnieg, a przy rafie stoi **choinka**. Przy włączonej muzyce jej lampki migają w rytm.
+
+> [!TIP]
+> Możesz mieć ten wystrój cały rok albo go wyłączyć: **Ustawienia → Świąteczny wystrój**.
+
 ## Zobacz, jak działa
 
 | | |
@@ -80,6 +91,7 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 - Dzień, wieczór, noc i poranek według Twojego zegara
 - Cztery motywy: rafa, głębina, zielone jezioro i laguna
 - Własne kolory wody i każdej grupy ryb
+- Świąteczny wystrój w sezonie, cały rok albo wcale
 
 **🎵 Muzyka**
 - Rośliny tańczą do wszystkiego, co gra komputer

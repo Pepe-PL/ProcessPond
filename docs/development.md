@@ -24,7 +24,7 @@ After you change the wallpaper, import the new package into Lively: it keeps its
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).
 
-URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?lang=de` (a file in `wallpaper/lang`).
+URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?christmas=on` (`on`, `off`, `auto`), `?lang=de` (a file in `wallpaper/lang`).
 Or start the local server (Node 18+, no dependencies):
 
 ```powershell

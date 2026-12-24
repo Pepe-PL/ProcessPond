@@ -30,6 +30,8 @@ function usedTexts() {
   for (const code of [...walk('wallpaper/js', '.js'), ...walk('app/page', '.js')])
     for (const [, text] of code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) used.add(text.replace(/\\(.)/g, '$1'));
 
+  for (const [, text] of fs.readFileSync(path.join(ROOT, 'wallpaper/js/core/festive.js'), 'utf8').matchAll(/'((?:Merry|Happy) [^']*!)'/g)) used.add(text);
+
   // Names of the fish.
   const manifest = fs.readFileSync(path.join(ROOT, 'wallpaper/assets/kenney/manifest.js'), 'utf8');
   for (const [, name] of manifest.matchAll(/"en": "([^"]+)"/g)) used.add(name);

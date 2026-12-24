@@ -68,7 +68,7 @@
   /** Smooth hill: 1 at u = c, fading to 0 over about 2 * s. */
   function hill(u, c, s) { const d = (u - c) / s; return Math.exp(-d * d); }
 
-  const REEF_X = 0.71;
+  const REEF_X = 0.71, TREE_X = 0.47;
 
   /** Height of each ground layer above the bottom edge, in tiles; u = 0..1 across the screen. */
   const GROUND = {
@@ -124,6 +124,8 @@
     this.tile = 64;
     this.water = hexToRgb('#2a8ccf');
     this.mood = null;   // light of the scene, see mood.js
+    this.festive = null; // Christmas decorations, see festive.js
+    this.snowy = new WeakMap(); // canvas of a rock -> the same with snow
     // Music: the plants swing like a pendulum that reaches one side exactly on every beat.
     this.beat = 0;      // flash of the last beat, fades in ~0.2 s
     this.lean = 0;      // where the plants lean now, -1..1
@@ -193,6 +195,9 @@
   Environment.prototype.setMood = function (mood) {
     this.mood = mood;
     this.water = hexToRgb(mood.water);
+    if (!mood.christmas) this.festive = null;
+    else if (this.festive) this.festive.clear();
+    else this.festive = new PP.Festive(this.sprites);
     if (this.w) this.resize(this.w, this.h, this.scale); // the plants are tinted too
   };
 
@@ -243,6 +248,11 @@
       item('reef', name, rx + dx * k, this.footing('sand', rx + dx * k, size * k * 0.75) - dy * k, size * k, flip));
 
     this.reef = { x: rx + 0.5 * k, y: this.crest('sand', rx) - 1.6 * k, r: 5 * k };
+
+    if (this.festive) {
+      const tx = TREE_X * w;
+      this.festive.resize(w, h, k, tx, this.footing('sand', tx, 2 * k) + 0.12 * T, deep, 0.06);
+    }
 
     this.rays = [];
     for (let i = 0; i < 5; i++) {
@@ -364,6 +374,8 @@
       sg.globalCompositeOperation = 'source-atop';
       sg.fillStyle = css(ridge.col);
       sg.fillRect(0, 0, W, H);
+      sg.globalCompositeOperation = 'source-over';
+      if (this.festive) this.festive.snow(sheet, T * 0.16 * this.scale, 0.3);
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.drawImage(sheet, 0, 0);
       g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
@@ -384,6 +396,10 @@
     this.shade(L.fold, [[0, warm, 0.2], [0.5, warm, 0.1], [1, umber, 0.2]]);
     this.shade(L.fold, [[0, deep, 0.35], [0.3, deep, 0.03], [0.55, deep, 0], [0.75, deep, 0.03], [1, deep, 0.35]], true);
     this.shade(L.bank, [[0, umber, 0.3], [1, umber, 0.65]]);
+
+    if (this.festive) {
+      for (const [name, thick] of [['backDune', 0.3], ['sand', 0.42], ['fold', 0.46], ['bank', 0.5]]) this.festive.snow(L[name].canvas, T * thick * this.scale);
+    }
 
     // Light of the day: everything so far is multiplied by one colour.
     if (this.sprites.grade) {
@@ -425,6 +441,8 @@
       this.phase = (this.phase + dt * Math.PI / this.period + fix) % TAU;
     }
     this.lean = this.dance * Math.cos(this.phase);
+
+    if (this.festive) this.festive.update(dt, this);
 
     // Bubbles.
     this.bubbleAcc += dt * (1.2 + cpu * 28);
@@ -529,12 +547,14 @@
       ctx.fillRect(s.x * w, s.y * h, s.s * 1.6, s.s * 1.6);
     }
     ctx.globalAlpha = 1;
+    if (this.festive) this.festive.drawFlakes(ctx, w, h);
 
     this.drawPlants(ctx, this.plants.backDune);
     this.drawLayer(ctx, this.layers.backDune);
     this.drawPlants(ctx, this.plants.reef);
     this.drawReefLight(ctx, world.gpu);
     this.drawPlants(ctx, this.plants.sand);
+    if (this.festive) this.festive.drawTree(ctx, this);
     this.drawLayer(ctx, this.layers.sand);
     this.drawPlants(ctx, this.plants.fold);
     this.drawLayer(ctx, this.layers.fold);
@@ -588,12 +608,26 @@
       const p = list[i];
       const img = this.sprites.getImage(p.name, p.cell * density, false, p.tint, p.tintAlpha);
       if (!img) continue;
-      const cw = img.canvas.width / density, ch = img.canvas.height / density;
+      let canvas = img.canvas;
+      if (this.festive && !p.sway && p.name.startsWith('rock')) canvas = this.withSnow(canvas, p.cell * density);
+      const cw = canvas.width / density, ch = canvas.height / density;
       const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend + this.lean * p.dance : 0;
       ctx.setTransform(p.flip ? -s : s, 0, -skew * s, p.sway ? s * stretch : s, p.x * s, p.y * s);
-      ctx.drawImage(img.canvas, -cw / 2, -ch, cw, ch);
+      ctx.drawImage(canvas, -cw / 2, -ch, cw, ch);
     }
     ctx.setTransform(s, 0, 0, s, 0, 0);
+  };
+
+  /** The picture of a rock with snow on it. Kept as long as the picture itself. */
+  Environment.prototype.withSnow = function (canvas, cell) {
+    let c = this.snowy.get(canvas);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = canvas.width; c.height = canvas.height;
+    c.getContext('2d').drawImage(canvas, 0, 0);
+    this.festive.snow(c, cell * 0.09, 1, this.sprites.grade);
+    this.snowy.set(canvas, c);
+    return c;
   };
 
   /** Plankton glows in the colour of its process (colorOf(p) gives a '#rrggbb'). */

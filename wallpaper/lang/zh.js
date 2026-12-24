@@ -58,6 +58,15 @@ ProcessPond.language({
   "Custom colours": "自定义颜色",
   "Water colour": "水的颜色",
 
+  // Christmas; a fish carries the wishes on a banner
+  "Christmas decorations": "圣诞装饰",
+  "The season is from 1 December to 6 January": "圣诞季为 12 月 1 日至 1 月 6 日",
+  "During the season": "仅在圣诞季",
+  "Always": "始终",
+  "Never": "从不",
+  "Merry Christmas!": "圣诞快乐！",
+  "Happy New Year!": "新年快乐！",
+
   // Colours of the fish, by the kind of program: games, apps, programs in the background, parts of Windows
   "Games": "游戏",
   "Apps": "应用",

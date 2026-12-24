@@ -58,6 +58,15 @@ ProcessPond.language({
   "Custom colours": "Özel renkler",
   "Water colour": "Su rengi",
 
+  // Christmas; a fish carries the wishes on a banner
+  "Christmas decorations": "Noel süslemeleri",
+  "The season is from 1 December to 6 January": "Sezon 1 Aralık – 6 Ocak arasıdır",
+  "During the season": "Sezon boyunca",
+  "Always": "Her zaman",
+  "Never": "Hiçbir zaman",
+  "Merry Christmas!": "Mutlu Noeller!",
+  "Happy New Year!": "Mutlu yıllar!",
+
   // Colours of the fish, by the kind of program: games, apps, programs in the background, parts of Windows
   "Games": "Oyunlar",
   "Apps": "Uygulamalar",

@@ -147,6 +147,7 @@
     this.sprites.setGrade(mood.grade);
     this.env.setMood(mood);
     this.sprites.setTint(this.env.hazeTint());
+    this.herald.festive = this.env.festive;
   };
 
   const unit = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
@@ -345,7 +346,7 @@
     this.env.drawBack(ctx, this.world);
     this.env.drawPlankton(ctx, this.plankton, this.colorFn || (this.colorFn = (c) => this.colorOf(c)));
 
-    const sprites = this.sprites;
+    const sprites = this.sprites, festive = this.env.festive;
     for (let i = 0; i < this.fish.length; i++) {
       const f = this.fish[i];
       const L = f.drawLen();
@@ -354,12 +355,12 @@
         // Same area as the living fish, in natural bone colour, without swimming moves.
         const b = f.sp.bones;
         const len = L * Math.sqrt((b.w / b.h) / (f.sp.w / f.sp.h));
-        sprites.draw(ctx, b, f.x, f.y, len, f.z, face, 0, 0, f.tilt, f.alpha, f === this.highlight);
+        sprites.draw(ctx, b, f.x, f.y, len, f.z, face, 0, 0, f.tilt, f.alpha, f === this.highlight, undefined, festive && festive.hat(b, f.kind, len, f.z));
         continue;
       }
       const amp = L * (f.sp.h / f.sp.w) * 0.05 * f.sp.wiggle;
       // The hovered fish is drawn with the pack's outlined variant.
-      sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight, this.colorOf(f));
+      sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight, this.colorOf(f), festive && festive.hat(f.sp, f.kind, L, f.z));
     }
 
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);

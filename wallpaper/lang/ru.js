@@ -58,6 +58,15 @@ ProcessPond.language({
   "Custom colours": "Свои цвета",
   "Water colour": "Цвет воды",
 
+  // Christmas; a fish carries the wishes on a banner
+  "Christmas decorations": "Рождественские украшения",
+  "The season is from 1 December to 6 January": "Сезон длится с 1 декабря по 6 января",
+  "During the season": "В сезон",
+  "Always": "Всегда",
+  "Never": "Никогда",
+  "Merry Christmas!": "С Рождеством!",
+  "Happy New Year!": "С Новым годом!",
+
   // Colours of the fish, by the kind of program: games, apps, programs in the background, parts of Windows
   "Games": "Игры",
   "Apps": "Приложения",

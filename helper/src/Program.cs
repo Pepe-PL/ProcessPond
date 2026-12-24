@@ -10,7 +10,7 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("ProcessPond")]
 [assembly: AssemblyDescription("Sends the list of running programs to the ProcessPond wallpaper")]
 [assembly: AssemblyCopyright("© 2026 Patryk Powirski, GPL-3.0")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace ProcessPond
 {

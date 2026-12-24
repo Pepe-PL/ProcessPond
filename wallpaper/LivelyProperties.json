@@ -90,6 +90,16 @@
       "Custom colours"
     ]
   },
+  "christmas": {
+    "type": "dropdown",
+    "text": "Christmas decorations (the season is from 1 December to 6 January)",
+    "value": 0,
+    "items": [
+      "During the season",
+      "Always",
+      "Never"
+    ]
+  },
   "waterColor": {
     "type": "color",
     "text": "Water colour",

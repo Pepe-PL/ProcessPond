@@ -26,6 +26,7 @@
     this.text = null;
     this.x = this.y = this.time = 0;
     this.banner = null;    // { canvas, w, h, key }
+    this.festive = null;   // see festive.js: then it wears a hat
   }
 
   Herald.prototype.announce = function (song) {
@@ -155,7 +156,7 @@
         right - w + i * step, this.y - h / 2 + wave(d), step + more, h);
     }
     ctx.restore();
-    this.sprites.draw(ctx, this.sp, this.x, this.y, this.len, 0, 1, this.time * 13, this.len * 0.05, Math.sin(this.time * 1.7 + 1.6) * 0.06, 1, false);
+    this.sprites.draw(ctx, this.sp, this.x, this.y, this.len, 0, 1, this.time * 13, this.len * 0.05, Math.sin(this.time * 1.7 + 1.6) * 0.06, 1, false, undefined, this.festive && this.festive.hat(this.sp, 'app', this.len, 0));
   };
 
   PP.Herald = Herald;

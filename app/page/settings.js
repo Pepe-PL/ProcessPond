@@ -16,7 +16,7 @@
   const post = (type, extra) => view.postMessage(Object.assign({ type }, extra));
 
   const GROUPS = [
-    [t('Look'), ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'dayNight', 'murkyWater']],
+    [t('Look'), ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'christmas', 'dayNight', 'murkyWater']],
     [t('Fish'), ['showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
     [t('Music'), ['music', 'songFish']],
     [t('Performance'), ['fps', 'renderScale']],

@@ -58,6 +58,15 @@ ProcessPond.language({
   "Custom colours": "カスタムカラー",
   "Water colour": "水の色",
 
+  // Christmas; a fish carries the wishes on a banner
+  "Christmas decorations": "クリスマスの飾り付け",
+  "The season is from 1 December to 6 January": "シーズンは 12 月 1 日から 1 月 6 日まで",
+  "During the season": "シーズン中のみ",
+  "Always": "常に表示",
+  "Never": "表示しない",
+  "Merry Christmas!": "メリークリスマス！",
+  "Happy New Year!": "あけましておめでとうございます！",
+
   // Colours of the fish, by the kind of program: games, apps, programs in the background, parts of Windows
   "Games": "ゲーム",
   "Apps": "アプリ",

@@ -10,6 +10,7 @@
  *   ?seed=42   repeatable fake data
  *   ?hour=21.5 pretend it is this hour (day and night)
  *   ?theme=deep  reef, deep, lake, lagoon or custom
+ *   ?christmas=on  Christmas decorations: on, off or auto (in the season)
  *   ?lang=de   language, one of the files in lang/ (default: the browser's)
  *   ?host=app  set by the app itself
  */
@@ -35,6 +36,7 @@
     music: false,
     songFish: true,   // a fish shows the title of each new song; only together with `music`
     dayNight: true,
+    christmas: ['on', 'off'].includes(params.get('christmas')) ? params.get('christmas') : 'auto', // 'auto' = in the season
     theme: PP.mood.THEMES[params.get('theme')] ? params.get('theme') : 'reef',
     // The colours below are used by the 'custom' theme only.
     waterColor: '#2a8ccf',
@@ -55,12 +57,19 @@
     system: [settings.systemColor, settings.systemColor2],
   });
 
+  // At Christmas a fish brings good wishes: soon after the start and then every three hours.
+  const GREET_AFTER = 5, GREET_EVERY = 3 * 3600; // s
+  let greetIn = GREET_AFTER;
+
   /** Light for this moment. The hour moves in steps of 10 minutes: each step redraws the scenery. */
   function currentMood() {
     const theme = PP.mood.THEMES[settings.theme];
     const d = new Date();
     const hour = num(params.get('hour'), d.getHours() + Math.floor(d.getMinutes() / 10) / 6);
-    return PP.mood.get(settings.theme === 'custom' ? Object.assign({}, theme, { water: settings.waterColor }) : theme, settings.dayNight ? hour : null);
+    const mood = PP.mood.get(settings.theme === 'custom' ? Object.assign({}, theme, { water: settings.waterColor }) : theme, settings.dayNight ? hour : null);
+    mood.christmas = settings.christmas === 'on' || (settings.christmas === 'auto' && PP.festive.season(d));
+    if (!mood.christmas) greetIn = GREET_AFTER;
+    return mood;
   }
 
   /** Canvas pixels per page unit: on a screen enlarged to 150% a page unit is 1.5 pixels wide. */
@@ -167,6 +176,10 @@
   let moodAt = 0;
   function tick(dt, now) {
     if (now - moodAt > 20000) { moodAt = now; aquarium.setMood(currentMood()); }
+    if (aquarium.env.festive && (greetIn -= dt) <= 0) {
+      greetIn = GREET_EVERY;
+      aquarium.announce({ title: t(PP.festive.greeting(new Date())) });
+    }
     aquarium.frame(dt);
     if (pointer.inside && now - pointer.lastHit > 200) updateHover(now);
   }
@@ -277,7 +290,7 @@
       case 'theme':
         if (!PP.mood.THEMES[value]) settings.theme = 'reef';
         aquarium.setOptions({ mood: currentMood(), colors: kindColors() }); tipFor = null; break;
-      case 'waterColor': case 'dayNight': aquarium.setOptions({ mood: currentMood() }); break;
+      case 'waterColor': case 'dayNight': case 'christmas': aquarium.setOptions({ mood: currentMood() }); break;
       case 'gameColor': case 'appColor': case 'systemColor':
       case 'gameColor2': case 'appColor2': case 'systemColor2':
       case 'backgroundColor': case 'backgroundColor2':

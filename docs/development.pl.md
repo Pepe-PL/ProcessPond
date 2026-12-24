@@ -34,6 +34,7 @@ Przydatne parametry adresu:
 | `?seed=42` | powtarzalne zmyślone dane |
 | `?hour=21.5` | udawana godzina (dzień i noc) |
 | `?theme=deep` | motyw: `reef`, `deep`, `lake`, `lagoon`, `custom` |
+| `?christmas=on` | świąteczny wystrój: `on`, `off` lub `auto` (w sezonie) |
 | `?lang=de` | język, jeden z plików w `wallpaper/lang` (domyślnie z przeglądarki) |
 
 Przy dwukliku dopisz parametry ręcznie w pasku adresu, np. `…/wallpaper/index.html?fps=15`.

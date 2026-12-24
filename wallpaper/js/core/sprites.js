@@ -210,8 +210,9 @@
    * Draws a fish centred at (x, y), `w` px long.
    * facing: 1 = right, -1 = left (values in between squeeze the sprite while turning).
    * phase: tail-wave phase; amp: wave amplitude in px; tilt: body angle in radians.
+   * hat: from Festive.hat, or nothing.
    */
-  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline, color) {
+  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline, color, hat) {
     const c = this.getFish(sp, w * this.density, z, outline, color);
     const h = w * sp.h / sp.w;
     ctx.save();
@@ -238,6 +239,11 @@
           right - width - 0.3, -h / 2 + off, width + 0.6, h);
         right -= width;
       }
+    }
+    if (hat) {
+      ctx.translate((hat.x - 0.5) * w, (hat.y - 0.5) * h);
+      ctx.rotate(hat.angle);
+      ctx.drawImage(hat.canvas, hat.box[0] * w, hat.box[1] * w, hat.box[2] * w, hat.box[3] * w);
     }
     ctx.restore();
   };

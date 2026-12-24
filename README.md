@@ -37,6 +37,17 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 > [!TIP]
 > Music is off at first. Click **♪ Music** in the window, or turn on **Plants move to the music** in the settings.
 
+## 🎄 Christmas in the pond
+
+<div align="center">
+<img src="docs/images/christmas.webp" width="800" alt="Fish in Santa hats swim around a Christmas tree in the snow; at night its lights blink to the music">
+</div>
+
+From 1 December to 6 January the pond dresses up by itself: fish wear **Santa hats**, games grow **antlers**, it snows, and a **Christmas tree** stands by the reef. With music on, its lights blink to the beat.
+
+> [!TIP]
+> You can keep it all year or turn it off: **Settings → Christmas decorations**.
+
 ## See it in action
 
 | | |
@@ -80,6 +91,7 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 - Day, evening, night and morning by your clock
 - Four themes: reef, deep sea, green lake and lagoon
 - Your own colours for the water and every group of fish
+- Christmas decorations in the season, all year or never
 
 **🎵 Music**
 - Plants dance to whatever your computer plays
