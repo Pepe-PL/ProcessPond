@@ -14,42 +14,45 @@ $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
 Add-Type -AssemblyName System.Drawing, System.IO.Compression, System.IO.Compression.FileSystem
 
-# --- icon: the pufferfish from the Kenney pack (it fills a small square best), as PNG images inside an .ico
-$bitmap = [Drawing.Bitmap]::FromFile((Join-Path $root 'assets\kenney_fish-pack\PNG\Double\fish_brown.png'))
-$images = foreach ($size in 16, 24, 32, 48, 256) {
-    $canvas = New-Object Drawing.Bitmap $size, $size
-    $g = [Drawing.Graphics]::FromImage($canvas)
-    $g.InterpolationMode = 'HighQualityBicubic'
-    $g.PixelOffsetMode = 'HighQuality'
-    # The fish fills about 5..59 of the 64-unit cell; crop the empty margin.
+# Makes an .ico with PNG images inside from a fish of the Kenney pack. $crop is the square to cut out: left, top, side
+# (each picture is a 64-unit cell with an empty margin).
+function New-Icon([string]$fish, [double[]]$crop) {
+    $bitmap = [Drawing.Bitmap]::FromFile((Join-Path $root "assets\kenney_fish-pack\PNG\Double\$fish.png"))
     $k = $bitmap.Width / 64
-    $g.DrawImage($bitmap, (New-Object Drawing.Rectangle 0, 0, $size, $size), [single](4 * $k), [single](4 * $k), [single](56 * $k), [single](56 * $k), 'Pixel')
-    $g.Dispose()
-    $stream = New-Object IO.MemoryStream
-    $canvas.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
-    $canvas.Dispose()
-    , @($size, $stream.ToArray())
+    $images = foreach ($size in 16, 24, 32, 48, 256) {
+        $canvas = New-Object Drawing.Bitmap $size, $size
+        $g = [Drawing.Graphics]::FromImage($canvas)
+        $g.InterpolationMode = 'HighQualityBicubic'
+        $g.PixelOffsetMode = 'HighQuality'
+        $g.DrawImage($bitmap, (New-Object Drawing.Rectangle 0, 0, $size, $size), [single]($crop[0] * $k), [single]($crop[1] * $k), [single]($crop[2] * $k), [single]($crop[2] * $k), 'Pixel')
+        $g.Dispose()
+        $stream = New-Object IO.MemoryStream
+        $canvas.Save($stream, [Drawing.Imaging.ImageFormat]::Png)
+        $canvas.Dispose()
+        , @($size, $stream.ToArray())
+    }
+    $bitmap.Dispose()
+    $ico = Join-Path $env:TEMP "processpond-$fish.ico"
+    $w = New-Object IO.BinaryWriter ([IO.File]::Create($ico))
+    $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$images.Count)
+    $offset = 6 + 16 * $images.Count
+    foreach ($i in $images) {
+        $side = [byte]($i[0] % 256) # 256 is written as 0
+        $w.Write($side); $w.Write($side); $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]32)
+        $w.Write([uint32]$i[1].Length); $w.Write([uint32]$offset)
+        $offset += $i[1].Length
+    }
+    foreach ($i in $images) { $w.Write([byte[]]$i[1]) }
+    $w.Close()
+    $ico
 }
-$bitmap.Dispose()
-$ico = Join-Path $env:TEMP 'processpond.ico'
-$w = New-Object IO.BinaryWriter ([IO.File]::Create($ico))
-$w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$images.Count)
-$offset = 6 + 16 * $images.Count
-foreach ($i in $images) {
-    $side = [byte]($i[0] % 256) # 256 is written as 0
-    $w.Write($side); $w.Write($side); $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]32)
-    $w.Write([uint32]$i[1].Length); $w.Write([uint32]$offset)
-    $offset += $i[1].Length
-}
-foreach ($i in $images) { $w.Write([byte[]]$i[1]) }
-$w.Close()
 
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$shared = '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warn:4', '/codepage:65001', "/win32icon:$ico",
+$shared = '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warn:4', '/codepage:65001',
     '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Core.dll', '/r:Microsoft.CSharp.dll'
 
-function Compile([string]$name, [string[]]$options) {
-    & $csc $shared "/out:$(Join-Path $dist $name)" $options
+function Compile([string]$name, [string]$ico, [string[]]$options) {
+    & $csc $shared "/win32icon:$ico" "/out:$(Join-Path $dist $name)" $options
     if ($LASTEXITCODE) { throw "$name did not compile (see above). If the file is in use, close the program first." }
 }
 
@@ -72,6 +75,9 @@ function Pack([string]$zip, [Collections.IDictionary]$folders, [string]$skip) {
 $wallpaper = Join-Path $root 'wallpaper'
 $helper = Join-Path $root 'helper\src'
 
+# The app is the pufferfish, the helper a small fish, so that they are easy to tell apart.
+$appIcon = New-Icon 'fish_brown' 4, 4, 56
+$helperIcon = New-Icon 'fish_pink' 12, 12, 40
 try {
     # --- the app
     if ($only -contains 'app') {
@@ -83,7 +89,7 @@ try {
         $net = Split-Path $csc
         $winmd = Join-Path $env:WINDIR 'System32\WinMetadata'
         try {
-            Compile 'ProcessPond.exe' (@(
+            Compile 'ProcessPond.exe' $appIcon (@(
                 "/win32manifest:$(Join-Path $root 'app\src\app.manifest')"
                 '/r:System.IO.Compression.dll', '/r:System.Web.Extensions.dll'
                 "/r:$net\System.Runtime.dll", "/r:$net\System.Runtime.InteropServices.WindowsRuntime.dll"
@@ -99,9 +105,9 @@ try {
     }
 
     # --- the helper for Lively
-    if ($only -contains 'helper') { Compile 'ProcessPondHelper.exe' (Join-Path $helper '*.cs') }
+    if ($only -contains 'helper') { Compile 'ProcessPondHelper.exe' $helperIcon (Join-Path $helper '*.cs') }
 }
-finally { Remove-Item $ico }
+finally { Remove-Item $appIcon, $helperIcon }
 
 # --- the wallpaper for Lively: LivelyInfo.json must be at the root of the zip
 if ($only -contains 'lively') { Pack (Join-Path $dist 'ProcessPond-Lively.zip') @{ $wallpaper = '' } }
