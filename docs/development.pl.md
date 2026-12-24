@@ -91,7 +91,7 @@ Kod jest w `app/src`. Aplikacja pokazuje `wallpaper/index.html?host=app` w WebVi
 - **`Desktop.cs`** wstawia okno za ikony pulpitu. Windows nie ma na to oficjalnego sposobu; oba znane układy (Windows 11 24H2 i nowsze oraz starsze) są tam opisane. Gdy się nie uda, akwarium zostaje w oknie.
 - **Pauza:** tapeta staje, gdy okno zasłania cały monitor, gdy komputer jest zablokowany albo z menu. Zminimalizowane okno też staje.
 - **`Feed.cs`** zbiera dane tymi samymi klasami co pomocnik. **`Songs.cs`** czyta utwór ze sterowania multimediami Windows, a **`Gpu.cs`** obciążenie karty graficznej.
-- **Ustawienia** opisuje `wallpaper/LivelyProperties.json`, wspólnie dla Lively i aplikacji: nowa opcja sama pojawia się w oknie ustawień (`app/page`). Wartości są w `%LOCALAPPDATA%\ProcessPond\settings.json`.
+- **Ustawienia** opisuje `wallpaper/LivelyProperties.json`, wspólnie dla Lively i aplikacji: nowa opcja sama pojawia się w oknie ustawień (`app/page`). Teksty w pliku są po angielsku, a polskie są w `app/page/pl.js`. Wartości są w `%LOCALAPPDATA%\ProcessPond\settings.json`.
 - **Opcje do testów:** `--data FOLDER` trzyma ustawienia gdzie indziej, `--lang en` lub `--lang pl` ustawia język. Narzędzia programistyczne: ustaw zmienną środowiskową `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` i wejdź na `edge://inspect`.
 
 ## Pomocnik (do Lively)

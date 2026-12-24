@@ -1,7 +1,7 @@
 {
   "fps": {
     "type": "slider",
-    "text": "Klatki na sekundę / Frames per second",
+    "text": "Frames per second",
     "value": 30,
     "min": 10,
     "max": 60,
@@ -9,7 +9,7 @@
   },
   "renderScale": {
     "type": "dropdown",
-    "text": "Jakość renderowania / Render scale",
+    "text": "Render scale",
     "value": 0,
     "items": [
       "100%",
@@ -19,7 +19,7 @@
   },
   "maxFish": {
     "type": "slider",
-    "text": "Maks. liczba ryb / Max fish",
+    "text": "Max fish",
     "value": 60,
     "min": 5,
     "max": 150,
@@ -27,7 +27,7 @@
   },
   "schoolBelow": {
     "type": "slider",
-    "text": "Ławice: programy w tle poniżej tylu MB (0 = bez ławic) / Schools: background programs below this many MB (0 = none)",
+    "text": "Schools: background programs below this many MB (0 = none)",
     "value": 20,
     "min": 0,
     "max": 100,
@@ -35,104 +35,104 @@
   },
   "showTooltips": {
     "type": "checkbox",
-    "text": "Dymek po najechaniu myszą / Hover tooltip",
+    "text": "Hover tooltip",
     "value": true
   },
   "showPlankton": {
     "type": "checkbox",
-    "text": "Procesy systemowe jako plankton / System processes as plankton",
+    "text": "System processes as plankton",
     "value": true
   },
   "useLivelyCpu": {
     "type": "checkbox",
-    "text": "Prawdziwe CPU z Lively / Real CPU load from Lively",
+    "text": "Real CPU load from Lively",
     "value": true
   },
   "extraGames": {
     "type": "textbox",
-    "text": "To też są gry (nazwy z dymka, po przecinku) / These are games too (names from the tooltip, comma-separated)",
+    "text": "These are games too (names from the tooltip, comma-separated)",
     "value": ""
   },
   "notGames": {
     "type": "textbox",
-    "text": "To nie są gry (nazwy z dymka, po przecinku) / These are not games (names from the tooltip, comma-separated)",
+    "text": "These are not games (names from the tooltip, comma-separated)",
     "value": ""
   },
   "dayNight": {
     "type": "checkbox",
-    "text": "Dzień i noc według zegara / Day and night by the clock",
+    "text": "Day and night by the clock",
     "value": true
   },
   "murkyWater": {
     "type": "checkbox",
-    "text": "Mętna woda, gdy kończy się RAM / Murky water when memory runs out",
+    "text": "Murky water when memory runs out",
     "value": true
   },
   "music": {
     "type": "checkbox",
-    "text": "Rośliny kołyszą się do muzyki / Plants move to the music",
+    "text": "Plants move to the music",
     "value": false
   },
   "songFish": {
     "type": "checkbox",
-    "text": "Rybka z tytułem nowego utworu (tylko przy włączonej muzyce powyżej) / Fish with the title of each new song (only with the music option above on)",
+    "text": "Fish with the title of each new song (only with the music option above on)",
     "value": true
   },
   "theme": {
     "type": "dropdown",
-    "text": "Motyw (kolory poniżej działają tylko w „Własne kolory”) / Theme (the colours below work only in “Custom colours”)",
+    "text": "Theme (the colours below work only in “Custom colours”)",
     "value": 0,
     "items": [
-      "Rafa / Reef",
-      "Głębina / Deep sea",
-      "Zielone jezioro / Green lake",
-      "Laguna / Lagoon",
-      "Własne kolory / Custom colours"
+      "Reef",
+      "Deep sea",
+      "Green lake",
+      "Lagoon",
+      "Custom colours"
     ]
   },
   "waterColor": {
     "type": "color",
-    "text": "Kolor wody / Water colour",
+    "text": "Water colour",
     "value": "#2a8ccf"
   },
   "gameColor": {
     "type": "color",
-    "text": "Gry: kolor od / Games: colour from",
+    "text": "Games: colour from",
     "value": "#e5383b"
   },
   "gameColor2": {
     "type": "color",
-    "text": "Gry: kolor do / Games: colour to",
+    "text": "Games: colour to",
     "value": "#d6337f"
   },
   "appColor": {
     "type": "color",
-    "text": "Aplikacje: kolor od / Apps: colour from",
+    "text": "Apps: colour from",
     "value": "#ffc21a"
   },
   "appColor2": {
     "type": "color",
-    "text": "Aplikacje: kolor do / Apps: colour to",
+    "text": "Apps: colour to",
     "value": "#52c95a"
   },
   "backgroundColor": {
     "type": "color",
-    "text": "W tle: kolor od / Background: colour from",
+    "text": "Background: colour from",
     "value": "#c792ff"
   },
   "backgroundColor2": {
     "type": "color",
-    "text": "W tle: kolor do / Background: colour to",
+    "text": "Background: colour to",
     "value": "#7d8cff"
   },
   "systemColor": {
     "type": "color",
-    "text": "Systemowe: kolor od / System: colour from",
+    "text": "System: colour from",
     "value": "#7ff5d0"
   },
   "systemColor2": {
     "type": "color",
-    "text": "Systemowe: kolor do / System: colour to",
+    "text": "System: colour to",
     "value": "#8ac8ff"
   }
 }

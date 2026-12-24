@@ -1,9 +1,9 @@
 {
   "AppVersion": "2.1.0.0",
-  "Title": "Akwarium procesów / Process Pond",
+  "Title": "Process Pond",
   "Thumbnail": "thumbnail.jpg",
   "Preview": "preview.gif",
-  "Desc": "Każda ryba to program działający na Twoim komputerze. / Every fish is a program running on your PC.",
+  "Desc": "Every fish is a program running on your PC.",
   "Author": "Patryk Powirski",
   "License": "GPL-3.0",
   "Contact": "",

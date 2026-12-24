@@ -25,7 +25,7 @@
   const SECOND = /^(\w+Color)2$/;                 // appColor2 stands next to appColor
   let polish = false, described = null, values = {};
 
-  const pick = (text) => { const parts = String(text).split(' / '); return polish || parts.length < 2 ? parts[0] : parts[1]; };
+  const pick = (text) => (polish && window.POLISH[text]) || text;  // pl.js
   const el = (tag, props, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
 
   function set(name, value) { values[name] = value; post('set', { name, value }); update(); }

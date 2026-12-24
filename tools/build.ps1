@@ -77,7 +77,7 @@ $helper = Join-Path $root 'helper\src'
 
 # The app is the pufferfish, the helper a small fish, so that they are easy to tell apart.
 $appIcon = New-Icon 'fish_brown' 4, 4, 56
-$helperIcon = New-Icon 'fish_pink' 12, 12, 40
+$helperIcon = New-Icon 'fish_green' 4, 5, 56
 try {
     # --- the app
     if ($only -contains 'app') {

@@ -56,7 +56,7 @@ The code is in `app/src`. It shows `wallpaper/index.html?host=app` in WebView2 a
 - **`Desktop.cs`** puts the window behind the desktop icons. Windows has no official way to do this; the two known layouts (Windows 11 24H2 and newer, and older ones) are described there. When it fails, the aquarium stays in a window.
 - **Pause:** the wallpaper stops when a window covers the whole monitor, when the computer is locked, or from the menu. A minimised window stops too.
 - **`Feed.cs`** collects the data with the same classes as the helper. **`Songs.cs`** reads the song from the Windows media controls, **`Gpu.cs`** the load of the graphics card.
-- **Settings** are described in `wallpaper/LivelyProperties.json`, for Lively and the app alike: a new option appears in the settings window (`app/page`) by itself. Values are saved in `%LOCALAPPDATA%\ProcessPond\settings.json`.
+- **Settings** are described in `wallpaper/LivelyProperties.json`, for Lively and the app alike: a new option appears in the settings window (`app/page`) by itself. Its Polish text goes into `app/page/pl.js`. Values are saved in `%LOCALAPPDATA%\ProcessPond\settings.json`.
 - **Options for testing:** `--data FOLDER` keeps the settings elsewhere, `--lang en` or `--lang pl` sets the language. To open the developer tools, set the environment variable `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` and go to `edge://inspect`.
 
 ## Helper (for Lively)
