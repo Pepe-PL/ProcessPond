@@ -165,10 +165,8 @@
     }
   });
 
-  function tier(g, bottom, top, half, from, color) {
-    // A soft triangle whose lower edge hangs in three arcs; `from` cuts off its lit side.
-    g.save();
-    if (from !== undefined) { g.beginPath(); g.rect(from, -TREE_H, 4, TREE_H + 1); g.clip(); }
+  /** The outline of a tier: a soft triangle whose lower edge hangs in three arcs. */
+  function tier(g, color, bottom, top, half) {
     path(g, color, () => {
       g.moveTo(0, -top);
       g.quadraticCurveTo(half * 0.3, -(bottom + (top - bottom) * 0.42), half, -bottom - 0.06);
@@ -177,13 +175,25 @@
       g.quadraticCurveTo(-half * 1.04, -bottom + 0.06, -half, -bottom - 0.06);
       g.quadraticCurveTo(-half * 0.3, -(bottom + (top - bottom) * 0.42), 0, -top);
     });
+  }
+
+  /** Light from above: the lower edge of a tier is darker, and so is the place under the next tier. */
+  function shadeTier(g, t) {
+    const [bottom, top, half] = TIERS[t], next = TIERS[t + 1];
+    g.save();
+    g.globalCompositeOperation = 'source-atop';
+    tier(g, '#1f8153', bottom, top, half);
+    g.translate(0, -0.17);
+    tier(g, '#2b9a62', bottom, top, half * 0.985);
+    g.translate(0, 0.17 + 0.15);
+    if (next) tier(g, '#1f8153', ...next);
     g.restore();
   }
 
-  function star(g, color, x, y, r, half) {
+  function star(g, color, x, y, r) {
     path(g, color, () => {
-      for (let i = 0; i <= (half ? 5 : 9); i++) {
-        const a = i * Math.PI / 5, q = i % 2 ? r * 0.5 : r;
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI / 5, q = i % 2 ? r * 0.52 : r;
         g.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q);
       }
     });
@@ -207,13 +217,13 @@
     const place = (ctx) => ctx.setTransform(s, 0, 0, s, TREE_W / 2 * s, TREE_H * s);
     place(g);
     path(g, '#8a5a34', () => g.roundRect(-0.17, -0.7, 0.34, 0.7, 0.05));
-    path(g, '#6b4426', () => g.rect(0.03, -0.7, 0.14, 0.7));
-    for (const [bottom, top, half] of TIERS) {
+    path(g, '#6b4426', () => g.rect(-0.17, -0.7, 0.34, 0.42)); // the shadow of the branches
+    for (let t = 0; t < TIERS.length; t++) {
       // Each tier gets its own snow, so it also lies on the lower branches.
       const one = canvasOf(tree.width, tree.height), o = one.getContext('2d');
       place(o);
-      tier(o, bottom, top, half, undefined, '#2b9a62');
-      tier(o, bottom, top, half, 0.1, '#1f7f50');
+      tier(o, '#2b9a62', ...TIERS[t]);
+      shadeTier(o, t);
       this.snow(one, s * 0.13);
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
@@ -290,7 +300,7 @@
       const slow = 0.5 + 0.5 * Math.sin(this.time * 1.4 + l.ph);
       const turn = Math.max(0, l.group ? swing : -swing); // the two halves of the lights take turns, one per beat
       l.on = slow * (1 - env.dance) + turn * env.dance;
-      const r = T * (0.2 + 0.2 * l.on + 0.12 * env.beat) * night;
+      const r = T * (0.17 + 0.17 * l.on + 0.12 * env.beat) * night;
       ctx.globalAlpha = 0.25 + 0.75 * l.on;
       ctx.drawImage(env.glow(l.color), l.x * T - r, -l.y * T - r, r * 2, r * 2);
     }
@@ -300,8 +310,8 @@
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
     for (const l of LIGHTS) dot(ctx, l.color, l.x * T, -l.y * T, T * (0.06 + 0.02 * l.on));
-    star(ctx, '#ffd23e', 0, -STAR * T, T * 0.36);
-    star(ctx, '#f0a92e', 0, -STAR * T, T * 0.36, true);
+    star(ctx, '#f0a92e', 0, -STAR * T, T * 0.37);
+    star(ctx, '#ffd84f', 0, -STAR * T, T * 0.25);
     ctx.restore();
   };
 
