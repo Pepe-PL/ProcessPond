@@ -325,7 +325,7 @@
     if (!this.w) return;
     const W = Math.max(1, Math.round(this.w * this.scale));
     const H = Math.max(1, Math.round(this.h * this.scale));
-    const c = this.bg && this.bg.width === W && this.bg.height === H ? this.bg : document.createElement('canvas');
+    const c = document.createElement('canvas'); // always a new one, see platform/webgl.js
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);

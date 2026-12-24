@@ -20,6 +20,14 @@ Dopisz `app`, `helper` lub `lively`, żeby zbudować tylko część. Potrzebny j
 
 Po zmianach w tapecie zaimportuj nową paczkę do Lively, bo Lively trzyma własną kopię.
 
+Na Macu:
+
+```bash
+tools/build-macos.sh
+```
+
+W folderze `dist` powstaną `ProcessPond.app` (Apple silicon i Intel) i `ProcessPond-macOS.zip`. Wystarczą narzędzia wiersza poleceń Xcode. Do testów potrzebny jest cały Xcode: `swift test --package-path macos`.
+
 ## Uruchomienie w przeglądarce
 
 Bez instalacji i bez budowania: otwórz `wallpaper/index.html` dwuklikiem (Edge lub Chrome).
@@ -57,14 +65,18 @@ wallpaper/                 strona z akwarium, wspólna (ten folder idzie do Live
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
   lang/                    tłumaczenia, jeden plik na język
   js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU, utwór)
-  js/platform/app.js       adapter aplikacji (wiadomości z app/src i przyciski w oknie)
+  js/platform/app.js       adapter aplikacji na Windowsa (wiadomości z app/src i przyciski w oknie)
+  js/platform/webgl.js     rysowanie przez kartę graficzną (tylko na Macu)
+  js/platform/macos.js     adapter aplikacji na Maca (gdzie indziej nic nie robi)
   js/main.js               łączy wszystko
 app/src/                   aplikacja (C#): okno, tapeta, ikona przy zegarze, ustawienia, utwory, GPU
 app/page/                  okno ustawień
 app/lib/                   biblioteka WebView2 (pobierana, poza repozytorium)
 helper/src/                zbieranie danych (C#), wspólne; Server.cs i Program.cs to pomocnik do Lively
+macos/                     aplikacja na Maca (Swift)
 tools/build.ps1            buduje trzy pliki w dist/
 tools/get-webview2.ps1     pobiera bibliotekę WebView2
+tools/build-macos.sh       buduje dist/ProcessPond.app i dist/ProcessPond-macOS.zip
 tools/kenney-import.mjs    kopiuje grafiki z paczki i liczy ich granice
 tools/serve.mjs            lokalny serwer do podglądu (opcjonalny)
 docs/                      dokumentacja, logo i zrzuty ekranu
@@ -105,6 +117,23 @@ Kod jest w `helper/src`.
 - **Obciążenie:** lista co 2 s, ok. 0,4% jednego rdzenia i ok. 35 MB RAM. Gdy tapeta jest wstrzymana, pomocnik nie zbiera danych.
 - **Gry** to programy z otwartym oknem, które leżą w folderze sklepu (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) albo w folderze `Games` lub `Gry`, mają obok siebie pliki silnika gry (np. Unity, Unreal, Godot, GameMaker) lub sklepu (Epic, GOG, Xbox, Ubisoft), są na liście gier Windows (Game Bar) albo na liście nazw w `js/core/species.js`. Reguły są w `helper/src/Games.cs`. Jeśli jakiś program jest rozpoznany źle, wpisz jego nazwę z dymka (np. `Untitled.exe`) w ustawieniach (w Lively: **Customise**): „To też są gry” albo „To nie są gry”.
 
+## Aplikacja na Maca
+
+Kod jest w `macos/`. Jedna aplikacja zastępuje Lively i pomocnika, a pokazuje ten sam folder `wallpaper/`.
+
+- `Sources/PondCore` odczytuje i porządkuje procesy oraz mierzy dźwięk. Nie ma okien, więc sprawdzają go testy z `Tests/`.
+- `Sources/ProcessPond` to sama aplikacja: `Wallpaper.swift` wstawia stronę między obraz pulpitu a ikony na każdym ekranie, a `Wallpapers.swift` decyduje, które tapety działają.
+- `wallpaper/js/platform/macos.js` robi dla tej aplikacji to, co `app.js` dla wersji na Windowsa, ale bezpośrednimi wywołaniami, więc **żaden port nie jest otwarty**. Ustawienia, pauza i utwory idą przez te same funkcje, które wywołuje Lively. W Lively i w przeglądarce ten plik nic nie robi.
+- Okno ustawień powstaje z `LivelyProperties.json`. Dopisane tam ustawienie pojawi się w obu systemach. Jego teksty tłumaczą pliki z `wallpaper/lang`, ale sama aplikacja mówi na razie tylko po polsku i angielsku.
+- **Programy:** procesy są łączone według folderu `.app`. Wspólne procesy pomocnicze systemu, np. strony Safari, są doliczane do aplikacji, dla której pracują. Pamięć to wartość z Monitora aktywności; dla procesów innych użytkowników macOS podaje tylko rozmiar rezydentny, przez `ps`, co 10 s.
+- **Gry** same się przedstawiają w `Info.plist` (kategoria App Store albo tryb gry), leżą w folderze sklepu albo mają w środku pliki silnika gry. Reguły są w `Games.swift`.
+- **Rysowanie:** `wallpaper/js/platform/webgl.js` zastępuje canvas 2D i wysyła cały obraz do karty graficznej w kilku paczkach. W WebKit każde `drawImage()` to osobne zadanie, a klatka ma ich ok. tysiąca. Plik zna tylko te funkcje canvasa, których używa akwarium, więc nową trzeba dopisać także tam.
+- **Pauza:** tapeta staje, gdy przez 3 s widać mniej niż 0,5% pulpitu. Kliknięcie pulpitu uruchamia ją od razu, zanim okna się rozsuną. Przy odsłoniętym pulpicie macOS podaje mylne położenie okien, więc ten stan rozpoznajemy po przezroczystym oknie, które WindowManager kładzie na każdym ekranie.
+- **Mysz:** kliknięcia trafiają na pulpit jak zwykle. Śledzone jest tylko położenie kursora, a to nie wymaga zgody.
+- Dwie rzeczy korzystają z funkcji, których Apple nie dokumentuje, wyszukiwanych w trakcie działania: „nie odpowiada” oraz „dla kogo pracuje proces systemowy”. Jeśli przyszły macOS je usunie, znikną tylko te szczegóły.
+- `ProcessPond.app/Contents/MacOS/ProcessPond --print` wypisuje jeden odczyt jako JSON.
+- WebKit nie ma filtrów canvas, więc `sprites.js` ma drugi sposób rozjaśniania ryb. Różni się od pierwszego najwyżej o 4 na 255.
+
 ## Muzyka
 
 `helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku. Aplikacja przekazuje ją wiadomością, a pomocnik osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
@@ -120,6 +149,8 @@ Przy wyłączonej muzyce nic nie słucha. `wallpaper/js/core/beat.js` znajduje t
 Tytuł, wykonawcę, album i okładkę na flagę (`wallpaper/js/core/herald.js`) podaje Windows (`app/src/Songs.cs`), a w Lively samo Lively (`--system-nowplaying`). Rybka czeka, aż słychać dźwięk, bo wstrzymany odtwarzacz oddaje miejsce następnemu, na przykład zatrzymanemu filmowi w przeglądarce. Podgląd w przeglądarce: `ProcessPond.app.aquarium.announce({ title: 'Tytuł', artist: 'Wykonawca', album: 'Album' })` w konsoli.
 
 foobar2000 nie podaje albumu. Przy włączonej muzyce jest czytany ze standardowego tytułu okna i dodawany do listy jako `"song": { "title": "…", "album": "…" }` (`Song` w `helper/src/Classifier.cs`).
+
+Na Macu dźwięk mierzy `SystemSound.swift` tymi samymi filtrami, a `SongWatcher.swift` odbiera to, co ogłaszają Muzyka i Spotify. Okładki nie podają.
 
 ## Wydajność
 

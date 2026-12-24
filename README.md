@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
+![macOS 14.2 or newer](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
 ### [⬇ Download ProcessPond.exe](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe)
 
@@ -20,7 +21,7 @@ One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Feat
 
 Open a program and a tiny fish swims in and grows. Close it and the fish leaves. Start a game and a predator shows up. When something freezes, its fish turns into a skeleton.
 
-It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and your list of programs never leaves your computer.
+It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and your list of programs never leaves your computer. On a Mac it is an app of its own, always as the wallpaper.
 
 <div align="center">
 <img src="docs/images/window-en.jpg" width="800" alt="The ProcessPond window with buttons: Set as wallpaper, Settings, Music, Full screen">
@@ -35,7 +36,7 @@ It is a calm aquarium that happens to tell the truth about your computer. Keep i
 Play something and the whole reef joins in. The plants **sway to the beat**, grow when the music gets louder and shrink when it goes quiet. When a new song starts, a fish swims by with a banner showing its **cover, title, artist and album**.
 
 > [!TIP]
-> Music is off at first. Click **♪ Music** in the window, or turn on **Plants move to the music** in the settings.
+> Music is off at first. Click **♪ Music** in the window, or turn on **Plants move to the music** in the settings. On a Mac it is in the settings only, and the banner has no cover.
 
 ## 🎄 Christmas in the pond
 
@@ -97,7 +98,7 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 - Plants dance to whatever your computer plays
 - Listens to the drums and bass, not the cymbals
 - Follows the tempo and predicts the next beat, so the movement does not lag behind
-- Plants grow when the music gets louder and shrink when it gets quieter
+- Plants grow when the music gets louder and shrink when it gets quieter; single notes move them only a little
 - When a new song starts, a fish tows a banner with its cover, title, artist and album across the screen (can be turned off)
 - Dancing works with any player and any volume; the banner needs a player that shows up in the Windows media controls, and shows as much as the player tells
 - Off by default, one click on **♪ Music** turns it on
@@ -123,6 +124,8 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 
 ## Install
 
+### Windows
+
 You need Windows 10 or 11 (64-bit).
 
 1. Download [`ProcessPond.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) and put it somewhere permanent, for example in Documents.
@@ -140,6 +143,25 @@ The same aquarium is also a wallpaper for [Lively](https://github.com/rocksdanis
 2. Drag [`ProcessPond-Lively.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-Lively.zip) onto the Lively window without unpacking it, then click the new tile.
 
 The settings are in Lively: right-click the wallpaper and choose **Customise**. If pointing at a fish shows nothing, turn on *Settings → Wallpaper → Interaction → Wallpaper Input*.
+
+### macOS
+
+You need macOS 14.2 or newer, on Apple silicon or Intel. One app does everything: no Lively and no helper. For now you build it yourself, which takes about a minute:
+
+1. Install Apple's command line tools, if you do not have them: `xcode-select --install`.
+2. In the project folder run `tools/build-macos.sh`.
+3. Move `dist/ProcessPond.app` to Applications and open it. Answer **Yes** when it asks about starting at login.
+
+Settings, pause and quit are under the fish icon in the menu bar. What is different on a Mac:
+
+- An **app** is a program with an icon in the Dock. Programs that live only in the menu bar are background fish.
+- **macOS processes** are the plankton. There are usually several hundred of them.
+- **Music** needs your permission to record the system sound: macOS asks when you turn the option on. Banners work with Music and Spotify and show the title, artist and album.
+- **Murky water** follows memory pressure, because macOS keeps memory full on purpose.
+- The wallpaper stops when windows cover the whole desktop.
+
+> [!NOTE]
+> The app is not notarized by Apple. If you got it from somebody else, macOS blocks the first start: open *System Settings → Privacy & Security* and choose **Open Anyway**.
 
 ## Who is who in the pond
 
@@ -166,7 +188,7 @@ The water reacts too:
 
 ## Make it yours
 
-Open **Settings**: the button in the window, or the fish icon by the clock.
+Open **Settings**: the button in the window, or the fish icon by the clock (on a Mac: in the menu bar).
 
 | | |
 |:---:|:---:|
@@ -182,12 +204,12 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 ## FAQ
 
 **Is it private?**
-Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites.
+Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites. The Mac app opens no port either and never reads window titles; song details come from Music and Spotify.
 
 One thing to know if you watch your network: the picture is drawn by WebView2, the engine of Microsoft Edge that is part of Windows. When it starts, it asks Microsoft for its own settings, as it does in other programs that use it. ProcessPond turns off the rest of its background connections, but this one has no switch.
 
 **Will it slow my computer down?**
-While you can see it at 1920 × 1080, it uses about 1.5% of a 6-core processor and 230 MB of memory, most of it for the browser engine that draws the picture. When a game or a window covers the wallpaper, it pauses and the processor use drops to almost nothing. On a slower PC lower the frame rate or the render scale.
+While you can see it at 1920 × 1080, it uses about 1.5% of a 6-core processor and 230 MB of memory, most of it for the browser engine that draws the picture. When a game or a window covers the wallpaper, it pauses and the processor use drops to almost nothing. On a slower PC lower the frame rate or the render scale. On a Mac mini with M4 the app takes about 2% of the processor while you see the desktop on one display.
 
 **Does it work on Windows 10?**
 It is made for both, but so far it has been tested on Windows 11 only. If something is wrong on Windows 10, please [tell me](https://github.com/Pepe-PL/ProcessPond/issues). If WebView2, a free part of Windows from Microsoft, is missing, the app says so and opens the page to download it.
@@ -199,14 +221,14 @@ In **Settings** type the name from the tooltip (such as `Untitled.exe`) into "Th
 It shows what the player tells Windows. Web browsers, for example, do not pass on the album.
 
 **I have several monitors.**
-The wallpaper is on one of them. Pick which one under the fish icon by the clock.
+On Windows the wallpaper is on one of them. Pick which one under the fish icon by the clock. On a Mac it is on all of them, or only on the main one if you turn off **Aquarium on every display**.
 
 **How do I remove it?**
-Click the fish icon by the clock, turn off **Start with Windows**, choose **Exit** and delete the file. The settings are in `%LOCALAPPDATA%\ProcessPond`; you can delete that folder too.
+On Windows click the fish icon by the clock, turn off **Start with Windows**, choose **Exit** and delete the file. The settings are in `%LOCALAPPDATA%\ProcessPond`; you can delete that folder too. On a Mac turn off starting at login in the menu under the fish icon, choose **Quit** and move the app to the Trash.
 
 ## For developers
 
-The aquarium is plain JavaScript on a canvas, without libraries. The app around it is a small C# program that compiles with what Windows already has, and shows the page with WebView2, the engine of Microsoft Edge. See [docs/development.md](docs/development.md).
+The aquarium is plain JavaScript on a canvas, without libraries. The app around it is a small C# program that compiles with what Windows already has, and shows the page with WebView2, the engine of Microsoft Edge. The Mac app is written in Swift and shows the same page. See [docs/development.md](docs/development.md).
 
 Want to add your language? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

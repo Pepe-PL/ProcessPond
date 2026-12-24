@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
+![macOS 14.2 lub nowszy](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
 ### [⬇ Pobierz ProcessPond.exe](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe)
 
@@ -20,7 +21,7 @@ Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) ·
 
 Otwierasz program, a mała rybka wpływa i rośnie. Zamykasz go i ryba odpływa. Włączasz grę i zjawia się drapieżnik. Gdy coś się zawiesi, jego ryba zmienia się w szkielet.
 
-To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Możesz mieć je w oknie albo **za ikonami pulpitu, jako żywą tapetę**. Jest darmowe, ma otwarty kod, a lista Twoich programów nigdy nie opuszcza komputera.
+To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Możesz mieć je w oknie albo **za ikonami pulpitu, jako żywą tapetę**. Jest darmowe, ma otwarty kod, a lista Twoich programów nigdy nie opuszcza komputera. Na Macu to osobna aplikacja, zawsze jako tapeta.
 
 <div align="center">
 <img src="docs/images/window-pl.jpg" width="800" alt="Okno ProcessPond z przyciskami: Ustaw jako tapetę, Ustawienia, Muzyka, Pełny ekran">
@@ -35,7 +36,7 @@ To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Może
 Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**, rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie. Gdy zaczyna się nowy utwór, przepływa rybka z flagą, a na niej **okładka, tytuł, wykonawca i album**.
 
 > [!TIP]
-> Na początku muzyka jest wyłączona. Kliknij **♪ Muzyka** w oknie albo włącz **Rośliny kołyszą się do muzyki** w ustawieniach.
+> Na początku muzyka jest wyłączona. Kliknij **♪ Muzyka** w oknie albo włącz **Rośliny kołyszą się do muzyki** w ustawieniach. Na Macu jest tylko w ustawieniach, a flaga nie ma okładki.
 
 ## 🎄 Święta w akwarium
 
@@ -97,7 +98,7 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 - Rośliny tańczą do wszystkiego, co gra komputer
 - Słucha bębnów i basu, a nie talerzy
 - Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
-- Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie
+- Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie; pojedyncze dźwięki poruszają nimi tylko trochę
 - Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z okładką, tytułem, wykonawcą i albumem (można wyłączyć)
 - Taniec działa z każdym odtwarzaczem i przy każdej głośności; flaga wymaga odtwarzacza widocznego w sterowaniu multimediami Windows i pokazuje tyle, ile on poda
 - Domyślnie wyłączone, włącza ją jedno kliknięcie **♪ Muzyka**
@@ -123,6 +124,8 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 
 ## Instalacja
 
+### Windows
+
 Potrzebujesz Windows 10 lub 11 (64-bit).
 
 1. Pobierz [`ProcessPond.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) i zapisz go w stałym miejscu, np. w Dokumentach.
@@ -140,6 +143,25 @@ To samo akwarium jest też tapetą do [Lively](https://github.com/rocksdanister/
 2. Przeciągnij [`ProcessPond-Lively.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-Lively.zip) na okno Lively bez rozpakowywania i kliknij nowy kafelek.
 
 Ustawienia są w Lively: kliknij tapetę prawym przyciskiem i wybierz **Customise**. Jeśli po najechaniu na rybę nic się nie pokazuje, włącz *Settings → Wallpaper → Interaction → Wallpaper Input*.
+
+### macOS
+
+Potrzebujesz macOS 14.2 lub nowszego, na Macu z Apple silicon albo Intelem. Jedna aplikacja robi wszystko: bez Lively i bez pomocnika. Na razie trzeba ją zbudować samodzielnie, co trwa około minuty:
+
+1. Zainstaluj narzędzia Apple, jeśli ich nie masz: `xcode-select --install`.
+2. W folderze projektu uruchom `tools/build-macos.sh`.
+3. Przenieś `dist/ProcessPond.app` do Aplikacji i otwórz. Na pytanie o uruchamianie przy logowaniu odpowiedz **Tak**.
+
+Ustawienia, wstrzymanie i zakończenie są pod ikoną ryby na pasku menu. Co na Macu jest inne:
+
+- **Aplikacja** to program z ikoną w Docku. Programy, które są tylko na pasku menu, to ryby w tle.
+- Planktonem są **procesy macOS**. Zwykle jest ich kilkaset.
+- **Muzyka** wymaga zgody na nagrywanie dźwięku systemu: macOS zapyta, gdy włączysz tę opcję. Flagi działają z Muzyką i Spotify, a pokazują tytuł, wykonawcę i album.
+- **Mętna woda** zależy od obciążenia pamięci, bo macOS celowo trzyma pamięć zapełnioną.
+- Tapeta zatrzymuje się, gdy okna zasłaniają cały pulpit.
+
+> [!NOTE]
+> Aplikacja nie jest poświadczona przez Apple. Jeśli masz ją od kogoś innego, macOS zablokuje pierwsze uruchomienie: otwórz *Ustawienia systemowe → Prywatność i ochrona* i wybierz **Otwórz mimo to**.
 
 ## Kto jest kim
 
@@ -166,7 +188,7 @@ Woda też reaguje:
 
 ## Zmień po swojemu
 
-Otwórz **Ustawienia**: przyciskiem w oknie albo z ikony ryby przy zegarze.
+Otwórz **Ustawienia**: przyciskiem w oknie albo z ikony ryby przy zegarze (na Macu: na pasku menu).
 
 | | |
 |:---:|:---:|
@@ -182,12 +204,12 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 ## Pytania
 
 **Czy to jest prywatne?**
-Tak. Aplikacja tylko odczytuje listę uruchomionych programów, pokazuje ją jako ryby i zapomina. Niczego nie wysyła, nie otwiera portów i nigdy nie nagrywa dźwięku: przy włączonej muzyce mierzy tylko jego głośność. Dane utworu pochodzą ze sterowania multimediami Windows (przy foobar2000 także z tytułu okna, bo tam jest album) i są tylko pokazywane na ekranie. Pomocnik do Lively rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu.
+Tak. Aplikacja tylko odczytuje listę uruchomionych programów, pokazuje ją jako ryby i zapomina. Niczego nie wysyła, nie otwiera portów i nigdy nie nagrywa dźwięku: przy włączonej muzyce mierzy tylko jego głośność. Dane utworu pochodzą ze sterowania multimediami Windows (przy foobar2000 także z tytułu okna, bo tam jest album) i są tylko pokazywane na ekranie. Pomocnik do Lively rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Aplikacja na Maca też nie otwiera portów i w ogóle nie czyta tytułów okien; dane utworu podają Muzyka i Spotify.
 
 Jeśli podglądasz ruch w sieci, warto wiedzieć jedno: obraz rysuje WebView2, czyli silnik Microsoft Edge, który jest częścią Windowsa. Przy starcie pyta on Microsoft o swoje własne ustawienia, tak jak w innych programach, które go używają. ProcessPond wyłącza resztę jego połączeń w tle, ale tego jednego nie da się wyłączyć.
 
 **Czy spowolni komputer?**
-Gdy widać akwarium w rozdzielczości 1920 × 1080, zużywa ok. 1,5% procesora z 6 rdzeniami i 230 MB pamięci, głównie na silnik przeglądarki, który rysuje obraz. Gdy gra lub okno zasłoni tapetę, akwarium się wstrzymuje i prawie nie używa procesora. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.
+Gdy widać akwarium w rozdzielczości 1920 × 1080, zużywa ok. 1,5% procesora z 6 rdzeniami i 230 MB pamięci, głównie na silnik przeglądarki, który rysuje obraz. Gdy gra lub okno zasłoni tapetę, akwarium się wstrzymuje i prawie nie używa procesora. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania. Na Macu mini z M4 aplikacja zajmuje ok. 2% procesora, gdy widać pulpit na jednym ekranie.
 
 **Czy działa na Windows 10?**
 Jest zrobione dla obu systemów, ale na razie sprawdzone tylko na Windows 11. Jeśli na Windows 10 coś jest nie tak, [daj znać](https://github.com/Pepe-PL/ProcessPond/issues). Gdy brakuje WebView2, czyli darmowego składnika Windows od Microsoftu, aplikacja to powie i otworzy stronę do pobrania.
@@ -199,14 +221,14 @@ W **Ustawieniach** wpisz nazwę z dymka (np. `Untitled.exe`) w polu „To też s
 Flaga pokazuje to, co odtwarzacz poda Windowsowi. Przeglądarki internetowe na przykład nie podają albumu.
 
 **Mam kilka monitorów.**
-Tapeta jest na jednym z nich. Wybierzesz go pod ikoną ryby przy zegarze.
+W Windowsie tapeta jest na jednym z nich. Wybierzesz go pod ikoną ryby przy zegarze. Na Macu jest na wszystkich albo tylko na głównym, gdy wyłączysz **Akwarium na każdym ekranie**.
 
 **Jak to usunąć?**
-Kliknij ikonę ryby przy zegarze, wyłącz **Uruchamiaj razem z Windowsem**, wybierz **Zakończ** i usuń plik. Ustawienia są w `%LOCALAPPDATA%\ProcessPond`; ten folder też możesz usunąć.
+W Windowsie kliknij ikonę ryby przy zegarze, wyłącz **Uruchamiaj razem z Windowsem**, wybierz **Zakończ** i usuń plik. Ustawienia są w `%LOCALAPPDATA%\ProcessPond`; ten folder też możesz usunąć. Na Macu wyłącz uruchamianie przy logowaniu w menu pod ikoną ryby, wybierz **Zakończ** i przenieś aplikację do Kosza.
 
 ## Dla programistów
 
-Akwarium to zwykły JavaScript na canvasie, bez bibliotek. Aplikacja wokół niego to mały program w C#, który kompiluje się tym, co Windows już ma, a stronę pokazuje przez WebView2, czyli silnik Microsoft Edge. Szczegóły: [docs/development.pl.md](docs/development.pl.md).
+Akwarium to zwykły JavaScript na canvasie, bez bibliotek. Aplikacja wokół niego to mały program w C#, który kompiluje się tym, co Windows już ma, a stronę pokazuje przez WebView2, czyli silnik Microsoft Edge. Aplikacja na Maca jest napisana w Swifcie i pokazuje tę samą stronę. Szczegóły: [docs/development.pl.md](docs/development.pl.md).
 
 Chcesz dodać swój język? Zobacz [CONTRIBUTING.md](CONTRIBUTING.md) (po angielsku).
 

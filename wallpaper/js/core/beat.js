@@ -4,7 +4,8 @@
  *   const d = ProcessPond.createBeatDetector();
  *   d.push(bass, mid, ms)   // 0, or the strength 0..1 of a beat that is happening right now
  *   d.period                // ms between beats, 0 while the tempo is not known
- *   d.level                 // how loud it is now, 0..1; 1 = the loudest moment of the last ~20 s
+ *   d.level                 // how loud it is now, 0..1; 1 = the loudest moment of the last ~20 s.
+ *                           // Single notes change it only a little, longer passages fully
  *
  * Reacting to each loud moment is not enough: it misses soft drums and jumps at bass notes
  * between them. So it works like a listener does:
@@ -24,17 +25,21 @@
   // The plants start this many ms before the predicted moment: a beat is recognised a little after
   // it starts, and a frame needs time to be drawn. (The helper hears sound ~20 ms before you do.)
   const LEAD = 35;
+  // How far one note or drum hit may move `level` from its mean of the last ~1.5 s. Songs with drums
+  // stay within this anyway; without it the notes of a calm piano piece would throw the plants up
+  // and down. How loud the sound is must not matter: we hear it after the player's volume slider.
+  const JUMP = 0.12;
   const MIN_GAP = 260;             // ms between two beats without a known tempo
 
   PP.createBeatDetector = function () {
     const history = new Float32Array(SIZE); // ring; `slot` counts all slots so far
     const score = new Float32Array(MAX_LAG + 2);
-    let slot, start, last, bass1, bass2, mid1, mid2, peakBass, peakMid, slowBass, slowMid, mean, top, beatAt, lag, next, power, planAt, loudest, level;
+    let slot, start, last, bass1, bass2, mid1, mid2, peakBass, peakMid, slowBass, slowMid, mean, top, beatAt, lag, next, power, planAt, loudest, level, steady, heard;
 
     function reset(ms) {
       history.fill(0);
       slot = 0; start = last = ms;
-      peakBass = peakMid = mean = top = lag = power = loudest = level = 0;
+      peakBass = peakMid = mean = top = lag = power = loudest = level = steady = heard = 0;
       slowBass = slowMid = null;
       bass1 = bass2 = mid1 = mid2 = 0;
       beatAt = next = -1e9;
@@ -104,7 +109,7 @@
 
     return {
       get period() { return lag * STEP; },
-      get level() { return level; },
+      get level() { return Math.max(steady - JUMP, Math.min(steady + JUMP, level)); },
       push(bass, mid, ms) {
         if (ms - last > 700) reset(ms); // the music has just started
         const dt = Math.max(1, Math.min(100, ms - last)) / 1000;
@@ -118,6 +123,9 @@
         // In decibels, as we hear it: 20 dB below the loudest moment counts as silence.
         loudest = Math.max(mid, loudest * Math.exp(-dt / 20), 1e-6);
         level = Math.max(0, 1 + Math.log10(mid / loudest + 1e-9));
+
+        heard = Math.min(1.5, heard + dt);
+        steady += (level - steady) * Math.min(1, dt / heard);
 
         peakBass = Math.max(bass, peakBass * Math.exp(-dt / 5), 1e-6);
         peakMid = Math.max(mid, peakMid * Math.exp(-dt / 5), 1e-6);
