@@ -38,6 +38,7 @@ namespace ProcessPond
         Form options;           // the settings window
         View optionsView;
         bool ready, moving, closing;
+        bool quiet;             // started with Windows, so it should not get in the way
         bool pausedByUser, locked, covered, paused;
         Point lastMouse;
         bool mouseInside;
@@ -46,6 +47,7 @@ namespace ProcessPond
 
         public App(bool quiet, EventWaitHandle called)
         {
+            this.quiet = quiet;
             if (SynchronizationContext.Current == null) SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             ui = SynchronizationContext.Current;
             settings = new Settings(browser.Text("/LivelyProperties.json"));
@@ -73,8 +75,11 @@ namespace ProcessPond
                 ExitThread();
                 return;
             }
+            if (quiet) await DesktopIsBack(); // Windows is still starting
+            if (closing) return;
             try { await Show(settings.Wallpaper); }
             catch (Exception e) { Program.Fail(e); ExitThread(); }
+            quiet = false;
         }
 
         // ------------------------------------------------------------------ window or wallpaper
@@ -103,10 +108,10 @@ namespace ProcessPond
                 }
                 if (next == null)
                 {
-                    var window = new PondWindow(settings);
+                    var window = new PondWindow(settings) { Quiet = quiet };
                     window.FormClosing += WindowClosing;
                     window.Show();
-                    window.Activate();
+                    if (!quiet) window.Activate();
                     next = window;
                 }
 
@@ -176,15 +181,20 @@ namespace ProcessPond
             Form old = place;
             place = null;
             if (old != null) Remove(old);
-            // A new Explorer needs a moment to build the desktop.
+            await DesktopIsBack();
+            if (closing) return;
+            try { await Show(settings.Wallpaper); }
+            catch (Exception e) { Program.Fail(e); ExitThread(); }
+        }
+
+        /// <summary>Explorer needs a moment to build the desktop after it started. Waits at most 10 seconds.</summary>
+        async Task DesktopIsBack()
+        {
             for (int i = 0; i < 20 && !closing; i++)
             {
                 await Task.Delay(500);
                 if (!settings.Wallpaper || DesktopReady()) break;
             }
-            if (closing) return;
-            try { await Show(settings.Wallpaper); }
-            catch (Exception e) { Program.Fail(e); ExitThread(); }
         }
 
         static bool DesktopReady()

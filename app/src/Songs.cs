@@ -36,9 +36,13 @@ namespace ProcessPond
 
         async Task Watch(int mine)
         {
-            try { await Follow(mine); }
-            catch (TypeLoadException) { } // an older Windows
-            catch (Exception) { }         // the media service is off
+            while (on && loop == mine)
+            {
+                try { await Follow(mine); }
+                catch (TypeLoadException) { return; } // an older Windows
+                catch (Exception) { }                 // the media service is off, or not ready just after Windows started
+                await Task.Delay(5000);
+            }
         }
 
         async Task Follow(int mine)

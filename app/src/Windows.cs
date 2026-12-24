@@ -34,6 +34,10 @@ namespace ProcessPond
             if (settings.Maximized) WindowState = FormWindowState.Maximized;
         }
 
+        /// <summary>The window appears without taking the keyboard from the program in use.</summary>
+        public bool Quiet;
+        protected override bool ShowWithoutActivation { get { return Quiet; } }
+
         public bool FullScreen { get; private set; }
 
         public void SetFullScreen(bool on)

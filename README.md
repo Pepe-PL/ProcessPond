@@ -20,10 +20,10 @@ One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Feat
 
 Open a program and a tiny fish swims in and grows. Close it and the fish leaves. Start a game and a predator shows up. When something freezes, its fish turns into a skeleton.
 
-It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and it sends nothing to the internet.
+It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and your list of programs never leaves your computer.
 
 <div align="center">
-<img src="docs/images/window-en.jpg" width="800" alt="The ProcessPond window with buttons: Set as wallpaper, Settings, Full screen">
+<img src="docs/images/window-en.jpg" width="800" alt="The ProcessPond window with buttons: Set as wallpaper, Settings, Music, Full screen">
 </div>
 
 ## 🎵 It dances to your music
@@ -106,7 +106,7 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 **🪶 Light and private**
 - Pauses by itself when a game or another window covers the screen, or the computer is locked
 - One file of about 1 MB, with nothing to install and no administrator rights
-- Works offline, sends nothing to the internet and opens no ports
+- Works offline, opens no ports, and your list of programs never leaves your computer
 - **Check for a new version** in the settings opens the download page in your browser; the app never checks by itself
 
 ## Install
@@ -170,7 +170,9 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 ## FAQ
 
 **Is it private?**
-Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing to the internet, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites.
+Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites.
+
+One thing to know if you watch your network: the picture is drawn by WebView2, the engine of Microsoft Edge that is part of Windows. When it starts, it asks Microsoft for its own settings, as it does in other programs that use it. ProcessPond turns off the rest of its background connections, but this one has no switch.
 
 **Will it slow my computer down?**
 While you can see it at 1920 × 1080, it uses about 1.5% of a 6-core processor and 230 MB of memory, most of it for the browser engine that draws the picture. When a game or a window covers the wallpaper, it pauses and the processor use drops to almost nothing. On a slower PC lower the frame rate or the render scale.

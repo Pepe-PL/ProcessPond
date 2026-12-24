@@ -19,6 +19,11 @@ namespace ProcessPond
         // ".invalid" never exists on the internet, so a mistake here could not reach anybody.
         public const string Home = "https://processpond.invalid/";
 
+        // The engine likes to download its own updates, lists and experiments; none of that is needed here.
+        // The last option makes every address unknown to it. One connection stays: when it starts, its
+        // sign-in part asks Microsoft for settings, and nothing we tried turns that off.
+        const string Quiet = "--disable-background-networking --disable-component-update --disable-domain-reliability --disable-sync --no-pings --host-resolver-rules=\"MAP * ~NOTFOUND\"";
+
         readonly Dictionary<string, byte[]> files = new Dictionary<string, byte[]>();
         CoreWebView2Environment environment;
 
@@ -53,7 +58,7 @@ namespace ProcessPond
         {
             if (environment == null)
                 environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Folder, "WebView2"),
-                    new CoreWebView2EnvironmentOptions(null, Language.Windows));
+                    new CoreWebView2EnvironmentOptions(Quiet, Language.Windows) { IsCustomCrashReportingEnabled = true }); // crash reports are not sent
             var controller = await environment.CreateCoreWebView2ControllerAsync(form.Handle);
             controller.DefaultBackgroundColor = background;
             var web = controller.CoreWebView2;

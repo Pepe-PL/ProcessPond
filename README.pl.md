@@ -20,10 +20,10 @@ Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) ·
 
 Otwierasz program, a mała rybka wpływa i rośnie. Zamykasz go i ryba odpływa. Włączasz grę i zjawia się drapieżnik. Gdy coś się zawiesi, jego ryba zmienia się w szkielet.
 
-To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Możesz mieć je w oknie albo **za ikonami pulpitu, jako żywą tapetę**. Jest darmowe, ma otwarty kod i niczego nie wysyła do internetu.
+To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Możesz mieć je w oknie albo **za ikonami pulpitu, jako żywą tapetę**. Jest darmowe, ma otwarty kod, a lista Twoich programów nigdy nie opuszcza komputera.
 
 <div align="center">
-<img src="docs/images/window-pl.jpg" width="800" alt="Okno ProcessPond z przyciskami: Ustaw jako tapetę, Ustawienia, Pełny ekran">
+<img src="docs/images/window-pl.jpg" width="800" alt="Okno ProcessPond z przyciskami: Ustaw jako tapetę, Ustawienia, Muzyka, Pełny ekran">
 </div>
 
 ## 🎵 Tańczy do Twojej muzyki
@@ -106,7 +106,7 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 **🪶 Lekkie i prywatne**
 - Samo się wstrzymuje, gdy gra lub inne okno zasłania ekran albo komputer jest zablokowany
 - Jeden plik, około 1 MB, bez instalacji i bez praw administratora
-- Działa bez internetu, niczego nie wysyła i nie otwiera portów
+- Działa bez internetu, nie otwiera portów, a lista Twoich programów nigdy nie opuszcza komputera
 - **Sprawdź nową wersję** w ustawieniach otwiera stronę pobierania w przeglądarce; aplikacja nigdy nie sprawdza tego sama
 
 ## Instalacja
@@ -170,7 +170,9 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 ## Pytania
 
 **Czy to jest prywatne?**
-Tak. Aplikacja tylko odczytuje listę uruchomionych programów, pokazuje ją jako ryby i zapomina. Niczego nie wysyła do internetu, nie otwiera portów i nigdy nie nagrywa dźwięku: przy włączonej muzyce mierzy tylko jego głośność. Dane utworu pochodzą ze sterowania multimediami Windows (przy foobar2000 także z tytułu okna, bo tam jest album) i są tylko pokazywane na ekranie. Pomocnik do Lively rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu.
+Tak. Aplikacja tylko odczytuje listę uruchomionych programów, pokazuje ją jako ryby i zapomina. Niczego nie wysyła, nie otwiera portów i nigdy nie nagrywa dźwięku: przy włączonej muzyce mierzy tylko jego głośność. Dane utworu pochodzą ze sterowania multimediami Windows (przy foobar2000 także z tytułu okna, bo tam jest album) i są tylko pokazywane na ekranie. Pomocnik do Lively rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu.
+
+Jeśli podglądasz ruch w sieci, warto wiedzieć jedno: obraz rysuje WebView2, czyli silnik Microsoft Edge, który jest częścią Windowsa. Przy starcie pyta on Microsoft o swoje własne ustawienia, tak jak w innych programach, które go używają. ProcessPond wyłącza resztę jego połączeń w tle, ale tego jednego nie da się wyłączyć.
 
 **Czy spowolni komputer?**
 Gdy widać akwarium w rozdzielczości 1920 × 1080, zużywa ok. 1,5% procesora z 6 rdzeniami i 230 MB pamięci, głównie na silnik przeglądarki, który rysuje obraz. Gdy gra lub okno zasłoni tapetę, akwarium się wstrzymuje i prawie nie używa procesora. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.

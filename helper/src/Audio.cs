@@ -37,12 +37,11 @@ namespace ProcessPond
         {
             while (true)
             {
+                bool failed = false;
                 wanted.WaitOne();
                 try { Listen(); }
-                catch (COMException) { }            // the device was unplugged or changed
-                catch (InvalidCastException) { }
-                catch (NotSupportedException) { }
-                Thread.Sleep(500);
+                catch (Exception) { failed = true; } // no speakers, unplugged, or a driver that refuses: never a reason to end the program
+                Thread.Sleep(failed ? 2000 : 500);
             }
         }
 
