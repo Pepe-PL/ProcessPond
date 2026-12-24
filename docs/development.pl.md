@@ -55,6 +55,7 @@ wallpaper/                 ← folder tapety (to idzie do Lively)
   js/core/                 logika akwarium – bez Lively i bez źródła danych (motywy i pory dnia: mood.js)
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
   js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU)
+  js/platform/webgl.js     rysowanie przez kartę graficzną (tylko na Macu)
   js/platform/macos.js     adapter aplikacji na Maca (gdzie indziej nic nie robi)
   js/main.js               łączy wszystko
 helper/src/                pomocnik (C#): lista procesów przez lokalny WebSocket, ikona przy zegarze
@@ -99,7 +100,8 @@ Kod jest w `macos/`. Jedna aplikacja zastępuje Lively i pomocnika, a pokazuje t
 - Okno ustawień powstaje z `LivelyProperties.json`. Dopisane tam ustawienie pojawi się w obu systemach.
 - **Programy:** procesy są łączone według folderu `.app`. Wspólne procesy pomocnicze systemu, np. strony Safari, są doliczane do aplikacji, dla której pracują. Pamięć to wartość z Monitora aktywności; dla procesów innych użytkowników macOS podaje tylko rozmiar rezydentny, przez `ps`, co 10 s.
 - **Gry** same się przedstawiają w `Info.plist` (kategoria App Store albo tryb gry), leżą w folderze sklepu albo mają w środku pliki silnika gry. Reguły są w `Games.swift`.
-- **Pauza:** tapeta staje, gdy widać mniej niż 0,5% pulpitu.
+- **Rysowanie:** `wallpaper/js/platform/webgl.js` zastępuje canvas 2D i wysyła cały obraz do karty graficznej w kilku paczkach. W WebKit każde `drawImage()` to osobne zadanie, a klatka ma ich ok. tysiąca. Plik zna tylko te funkcje canvasa, których używa akwarium, więc nową trzeba dopisać także tam.
+- **Pauza:** tapeta staje, gdy przez 3 s widać mniej niż 0,5% pulpitu. Kliknięcie pulpitu uruchamia ją od razu, zanim okna się rozsuną. Przy odsłoniętym pulpicie macOS podaje mylne położenie okien, więc ten stan rozpoznajemy po przezroczystym oknie, które WindowManager kładzie na każdym ekranie.
 - **Mysz:** kliknięcia trafiają na pulpit jak zwykle. Śledzone jest tylko położenie kursora, a to nie wymaga zgody.
 - Dwie rzeczy korzystają z funkcji, których Apple nie dokumentuje, wyszukiwanych w trakcie działania: „nie odpowiada” oraz „dla kogo pracuje proces systemowy”. Jeśli przyszły macOS je usunie, znikną tylko te szczegóły.
 - `ProcessPond.app/Contents/MacOS/ProcessPond --print` wypisuje jeden odczyt jako JSON.

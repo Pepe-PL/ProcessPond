@@ -66,7 +66,8 @@ The code is in `macos/`. One app does the work of both Lively and the helper, an
 - The settings window is built from `LivelyProperties.json`. A setting added there appears on both systems.
 - **Programs:** processes are merged by their `.app` folder. Shared system helpers, such as Safari's web pages, are added to the app they work for. Memory is the figure from Activity Monitor; for processes of other users macOS gives only the resident size, through `ps`, every 10 s.
 - **Games** say so in their `Info.plist` (App Store category or Game Mode), or are in a shop's folder, or have files of a game engine inside. The rules are in `Games.swift`.
-- **Pause:** a wallpaper stops when less than 0.5% of the desktop can be seen.
+- **Drawing:** `wallpaper/js/platform/webgl.js` takes the place of the 2D canvas and sends the whole picture to the graphics card in a few batches. In WebKit each `drawImage()` is a separate job, and a frame has about a thousand. It offers only the canvas calls the aquarium uses, so a new one has to be added there too.
+- **Pause:** a wallpaper stops after less than 0.5% of the desktop could be seen for 3 s. A click on the desktop starts it at once, before the windows slide away. While the desktop is shown macOS reports false window positions, so this state is recognised by the clear window that WindowManager puts over each screen.
 - **Mouse:** clicks go to the desktop as usual. Only the pointer's position is followed, which needs no permission.
 - Two things use functions that Apple does not document, looked up at run time: "not responding" and "which app a system helper works for". If a future macOS drops them, only those details disappear.
 - `ProcessPond.app/Contents/MacOS/ProcessPond --print` writes one reading as JSON.

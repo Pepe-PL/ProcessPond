@@ -14,6 +14,8 @@
 
   let onSnapshot = null, onReading = null;
 
+  PP.createContext = PP.createGlContext; // a 2D canvas takes far more processor time in WebKit
+
   // Takes the place of the helper: see js/data/ws-source.js.
   PP.sources.register('auto', () => ({
     start(fn) { onSnapshot = fn; app.postMessage({ want: 'processes', on: true }); },
@@ -47,7 +49,11 @@
       onSnapshot(msg);
       if (typeof msg.gpu === 'number') window.livelySystemInformation({ CurrentGpu3D: msg.gpu * 100 });
     },
-    sound(bass, mid) { if (onReading) onReading(bass, mid); },
+    /** bass, mid, bass, mid... one pair for every 10 ms, the newest last. */
+    sound(readings) {
+      const now = performance.now();
+      for (let i = 0; onReading && i < readings.length; i += 2) onReading(readings[i], readings[i + 1], now - (readings.length - 2 - i) * 5);
+    },
     // The window lets the mouse through to the desktop, so the page gets no events of its own.
     pointer(x, y) { window.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y })); },
     pointerLeft() { document.documentElement.dispatchEvent(new MouseEvent('mouseleave')); },

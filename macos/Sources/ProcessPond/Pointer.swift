@@ -40,7 +40,7 @@ final class Pointer {
     }
 
     /// True when a click here would land on the desktop and not on a window, widget or the Dock.
-    private static func isOverDesktop(_ point: NSPoint) -> Bool {
+    static func isOverDesktop(_ point: NSPoint) -> Bool {
         let number = NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0)
         guard number > 0 else { return true }
         let info = CGWindowListCopyWindowInfo(.optionIncludingWindow, CGWindowID(number)) as? [[CFString: Any]]

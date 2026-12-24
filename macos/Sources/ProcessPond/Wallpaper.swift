@@ -15,6 +15,8 @@ final class Wallpaper: NSObject {
     private var pointerInside = false
     private(set) var wantsSound = false
 
+    /// When it could last be seen (system uptime).
+    var seenAt = ProcessInfo.processInfo.systemUptime
     /// Covered by windows or paused by the user.
     var paused = false { didSet { sendPaused() } }
 
@@ -39,10 +41,16 @@ final class Wallpaper: NSObject {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent() // keeps nothing on the disk
         configuration.setURLSchemeHandler(PageFiles(root: files), forURLScheme: PageFiles.scheme)
+        configuration.preferences.inactiveSchedulingPolicy = .none
         web = WKWebView(frame: NSRect(origin: .zero, size: screen.frame.size), configuration: configuration)
         web.autoresizingMask = [.width, .height]
         web.underPageBackgroundColor = Self.water
         super.init()
+        // WebKit freezes a covered page by itself and takes a while to wake it up. Wallpapers.swift
+        // decides about pauses, so this is switched off. Not documented, hence the check.
+        if web.responds(to: Selector(("_setWindowOcclusionDetectionEnabled:"))) {
+            web.setValue(false, forKey: "windowOcclusionDetectionEnabled")
+        }
 
         configuration.userContentController.add(Messages(self), name: "processPond")
         web.navigationDelegate = self
@@ -96,10 +104,11 @@ final class Wallpaper: NSObject {
 
     func send(snapshot: String) { call("ProcessPond.macos.snapshot(text)", ["text": snapshot]) }
 
-    func send(bass: Double, mid: Double) {
-        // The shortest way, because this happens 100 times a second. Only numbers go into the text.
-        guard loaded, wantsSound, bass.isFinite, mid.isFinite else { return }
-        web.evaluateJavaScript("ProcessPond.macos.sound(\(Float(bass)),\(Float(mid)))", completionHandler: nil)
+    /// readings: bass, mid, bass, mid... one pair for every 10 ms, the newest last.
+    func send(sound readings: [Float]) {
+        // The shortest way, because this happens 50 times a second. Only numbers go into the text.
+        guard loaded, wantsSound, readings.allSatisfy(\.isFinite) else { return }
+        web.evaluateJavaScript("ProcessPond.macos.sound(\(readings))", completionHandler: nil)
     }
 
     /// point: from the top left corner of the screen; nil when the pointer is elsewhere or over a window.

@@ -63,7 +63,7 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 - Plants dance to whatever your computer plays
 - Listens to the drums and bass, not the cymbals
 - Follows the tempo and predicts the next beat, so the movement does not lag behind
-- Plants grow when the music gets louder and shrink when it gets quieter
+- Plants grow when the music gets louder and shrink when it gets quieter; single notes move them only a little
 - When a new song starts, a fish tows a banner with its title and artist across the screen (can be turned off)
 - Dancing works with any player and any volume; the banner needs a player that shows up in the Windows media controls
 - Off by default
@@ -159,7 +159,7 @@ Neither a web page nor Lively can see the list of running programs. The helper r
 Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. It passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song titles come from Lively and are only shown on the screen. The Mac app has no helper and opens no port at all, and it never reads window titles.
 
 **Will it slow my computer down?**
-The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale. On a Mac mini with M4 the whole app takes about 4% of the processor while you see the desktop, and almost nothing when windows cover it.
+The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale. On a Mac mini with M4 the whole app takes about 2% of the processor while you see the desktop on one display, and almost nothing when windows cover it.
 
 **A game is not a predator, or an app is.**
 In **Customise** (**Settings** on a Mac) type the name from the tooltip (such as `Untitled.exe`) into "These are games too" or "These are not games".

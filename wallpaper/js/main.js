@@ -132,8 +132,8 @@
   }
 
   const beats = PP.createBeatDetector();
-  const audio = PP.createAudioSource((bass, mid) => {
-    const strength = beats.push(bass, mid, performance.now());
+  const audio = PP.createAudioSource((bass, mid, at) => {
+    const strength = beats.push(bass, mid, at || performance.now());
     aquarium.setLoudness(beats.level);
     if (mid > 1e-4) showSong();
     if (strength) aquarium.beat(strength, beats.period / 1000);

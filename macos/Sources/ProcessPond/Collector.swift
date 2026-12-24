@@ -15,7 +15,7 @@ final class Collector {
     /// Call on the main thread: that is where macOS updates this list.
     static func runningApps() -> [pid_t: RunningApp] {
         var out: [pid_t: RunningApp] = [:]
-        for app in NSWorkspace.shared.runningApplications where !app.isTerminated {
+        for app in NSWorkspace.shared.runningApplications { // asking each one whether it has ended is slow, and such a one matches no process
             let regular = app.activationPolicy == .regular
             out[app.processIdentifier] = RunningApp(name: app.localizedName, regular: regular,
                                                     hung: regular && Responsiveness.isHung(app.processIdentifier),

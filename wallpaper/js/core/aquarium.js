@@ -65,7 +65,7 @@
   function Aquarium(canvas, opts) {
     opts = opts || {};
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.ctx = (PP.createContext && PP.createContext(canvas)) || canvas.getContext('2d', { alpha: false }); // see platform/macos.js
     this.assets = opts.assets;
     this.sprites = new PP.Sprites(opts.assets);
     this.env = new PP.Environment(this.sprites, opts.assets.decor);
@@ -340,6 +340,7 @@
   Aquarium.prototype.render = function () {
     const ctx = this.ctx;
     const s = this.options.renderScale;
+    if (ctx.begin) ctx.begin();
     ctx.setTransform(s, 0, 0, s, 0, 0);
     ctx.imageSmoothingEnabled = true;
     this.env.drawBack(ctx, this.world);
@@ -365,6 +366,7 @@
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);
     this.env.drawFront(ctx, this.world);
     this.herald.draw(ctx); // last, so no bubble covers the text
+    if (ctx.end) ctx.end();
   };
 
   Aquarium.prototype.drawHighlight = function (ctx, c) {

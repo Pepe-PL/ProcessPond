@@ -12,9 +12,17 @@ final class Wallpapers: WallpaperOwner {
     private var all: [Wallpaper] = []
     private var timer: Timer?
     private var activity: NSObjectProtocol?
+    private var clicks: Any?
+    private var revealUntil = 0.0
 
     /// Less than this can be seen: not worth drawing. Even a narrow strip of the desktop is more.
     private static let worthDrawing = 0.005
+    /// Seconds between two looks at the windows. A covered wallpaper is checked more often, because
+    /// it has to move again as soon as the windows make way.
+    private static let interval = 0.25, intervalWhenVisible = 1.0
+    /// It stops only after being covered this long, so moving windows around never makes it stutter.
+    private static let patience = 3.0
+    private var checkedAt = 0.0
 
     var pausedByUser = false { didSet { updatePaused() } }
 
@@ -23,19 +31,23 @@ final class Wallpapers: WallpaperOwner {
         self.settings = settings
         settings.onChange = { [weak self] name, value in self?.all.forEach { $0.send(setting: name, value) } }
         settings.onScreensChange = { [weak self] in self?.arrange() }
-        sound.onReading = { [weak self] bass, mid in self?.all.forEach { $0.send(bass: bass, mid: mid) } }
+        sound.onReadings = { [weak self] readings in self?.all.forEach { $0.send(sound: readings) } }
         songs.onChange = { [weak self] track in self?.all.forEach { $0.send(track: track) } }
         pointer = Pointer { [weak self] in self?.all ?? [] }
 
         NotificationCenter.default.addObserver(self, selector: #selector(arrange), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         let workspace = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.didHideApplicationNotification,
-                     NSWorkspace.didTerminateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+        for name in [NSWorkspace.didHideApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             workspace.addObserver(self, selector: #selector(updatePaused), name: name, object: nil)
         }
+        workspace.addObserver(self, selector: #selector(activated), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        workspace.addObserver(self, selector: #selector(expectReveal), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        clicks = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+            if Pointer.isOverDesktop(NSEvent.mouseLocation) { self?.expectReveal() }
+        }
         arrange()
-        let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.updatePaused() }
-        timer.tolerance = 0.3
+        let timer = Timer(timeInterval: Self.interval, repeats: true) { [weak self] _ in self?.tick() }
+        timer.tolerance = 0.05
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
@@ -59,17 +71,41 @@ final class Wallpapers: WallpaperOwner {
 
     // MARK: - Pause
 
-    @objc private func updatePaused() {
-        let windows = all.contains(where: \.mayBeVisible) && !pausedByUser ? Self.coveringWindows() : []
-        for wallpaper in all {
-            let area = Self.fromTopLeft(wallpaper.screen.visibleFrame)
-            wallpaper.paused = pausedByUser || !wallpaper.mayBeVisible
-                || Coverage.visibleShare(of: area, under: windows) < Self.worthDrawing
-        }
-        keepAwake(all.contains { !$0.paused })
+    private func tick() {
+        let wait = all.contains(where: \.paused) ? Self.interval : Self.intervalWhenVisible
+        if ProcessInfo.processInfo.systemUptime - checkedAt >= wait - 0.1 { updatePaused() }
     }
 
-    /// Without this macOS slows down the timers of programs that have no active window.
+    /// A click on the desktop makes macOS slide all windows away. The wallpaper starts at once
+    /// instead of waiting until there is something to see.
+    @objc private func expectReveal() {
+        revealUntil = ProcessInfo.processInfo.systemUptime + 1.5
+        updatePaused()
+    }
+
+    @objc private func activated(_ note: Notification) {
+        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        if app?.bundleIdentifier == "com.apple.finder" { expectReveal() } else { updatePaused() }
+    }
+
+    @objc private func updatePaused() {
+        let now = ProcessInfo.processInfo.systemUptime
+        checkedAt = now
+        let windows = all.contains(where: \.mayBeVisible) && !pausedByUser ? Self.windowsOnScreen() : (covering: [], revealed: [])
+        for wallpaper in all {
+            let area = Self.fromTopLeft(wallpaper.screen.visibleFrame)
+            let revealed = windows.revealed.contains { $0.contains(area) }
+            if now < revealUntil || wallpaper.mayBeVisible
+                && (revealed || Coverage.visibleShare(of: area, under: windows.covering) >= Self.worthDrawing) {
+                wallpaper.seenAt = now
+            }
+            wallpaper.paused = pausedByUser || now - wallpaper.seenAt > Self.patience
+        }
+        keepAwake(!pausedByUser)
+    }
+
+    /// Without this macOS slows down the timers of programs that have no active window,
+    /// and a covered wallpaper would notice too late that it can be seen again.
     /// The computer may still go to sleep as usual.
     private func keepAwake(_ on: Bool) {
         if on, activity == nil {
@@ -80,17 +116,23 @@ final class Wallpapers: WallpaperOwner {
         }
     }
 
-    /// Ordinary windows of ordinary apps. Overlays that only dim the screen are not in the way.
-    private static func coveringWindows() -> [CGRect] {
+    /// `covering`: ordinary windows of ordinary apps; overlays that only dim the screen are not in the way.
+    /// `revealed`: screens where macOS has moved the windows aside to show the desktop. The positions of
+    /// windows mean nothing then: one from the right screen is reported in the middle of the left one.
+    /// macOS does not say this directly, but its WindowManager puts a clear window over each such screen.
+    private static func windowsOnScreen() -> (covering: [CGRect], revealed: [CGRect]) {
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[CFString: Any]] ?? []
-        let windows: [(owner: pid_t, frame: CGRect)] = list.compactMap { window in
-            guard window[kCGWindowLayer] as? Int == 0, (window[kCGWindowAlpha] as? Double ?? 0) > 0.99,
+        let windows: [(owner: pid_t, layer: Int, frame: CGRect)] = list.compactMap { window in
+            guard let layer = window[kCGWindowLayer] as? Int, layer >= 0, (window[kCGWindowAlpha] as? Double ?? 0) > 0.99,
                   let owner = window[kCGWindowOwnerPID] as? pid_t, let bounds = window[kCGWindowBounds] as? NSDictionary,
                   let frame = CGRect(dictionaryRepresentation: bounds) else { return nil }
-            return (owner, frame)
+            return (owner, layer, frame)
         }
-        let owners = Set(windows.map(\.owner)).filter { NSRunningApplication(processIdentifier: $0)?.activationPolicy == .regular }
-        return windows.filter { owners.contains($0.owner) }.map(\.frame)
+        let managers = Set(NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.WindowManager").map(\.processIdentifier))
+        let ordinary = windows.filter { $0.layer == 0 }
+        let owners = Set(ordinary.map(\.owner)).filter { NSRunningApplication(processIdentifier: $0)?.activationPolicy == .regular }
+        return (ordinary.filter { owners.contains($0.owner) }.map(\.frame),
+                windows.filter { $0.layer > 0 && managers.contains($0.owner) }.map(\.frame))
     }
 
     /// Windows are measured from the top left corner of the main screen, screens from the bottom left.

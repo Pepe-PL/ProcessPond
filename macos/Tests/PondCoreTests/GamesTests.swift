@@ -46,6 +46,12 @@ final class GamesTests: XCTestCase {
         XCTAssertFalse(Games.check("/Applications/Safari.app"))
     }
 
+    func testPartsOfMacOSAreNotGames() {
+        XCTAssertFalse(Games.check("/System/Library/CoreServices/Finder.app"))
+        XCTAssertFalse(Games.check("/System/Library/CoreServices/Games/Finder.app"))
+        XCTAssertTrue(Games.check("/System/Applications/Chess.app"))
+    }
+
     func testShopsAndToolsAreNotGames() throws {
         XCTAssertFalse(Games.check(try app("Steam", info: ["LSApplicationCategoryType": "public.app-category.games"])))
         XCTAssertFalse(Games.check(try app("Epic Games Launcher", info: ["LSApplicationCategoryType": "public.app-category.games"])))

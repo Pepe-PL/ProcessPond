@@ -41,6 +41,8 @@ public enum Games {
 
     static func check(_ path: String) -> Bool {
         if path.isEmpty || matches(notAGame, path) { return false }
+        // Parts of macOS are never games, whatever they contain. Chess is the one exception.
+        if Paths.isSystem(path) { return path == "/System/Applications/Chess.app" }
         if matches(shopFolder, path) { return true }
         guard path.lowercased().hasSuffix(".app") else { return false }
 

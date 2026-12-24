@@ -6,43 +6,54 @@ import PondCore
 /// Listens to how loud the sound playing on this Mac is, only while the music option is on.
 /// macOS asks the user for permission the first time. The sound is measured and forgotten at once.
 final class SystemSound {
-    var onReading: ((_ bass: Double, _ mid: Double) -> Void)?
+    /// bass, mid, bass, mid... one pair for every 10 ms, the newest last.
+    var onReadings: (([Float]) -> Void)?
     private(set) var problem: String?
 
     var on = false {
         didSet {
             guard on != oldValue else { return }
-            on ? start() : stop()
+            retry?.cancel()
+            retry = nil
+            problem = nil
+            let on = on
+            control.async { [self] in on ? start() : close() }
         }
     }
 
+    /// Opening and closing the sound can take a while. On the main thread it would freeze the picture.
+    private let control = DispatchQueue(label: "ProcessPond.sound.control", qos: .userInitiated)
     private let queue = DispatchQueue(label: "ProcessPond.sound", qos: .userInteractive)
+    private var retry: DispatchWorkItem?
+    // Used only on `control`:
     private var tap = AudioObjectID(kAudioObjectUnknown)
     private var device = AudioObjectID(kAudioObjectUnknown)
     private var procedure: AudioDeviceIOProcID?
-    private var retry: DispatchWorkItem?
 
     private struct Failure: Error { let step: String, status: OSStatus }
 
     private func start() {
         do {
             try open()
-            problem = nil
         } catch {
             close()
-            problem = T("Nie słychać dźwięku systemu (błąd \((error as? Failure)?.status ?? 0))", "Cannot hear the system sound (error \((error as? Failure)?.status ?? 0))")
             NSLog("ProcessPond: sound: %@", String(describing: error))
-            let work = DispatchWorkItem { [weak self] in if self?.on == true { self?.start() } }
-            retry = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: work)
+            let status = (error as? Failure)?.status ?? 0
+            DispatchQueue.main.async { [self] in failed(status) }
         }
     }
 
-    private func stop() {
+    private func failed(_ status: OSStatus) {
+        guard on else { return }
+        problem = T("Nie słychać dźwięku systemu (błąd \(status))", "Cannot hear the system sound (error \(status))")
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.on else { return }
+            self.problem = nil
+            self.control.async { self.start() }
+        }
         retry?.cancel()
-        retry = nil
-        problem = nil
-        close()
+        retry = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: work)
     }
 
     /// A "tap" gets a copy of what all programs play; a private virtual device lets us read it.
@@ -71,11 +82,16 @@ final class SystemSound {
         ] as CFDictionary, &device))
 
         let meter = LoudnessMeter(sampleRate: format.mSampleRate)
+        var waiting: [Float] = [] // sent in twos: half the work, and still sooner than the next frame
         try check("procedure", AudioDeviceCreateIOProcIDWithBlock(&procedure, device, queue) { [weak self] _, input, _, _, _ in
             for buffer in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)).prefix(1) {
                 let samples = UnsafeBufferPointer<Float>(buffer)
                 meter.add(samples, channels: Int(buffer.mNumberChannels)) { bass, mid in
-                    DispatchQueue.main.async { self?.onReading?(bass, mid) }
+                    waiting += [Float(bass), Float(mid)]
+                    guard waiting.count >= 4 else { return }
+                    let readings = waiting
+                    waiting.removeAll(keepingCapacity: true)
+                    DispatchQueue.main.async { self?.onReadings?(readings) }
                 }
             }
         })

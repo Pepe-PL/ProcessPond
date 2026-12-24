@@ -63,7 +63,7 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 - Rośliny tańczą do wszystkiego, co gra komputer
 - Słucha bębnów i basu, a nie talerzy
 - Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
-- Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie
+- Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie; pojedyncze dźwięki poruszają nimi tylko trochę
 - Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z tytułem i wykonawcą (można wyłączyć)
 - Taniec działa z każdym odtwarzaczem i przy każdej głośności; flaga wymaga odtwarzacza widocznego w sterowaniu multimediami Windows
 - Domyślnie wyłączone
@@ -159,7 +159,7 @@ Ani strona internetowa, ani Lively nie widzą listy uruchomionych programów. Po
 Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa. Tytuły utworów podaje Lively i są tylko pokazywane na ekranie. Aplikacja na Maca nie ma pomocnika, nie otwiera żadnego portu i w ogóle nie czyta tytułów okien.
 
 **Czy spowolni komputer?**
-Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania. Na Macu mini z M4 cała aplikacja zajmuje ok. 4% procesora, gdy widać pulpit, i prawie nic, gdy zasłaniają go okna.
+Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania. Na Macu mini z M4 cała aplikacja zajmuje ok. 2% procesora, gdy widać pulpit na jednym ekranie, i prawie nic, gdy zasłaniają go okna.
 
 **Gra nie jest drapieżnikiem albo jest nim zwykły program.**
 W **Customise** (na Macu w **Ustawieniach**) wpisz nazwę z dymka (np. `Untitled.exe`) w polu „To też są gry” albo „To nie są gry”.
