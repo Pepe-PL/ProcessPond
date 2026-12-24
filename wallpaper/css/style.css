@@ -82,16 +82,16 @@ html, body {
 #toolbar.visible { opacity: 1; }
 #toolbar button {
   padding: 7px 13px;
-  border: 1px solid rgba(160, 230, 255, 0.35);
+  border: 1px solid rgba(160, 215, 255, 0.45);
   border-radius: 8px;
-  background: rgba(4, 24, 36, 0.72);
-  color: #e3f6ff;
+  background: rgba(13, 62, 110, 0.88);
+  color: #eaf6ff;
   font: inherit;
   cursor: pointer;
 }
-#toolbar button:hover { background: rgba(10, 60, 88, 0.92); }
-#toolbar button:first-child { background: #f07a24; border-color: #ffb27a; color: #1d1206; font-weight: 600; }
-#toolbar button:first-child:hover { background: #ff9546; }
-#toolbar button[aria-pressed=true] { background: #1d8f6f; border-color: #7ff5d0; color: #fff; }
+#toolbar button:hover { background: #17568f; }
+#toolbar button:first-child { background: #1769b5; border-color: #8fceff; color: #fff; font-weight: 600; }
+#toolbar button:first-child:hover { background: #1f78c9; }
+#toolbar button[aria-pressed=true] { background: #a5dcff; border-color: #fff; color: #06294a; }
 #toolbar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #toolbar { transition: none; } }
