@@ -61,6 +61,7 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 **🖥️ Window or wallpaper**
 - A normal window, full screen (F11), or a live wallpaper behind your desktop icons
 - One click moves it from the window to the desktop and back; the fish carry on swimming
+- Several monitors: pick one, or join them into one long aquarium
 - An icon by the clock: window or wallpaper, monitor, pause, settings, start with Windows
 - Also available [for Lively Wallpaper](#already-using-lively-wallpaper)
 
@@ -96,7 +97,8 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 
 **🎵 Music**
 - Plants dance to whatever your computer plays
-- Listens to the drums and bass, not the cymbals
+- Finds the beat in the drums and bass, not the cymbals
+- Melodies count too: each note bends the plants, low notes mostly the big ones, high notes the small ones
 - Follows the tempo and predicts the next beat, so the movement does not lag behind
 - Plants grow when the music gets louder and shrink when it gets quieter; single notes move them only a little
 - When a new song starts, a fish tows a banner with its cover, title, artist and album across the screen (can be turned off)
@@ -221,7 +223,7 @@ In **Settings** type the name from the tooltip (such as `Untitled.exe`) into "Th
 It shows what the player tells Windows. Web browsers, for example, do not pass on the album.
 
 **I have several monitors.**
-On Windows the wallpaper is on one of them. Pick which one under the fish icon by the clock. On a Mac it is on all of them, or only on the main one if you turn off **Aquarium on every display**.
+Choose under the fish icon: one of them, or all of them joined into one long aquarium, where fish swim from one monitor to the next. On a Mac you can also have a separate aquarium on each.
 
 **How do I remove it?**
 On Windows click the fish icon by the clock, turn off **Start with Windows**, choose **Exit** and delete the file. The settings are in `%LOCALAPPDATA%\ProcessPond`; you can delete that folder too. On a Mac turn off starting at login in the menu under the fish icon, choose **Quit** and move the app to the Trash.

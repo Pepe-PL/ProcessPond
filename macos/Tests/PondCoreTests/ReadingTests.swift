@@ -76,15 +76,15 @@ final class ReadingTests: XCTestCase {
 }
 
 final class LoudnessTests: XCTestCase {
-    private func measure(hz: Double, channels: Int = 1, seconds: Double = 0.5) -> [(bass: Double, mid: Double)] {
+    private func measure(hz: Double, channels: Int = 1, seconds: Double = 0.5) -> [LoudnessMeter.Reading] {
         let rate = 48000.0
         var samples: [Float] = []
         for i in 0..<Int(rate * seconds) {
             for _ in 0..<channels { samples.append(Float(0.5 * sin(2 * .pi * hz * Double(i) / rate))) }
         }
-        var out: [(bass: Double, mid: Double)] = []
+        var out: [LoudnessMeter.Reading] = []
         let meter = LoudnessMeter(sampleRate: rate)
-        samples.withUnsafeBufferPointer { meter.add($0, channels: channels) { out.append(($0, $1)) } }
+        samples.withUnsafeBufferPointer { meter.add($0, channels: channels) { out.append($0) } }
         return out
     }
 
@@ -99,6 +99,15 @@ final class LoudnessTests: XCTestCase {
         XCTAssertLessThan(cymbal.mid, 0.03)
     }
 
+    func testNotesAboveTheBass() throws {
+        let last = { try XCTUnwrap(self.measure(hz: $0).last) }
+        let drum = try last(50), violin = try last(600), flute = try last(1700), cymbal = try last(9000)
+        XCTAssertLessThan(max(drum.low, drum.middle, drum.top), drum.bass * 0.05, "a drum is no melody")
+        XCTAssertGreaterThan(violin.low, max(violin.bass, violin.middle, violin.top))
+        XCTAssertGreaterThan(flute.middle, max(flute.low, flute.top))
+        XCTAssertGreaterThan(cymbal.top, max(cymbal.low, cymbal.middle) * 2)
+    }
+
     func testStereoIsTheSameAsMono() throws {
         XCTAssertEqual(try XCTUnwrap(measure(hz: 60, channels: 2).last).bass, try XCTUnwrap(measure(hz: 60).last).bass, accuracy: 1e-6)
     }
@@ -107,11 +116,11 @@ final class LoudnessTests: XCTestCase {
         var count = 0
         let meter = LoudnessMeter(sampleRate: 48000)
         let loud = [Float](repeating: 0.5, count: 4800), silence = [Float](repeating: 0, count: 48000 * 2)
-        silence.withUnsafeBufferPointer { meter.add($0, channels: 1) { _, _ in count += 1 } }
+        silence.withUnsafeBufferPointer { meter.add($0, channels: 1) { _ in count += 1 } }
         XCTAssertEqual(count, 0)
-        loud.withUnsafeBufferPointer { meter.add($0, channels: 1) { _, _ in count += 1 } }
+        loud.withUnsafeBufferPointer { meter.add($0, channels: 1) { _ in count += 1 } }
         XCTAssertEqual(count, 10)
-        silence.withUnsafeBufferPointer { meter.add($0, channels: 1) { _, _ in count += 1 } }
+        silence.withUnsafeBufferPointer { meter.add($0, channels: 1) { _ in count += 1 } }
         XCTAssertTrue((60...85).contains(count), "\(count)") // 10 + 0.6 s, and the filters ring for a moment
     }
 }

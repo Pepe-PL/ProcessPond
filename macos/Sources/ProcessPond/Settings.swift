@@ -39,14 +39,21 @@ final class Settings: ObservableObject {
         }
     }
 
-    var allScreens: Bool {
-        get { store.object(forKey: "allScreens") as? Bool ?? true }
+    var displays: Displays {
+        get {
+            if let saved = store.string(forKey: "displays").flatMap(Displays.init) { return saved }
+            return store.object(forKey: "allScreens") as? Bool == false ? .main : .each // the older switch
+        }
         set {
+            guard newValue != displays else { return }
             objectWillChange.send()
-            store.set(newValue, forKey: "allScreens")
+            store.set(newValue.saved, forKey: "displays")
             onScreensChange?()
         }
     }
+
+    /// A display was added, removed or moved: the names to choose from are different.
+    func screensChanged() { objectWillChange.send() }
 
     var autostartAsked: Bool {
         get { store.bool(forKey: "autostartAsked") }

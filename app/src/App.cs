@@ -94,10 +94,10 @@ namespace ProcessPond
                 Form next = null;
                 if (wallpaper)
                 {
-                    var screen = WallpaperScreen();
-                    next = new PondWallpaper(screen.Bounds);
+                    var area = WallpaperArea();
+                    next = new PondWallpaper(area);
                     next.Show();
-                    if (!Desktop.Attach(next, screen.Bounds))
+                    if (!Desktop.Attach(next, area))
                     {
                         next.Dispose();
                         next = null;
@@ -140,6 +140,15 @@ namespace ProcessPond
                 }
             }
             finally { moving = false; }
+        }
+
+        /// <summary>One aquarium across all monitors.</summary>
+        bool Joined { get { return settings.Monitor == Settings.AllMonitors && Screen.AllScreens.Length > 1; } }
+
+        /// <summary>The part of the desktop the wallpaper takes.</summary>
+        Rectangle WallpaperArea()
+        {
+            return Joined ? Screen.AllScreens.Select(s => s.Bounds).Aggregate(Rectangle.Union) : WallpaperScreen().Bounds;
         }
 
         Screen WallpaperScreen()
@@ -367,11 +376,10 @@ namespace ProcessPond
         void Guard()
         {
             if (moving || place == null) return;
-            var screen = WallpaperScreen();
             // Explorer takes our window along when it ends; the page inside is then lost as well.
             if (place.IsDisposed || !place.IsHandleCreated) { Restart(); return; }
-            if (!Desktop.InPlace(place.Handle) && !Desktop.Attach(place, screen.Bounds)) { Restart(); return; }
-            covered = Desktop.Covered(screen);
+            if (!Desktop.InPlace(place.Handle) && !Desktop.Attach(place, WallpaperArea())) { Restart(); return; }
+            covered = Joined ? Screen.AllScreens.All(Desktop.Covered) : Desktop.Covered(WallpaperScreen());
             UpdatePause();
         }
 
@@ -381,7 +389,7 @@ namespace ProcessPond
             Point p = Cursor.Position;
             if (p == lastMouse) return;
             lastMouse = p;
-            var area = WallpaperScreen().Bounds;
+            var area = WallpaperArea();
             bool inside = area.Contains(p) && Desktop.UnderMouse(p);
             if (inside) Send(new { type = "pointer", x = p.X - area.X, y = p.Y - area.Y });
             else if (mouseInside) Send(new { type = "pointer" });
@@ -393,7 +401,7 @@ namespace ProcessPond
             ui.Post(delegate
             {
                 if (closing || moving || !(place is PondWallpaper) || !place.IsHandleCreated) return; // Guard deals with a lost window
-                if (!Desktop.Attach(place, WallpaperScreen().Bounds)) Restart();
+                if (!Desktop.Attach(place, WallpaperArea())) Restart();
             }, null);
         }
 
@@ -442,7 +450,7 @@ namespace ProcessPond
                 for (int i = 0; i < screens.Length; i++)
                 {
                     var screen = screens[i];
-                    var item = new ToolStripMenuItem((i + 1) + "  (" + screen.Bounds.Width + " × " + screen.Bounds.Height + ")") { Checked = screen.DeviceName == WallpaperScreen().DeviceName };
+                    var item = new ToolStripMenuItem((i + 1) + "  (" + screen.Bounds.Width + " × " + screen.Bounds.Height + ")") { Checked = !Joined && screen.DeviceName == WallpaperScreen().DeviceName };
                     item.Click += delegate
                     {
                         settings.Monitor = screen.DeviceName;
@@ -450,6 +458,13 @@ namespace ProcessPond
                     };
                     monitors.DropDownItems.Add(item);
                 }
+                var all = new ToolStripMenuItem(T("All monitors joined")) { Checked = Joined };
+                all.Click += delegate
+                {
+                    settings.Monitor = Settings.AllMonitors;
+                    if (place is PondWallpaper) DisplayChanged(null, null);
+                };
+                monitors.DropDownItems.Add(all);
             };
 
             return menu;

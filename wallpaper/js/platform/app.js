@@ -4,7 +4,7 @@
  *
  * Messages from the app:
  *   {type:'snapshot', ...}              the process list, see js/data/source.js
- *   {type:'audio', bass, mid}           loudness of the music, see js/data/audio-source.js
+ *   {type:'audio', bass, mid, high}     loudness of the music, see js/data/audio-source.js
  *   {type:'system', gpu}                load of the graphics card, 0..1
  *   {type:'track', track}               the song that plays now or null, in Lively's format
  *   {type:'property', name, value}      a setting, in Lively's format (LivelyProperties.json)
@@ -98,7 +98,7 @@
     const msg = e.data;
     switch (msg && msg.type) {
       case 'snapshot': if (onSnapshot && PP.sources.read(msg)) onSnapshot(msg); break;
-      case 'audio': if (onReading && msg.bass >= 0 && msg.mid >= 0) onReading(msg.bass, msg.mid); break;
+      case 'audio': if (onReading && msg.bass >= 0 && msg.mid >= 0) onReading(msg.bass, msg.mid, msg.high); break;
       case 'system': window.livelySystemInformation({ CurrentGpu3D: msg.gpu * 100 }); break;
       case 'track': window.livelyCurrentTrack(msg.track); break;
       case 'property':

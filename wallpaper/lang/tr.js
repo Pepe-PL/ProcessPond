@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "Pencerede",
   "As the wallpaper": "Duvar kâğıdı olarak",
   "Monitor": "Monitör",
+  "All monitors joined": "Tüm monitörler birleşik",
   "Pause": "Duraklat",
   "Settings…": "Ayarlar…",
   "Start with Windows": "Windows ile başlat",

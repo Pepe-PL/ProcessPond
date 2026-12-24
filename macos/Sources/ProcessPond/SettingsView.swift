@@ -21,7 +21,7 @@ struct SettingsView: View {
                 Section(section.title) {
                     ForEach(section.ids.compactMap(property)) { described($0) }
                     if section.ids.contains("fps") {
-                        Toggle(T("Akwarium na każdym ekranie", "Aquarium on every display"), isOn: Binding(get: { settings.allScreens }, set: { settings.allScreens = $0 }))
+                        if NSScreen.screens.count > 1 { displays }
                     }
                     if section.ids.contains("music") {
                         Text(T("macOS zapyta o zgodę na nagrywanie dźwięku systemu. Aplikacja mierzy tylko głośność i niczego nie zapisuje. Tytuły utworów podają Muzyka i Spotify.",
@@ -38,6 +38,19 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(minWidth: 480, idealWidth: 540, minHeight: 400, idealHeight: 720)
+    }
+
+    private var displays: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Picker(T("Ekrany", "Displays"), selection: Binding(get: { settings.displays.shown }, set: { settings.displays = $0 })) {
+                ForEach(Displays.choices, id: \.value) { Text($0.name).tag($0.value) }
+            }
+            if settings.displays == .joined {
+                Text(T("Ryby przepływają z ekranu na ekran. Kolejność ekranów jest w Ustawieniach systemowych, w sekcji Ekrany.",
+                       "Fish swim from one display to the next. Their order is set in System Settings, under Displays."))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+        }
     }
 
     private func property(_ id: String) -> Property? { settings.properties.first { $0.id == id } }

@@ -6,7 +6,7 @@ import PondCore
 /// Listens to how loud the sound playing on this Mac is, only while the music option is on.
 /// macOS asks the user for permission the first time. The sound is measured and forgotten at once.
 final class SystemSound {
-    /// bass, mid, bass, mid... one pair for every 10 ms, the newest last.
+    /// Five numbers for every 10 ms, the newest last, see LoudnessMeter.Reading.
     var onReadings: (([Float]) -> Void)?
     private(set) var problem: String?
 
@@ -86,9 +86,9 @@ final class SystemSound {
         try check("procedure", AudioDeviceCreateIOProcIDWithBlock(&procedure, device, queue) { [weak self] _, input, _, _, _ in
             for buffer in UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)).prefix(1) {
                 let samples = UnsafeBufferPointer<Float>(buffer)
-                meter.add(samples, channels: Int(buffer.mNumberChannels)) { bass, mid in
-                    waiting += [Float(bass), Float(mid)]
-                    guard waiting.count >= 4 else { return }
+                meter.add(samples, channels: Int(buffer.mNumberChannels)) { r in
+                    waiting += [r.bass, r.mid, r.low, r.middle, r.top].map(Float.init)
+                    guard waiting.count >= 10 else { return }
                     let readings = waiting
                     waiting.removeAll(keepingCapacity: true)
                     DispatchQueue.main.async { self?.onReadings?(readings) }
