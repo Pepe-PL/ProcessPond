@@ -102,7 +102,7 @@ Połączone procesy mają też `id` (stała tożsamość programu) i `count` (il
 Kod jest w `app/src`. Aplikacja pokazuje `wallpaper/index.html?host=app` w WebView2 i rozmawia ze stroną wiadomościami, opisanymi na początku `wallpaper/js/platform/app.js`. Nie ma serwera ani otwartego portu. Strony są podawane z pamięci, a innego adresu nie da się otworzyć (`Browser.cs`).
 
 - **`App.cs`** łączy wszystko: akwarium, okno lub tapetę, dane, ustawienia i ikonę przy zegarze. Przełączanie między oknem a tapetą przenosi tę samą stronę, więc ryby pływają dalej.
-- **`Desktop.cs`** wstawia okno za ikony pulpitu. Windows nie ma na to oficjalnego sposobu; oba znane układy (Windows 11 24H2 i nowsze oraz starsze) są tam opisane. Gdy się nie uda, akwarium zostaje w oknie.
+- **`Desktop.cs`** wstawia okno za ikony pulpitu. Windows nie ma na to oficjalnego sposobu; oba znane układy (Windows 11 24H2 i nowsze oraz starsze) są tam opisane. Gdy się nie uda, akwarium zostaje w oknie. Przy połączonych monitorach to jedno okno na wszystkich.
 - **Pauza:** tapeta staje, gdy okno zasłania cały monitor, gdy komputer jest zablokowany albo z menu. Zminimalizowane okno też staje.
 - **`Feed.cs`** zbiera dane tymi samymi klasami co pomocnik. **`Songs.cs`** czyta utwór ze sterowania multimediami Windows, a **`Gpu.cs`** obciążenie karty graficznej.
 - **Ustawienia** opisuje `wallpaper/LivelyProperties.json`, wspólnie dla Lively i aplikacji: nowa opcja sama pojawia się w oknie ustawień (`app/page`). Jej tekst dopisz też do `wallpaper/lang/en.js`. Wartości są w `%LOCALAPPDATA%\ProcessPond\settings.json`.
@@ -129,6 +129,7 @@ Kod jest w `macos/`. Jedna aplikacja zastępuje Lively i pomocnika, a pokazuje t
 - **Gry** same się przedstawiają w `Info.plist` (kategoria App Store albo tryb gry), leżą w folderze sklepu albo mają w środku pliki silnika gry. Reguły są w `Games.swift`.
 - **Rysowanie:** `wallpaper/js/platform/webgl.js` zastępuje canvas 2D i wysyła cały obraz do karty graficznej w kilku paczkach. W WebKit każde `drawImage()` to osobne zadanie, a klatka ma ich ok. tysiąca. Plik zna tylko te funkcje canvasa, których używa akwarium, więc nową trzeba dopisać także tam.
 - **Pauza:** tapeta staje, gdy przez 3 s widać mniej niż 0,5% pulpitu. Kliknięcie pulpitu uruchamia ją od razu, zanim okna się rozsuną. Przy odsłoniętym pulpicie macOS podaje mylne położenie okien, więc ten stan rozpoznajemy po przezroczystym oknie, które WindowManager kładzie na każdym ekranie.
+- **Kilka ekranów:** wybór jest w `Displays.swift`. macOS pokazuje okno tylko na jednym ekranie, więc połączone akwarium to jedna strona o szerokości wszystkich ekranów, a `macos.js` rysuje jej pozostałe części w widoku na każdym z nich. Kopiowanie gotowego obrazu trwało 30 razy dłużej.
 - **Mysz:** kliknięcia trafiają na pulpit jak zwykle. Śledzone jest tylko położenie kursora, a to nie wymaga zgody.
 - Dwie rzeczy korzystają z funkcji, których Apple nie dokumentuje, wyszukiwanych w trakcie działania: „nie odpowiada” oraz „dla kogo pracuje proces systemowy”. Jeśli przyszły macOS je usunie, znikną tylko te szczegóły.
 - `ProcessPond.app/Contents/MacOS/ProcessPond --print` wypisuje jeden odczyt jako JSON.
@@ -139,10 +140,10 @@ Kod jest w `macos/`. Jedna aplikacja zastępuje Lively i pomocnika, a pokazuje t
 `helper/src/Audio.cs` 100 razy na sekundę mierzy głośność dźwięku. Aplikacja przekazuje ją wiadomością, a pomocnik osobnym połączeniem, `ws://127.0.0.1:17865/audio`:
 
 ```json
-{ "type": "audio", "bass": 0.0731, "mid": 0.1205 }
+{ "type": "audio", "bass": 0.0731, "mid": 0.1205, "high": [0.0412, 0.0233, 0.0051] }
 ```
 
-`bass` to dźwięki poniżej 150 Hz, `mid` to wszystko poniżej 2 kHz. Talerze są pominięte celowo: często grają między uderzeniami i mylą tempo.
+`bass` to dźwięki poniżej 150 Hz, `mid` to wszystko poniżej 2 kHz. Talerze są pominięte celowo: często grają między uderzeniami i mylą tempo. `high` to dźwięki powyżej basu: od 350 Hz do 1 kHz, od 1 do 3 kHz i powyżej 3 kHz. Nie wpływają na tempo. Każda nowa nuta trąca rośliny (`note()` w `environment.js`), ok. 20 ms po tym, jak ją słychać. Nuty przechodzące płynnie jedna w drugą, jak na skrzypcach, poznajemy po zmianie wysokości, i to tylko mniej więcej połowę.
 
 Przy wyłączonej muzyce nic nie słucha. `wallpaper/js/core/beat.js` znajduje tempo i przewiduje następne uderzenie. Lively też potrafi przekazać dźwięk (`--audio`), ale w porcjach po 50 ms uśrednianych po dwie, więc spóźnienie widać.
 

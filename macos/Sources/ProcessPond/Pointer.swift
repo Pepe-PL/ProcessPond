@@ -33,9 +33,7 @@ final class Pointer {
         let mouse = NSEvent.mouseLocation
         let free = Self.isOverDesktop(mouse)
         for wallpaper in wallpapers() {
-            let frame = wallpaper.window.frame
-            wallpaper.send(pointer: free && !wallpaper.paused && NSMouseInRect(mouse, frame, false)
-                ? CGPoint(x: mouse.x - frame.minX, y: frame.maxY - mouse.y) : nil)
+            wallpaper.send(pointer: free && !wallpaper.paused ? wallpaper.place(of: mouse) : nil)
         }
     }
 

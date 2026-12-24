@@ -6,17 +6,28 @@ using System.Threading;
 namespace ProcessPond
 {
     /// <summary>
-    /// Measures how loud the sound playing on this computer is, about 100 times a second: the bass alone,
-    /// and everything except high sounds. Cymbals and hisses are left out, because they often play
-    /// between the beats and would pull the plants away from the drums.
+    /// Measures how loud the sound playing on this computer is, about 100 times a second: the bass,
+    /// everything except high sounds (for the tempo, because cymbals often play between the beats and
+    /// would pull the plants away from the drums), and the notes above the bass in three bands.
     /// It works only while a wallpaper with the music option on is connected. The sound itself is
-    /// never kept or sent: only these two numbers leave this class.
+    /// never kept or sent: only these five numbers leave this class.
     /// Lively can pass sound to a wallpaper too, but in 50 ms pieces averaged over two, which is
     /// late enough to see.
     /// </summary>
     class AudioMeter
     {
-        const double BassHz = 150, MidHz = 2000;
+        const double BassHz = 150, MidHz = 2000, NotesHz = 350, MiddleHz = 1000, TopHz = 3000;
+
+        /// <summary>Two simple filters one after another. They let through what is below the given frequency, or above it.</summary>
+        class Filter
+        {
+            readonly double k;
+            double a, b;
+            public Filter(double hz, int rate) { k = 1 - Math.Exp(-2 * Math.PI * hz / rate); }
+            public double Below(double s) { a += (s - a) * k; b += (a - b) * k; return b; }
+            public double Above(double s) { a += (s - a) * k; double h = s - a; b += (h - b) * k; return h - b; }
+        }
+
         readonly Action<string> send;
         readonly ManualResetEvent wanted = new ManualResetEvent(false);
 
@@ -72,8 +83,9 @@ namespace ProcessPond
                     capture = (IAudioCaptureClient)service;
                     client.Start();
 
-                    double k = 1 - Math.Exp(-2 * Math.PI * BassHz / rate), low1 = 0, low2 = 0, bass = 0;
-                    double km = 1 - Math.Exp(-2 * Math.PI * MidHz / rate), mid1 = 0, mid2 = 0, mid = 0;
+                    Filter bassOf = new Filter(BassHz, rate), midOf = new Filter(MidHz, rate), notesOf = new Filter(NotesHz, rate);
+                    Filter lowOf = new Filter(MiddleHz, rate), middleFrom = new Filter(MiddleHz, rate), middleTo = new Filter(TopHz, rate), topOf = new Filter(TopHz, rate);
+                    double bass = 0, mid = 0, low = 0, middle = 0, top = 0;
                     int count = 0, block = rate / 100, quiet = 1000;
                     var samples = new float[0];
                     int checkedAt = Environment.TickCount;
@@ -98,19 +110,24 @@ namespace ProcessPond
                                 double s = 0;
                                 for (int c = 0; c < channels; c++) s += samples[i + c];
                                 s /= channels;
-                                low1 += (s - low1) * k;
-                                low2 += (low1 - low2) * k;
-                                bass += low2 * low2;
-                                mid1 += (s - mid1) * km;
-                                mid2 += (mid1 - mid2) * km;
-                                mid += mid2 * mid2;
+                                double b = bassOf.Below(s), m = midOf.Below(s), h = notesOf.Above(s);
+                                double l = lowOf.Below(h), d = middleTo.Below(middleFrom.Above(h)), t = topOf.Above(h);
+                                bass += b * b;
+                                mid += m * m;
+                                low += l * l;
+                                middle += d * d;
+                                top += t * t;
                                 if (++count < block) continue;
                                 bass = Math.Sqrt(bass / count);
                                 mid = Math.Sqrt(mid / count);
+                                low = Math.Sqrt(low / count);
+                                middle = Math.Sqrt(middle / count);
+                                top = Math.Sqrt(top / count);
                                 // Zeros are sent for 0.6 s, so a short silence between two beats is seen as such.
-                                quiet = mid > 1e-5 ? 0 : quiet + 1;
-                                if (quiet < 60) send("{\"type\":\"audio\",\"bass\":" + Number(bass) + ",\"mid\":" + Number(mid) + "}");
-                                bass = mid = 0;
+                                quiet = Math.Max(mid, top) > 1e-5 ? 0 : quiet + 1;
+                                if (quiet < 60) send("{\"type\":\"audio\",\"bass\":" + Number(bass) + ",\"mid\":" + Number(mid) +
+                                    ",\"high\":[" + Number(low) + "," + Number(middle) + "," + Number(top) + "]}");
+                                bass = mid = low = middle = top = 0;
                                 count = 0;
                             }
                         }

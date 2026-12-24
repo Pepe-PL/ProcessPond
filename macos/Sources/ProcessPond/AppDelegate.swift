@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var settingsWindow: NSWindow?
 
     private let status = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let displays = NSMenuItem(title: T("Ekrany", "Displays"), action: nil, keyEquivalent: "")
     private let pause = NSMenuItem(title: "", action: #selector(togglePause), keyEquivalent: "")
     private let autostart = NSMenuItem(title: T("Uruchamiaj przy logowaniu", "Start at login"), action: #selector(toggleAutostart), keyEquivalent: "")
 
@@ -46,11 +47,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let menu = NSMenu()
         menu.delegate = self
+        displays.submenu = NSMenu()
         status.isEnabled = false
         menu.autoenablesItems = false
         for item in [status, .separator(),
                      NSMenuItem(title: T("Ustawienia…", "Settings…"), action: #selector(showSettings), keyEquivalent: ","),
-                     pause, autostart, .separator(),
+                     displays, pause, autostart, .separator(),
                      NSMenuItem(title: T("O programie ProcessPond", "About ProcessPond"), action: #selector(about), keyEquivalent: ""),
                      NSMenuItem(title: T("Zakończ", "Quit"), action: #selector(quit), keyEquivalent: "q")] {
             if item.action != nil { item.target = self }
@@ -61,10 +63,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         status.title = wallpapers.status
+        displays.isHidden = NSScreen.screens.count < 2
+        displays.submenu?.items = Displays.choices.map { choice in
+            let item = NSMenuItem(title: choice.name, action: #selector(chooseDisplays), keyEquivalent: "")
+            item.target = self
+            item.representedObject = choice.value
+            item.state = choice.value == settings.displays.shown ? .on : .off
+            return item
+        }
         pause.title = wallpapers.pausedByUser ? T("Wznów", "Resume") : T("Wstrzymaj", "Pause")
         autostart.state = Autostart.isOn ? .on : .off
     }
 
+    @objc private func chooseDisplays(_ item: NSMenuItem) {
+        if let choice = item.representedObject as? Displays { settings.displays = choice }
+    }
     @objc private func togglePause() { wallpapers.pausedByUser.toggle() }
     @objc private func toggleAutostart() { setAutostart(!Autostart.isOn) }
     @objc private func quit() { NSApp.terminate(nil) }

@@ -61,6 +61,7 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 **🖥️ Okno albo tapeta**
 - Zwykłe okno, pełny ekran (F11) albo żywa tapeta za ikonami pulpitu
 - Jedno kliknięcie przenosi akwarium z okna na pulpit i z powrotem, a ryby pływają dalej
+- Kilka monitorów: wybierz jeden albo połącz je w jedno długie akwarium
 - Ikona przy zegarze: okno lub tapeta, monitor, pauza, ustawienia, start z Windowsem
 - Jest też wersja [do Lively Wallpaper](#masz-już-lively-wallpaper)
 
@@ -96,7 +97,8 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 
 **🎵 Muzyka**
 - Rośliny tańczą do wszystkiego, co gra komputer
-- Słucha bębnów i basu, a nie talerzy
+- Rytm znajduje w bębnach i basie, a nie w talerzach
+- Melodia też się liczy: każda nuta trąca rośliny, niska głównie duże, wysoka głównie małe
 - Rozpoznaje tempo i przewiduje następne uderzenie, więc ruch się nie spóźnia
 - Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie; pojedyncze dźwięki poruszają nimi tylko trochę
 - Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z okładką, tytułem, wykonawcą i albumem (można wyłączyć)
@@ -221,7 +223,7 @@ W **Ustawieniach** wpisz nazwę z dymka (np. `Untitled.exe`) w polu „To też s
 Flaga pokazuje to, co odtwarzacz poda Windowsowi. Przeglądarki internetowe na przykład nie podają albumu.
 
 **Mam kilka monitorów.**
-W Windowsie tapeta jest na jednym z nich. Wybierzesz go pod ikoną ryby przy zegarze. Na Macu jest na wszystkich albo tylko na głównym, gdy wyłączysz **Akwarium na każdym ekranie**.
+Wybierz pod ikoną ryby: jeden z nich albo wszystkie połączone w jedno długie akwarium, w którym ryby przepływają z monitora na monitor. Na Macu możesz też mieć osobne akwarium na każdym.
 
 **Jak to usunąć?**
 W Windowsie kliknij ikonę ryby przy zegarze, wyłącz **Uruchamiaj razem z Windowsem**, wybierz **Zakończ** i usuń plik. Ustawienia są w `%LOCALAPPDATA%\ProcessPond`; ten folder też możesz usunąć. Na Macu wyłącz uruchamianie przy logowaniu w menu pod ikoną ryby, wybierz **Zakończ** i przenieś aplikację do Kosza.

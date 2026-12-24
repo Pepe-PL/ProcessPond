@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "창으로 표시",
   "As the wallpaper": "배경 화면으로 표시",
   "Monitor": "모니터",
+  "All monitors joined": "모든 모니터 연결",
   "Pause": "일시 중지",
   "Settings…": "설정…",
   "Start with Windows": "Windows와 함께 시작",

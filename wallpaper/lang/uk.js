@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "У вікні",
   "As the wallpaper": "Як шпалери",
   "Monitor": "Монітор",
+  "All monitors joined": "Усі монітори разом",
   "Pause": "Пауза",
   "Settings…": "Налаштування…",
   "Start with Windows": "Запускати разом із Windows",

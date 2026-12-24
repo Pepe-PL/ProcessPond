@@ -269,7 +269,7 @@
       },
       setTransform(a1, b1, c1, d1, e1, f1) { a = a1; b = b1; c = c1; d = d1; e = e1; f = f1; },
       transform(a1, b1, c1, d1, e1, f1) {
-        ctx.setTransform(a * a1 + c * b1, b * a1 + d * b1, a * c1 + c * d1, b * c1 + d * d1, a * e1 + c * f1 + e, b * e1 + d * f1 + f);
+        [a, b, c, d, e, f] = [a * a1 + c * b1, b * a1 + d * b1, a * c1 + c * d1, b * c1 + d * d1, a * e1 + c * f1 + e, b * e1 + d * f1 + f];
       },
       translate(x, y) { e += a * x + c * y; f += b * x + d * y; },
       scale(x, y) { a *= x; b *= x; c *= y; d *= y; },

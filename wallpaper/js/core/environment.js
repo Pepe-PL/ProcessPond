@@ -24,6 +24,10 @@
   const MAX_BUBBLES = 160;
   const SNOW_COUNT = 50;
 
+  const SPRINGS = [1.9, 2.5, 3.2].map((f) => f * TAU); // how fast they swing, big plants slower
+  const DAMPING = 0.3;     // a note is over after about one swing
+  const PLUCK = 0.16;      // how far a strong note bends a plant (the beat: up to 0.13..0.22)
+
   function hexToRgb(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
     const n = m ? parseInt(m[1], 16) : 0x2a8ccf;
@@ -139,6 +143,9 @@
     this.loud = 0.5;
     this.loudTo = 0.5;
     this.loudAge = 0;   // s since the last reading
+    // Each note plucks the plants like a string: they spring aside and swing back. Low, middle and
+    // top notes have a spring each; big plants follow mostly the low ones, small ones the top ones.
+    this.springs = SPRINGS.map(() => ({ x: 0, v: 0 }));
     this.reef = { x: 0, y: 0, r: 0 };
     this.bg = null;
     this.time = 0;
@@ -230,11 +237,12 @@
     const mist = toHex(mix(this.water, [225, 245, 252], 0.25));
     const deep = toHex(mix(this.water, [6, 30, 60], 0.6));
     const LOOK = { backDune: [mist, 0.5], reef: [deep, 0.1], sand: [deep, 0.22], fold: [deep, 0.25], bank: [deep, 0.42] };
-    const item = (layer, name, x, y, cell, flip) => ({
+    const item = (layer, name, x, y, cell, flip, size = cell / T) => ({
       name, x, y, cell, flip: !!flip, tint: LOOK[layer][0], tintAlpha: LOOK[layer][1],
       sway: !/^(rock|seaweed_orange)/.test(name), // the orange coral is stiff
       ph: r() * TAU, f: 0.45 + r() * 0.35,
       dance: 0.13 + ((x * 0.618) % 1) * 0.09, // how far music moves it
+      notes: size > 2.6 ? [1, 0.45, 0.2] : size > 1.6 ? [0.45, 1, 0.45] : [0.4, 0.7, 1.2],
     });
     this.plants = {};
     for (const layer of Object.keys(PLANTS)) {
@@ -245,7 +253,7 @@
     const k = T * Math.min(1, w / (T * 13));
     const rx = REEF_X * w;
     this.plants.reef = REEF.map(([name, dx, dy, size, flip]) =>
-      item('reef', name, rx + dx * k, this.footing('sand', rx + dx * k, size * k * 0.75) - dy * k, size * k, flip));
+      item('reef', name, rx + dx * k, this.footing('sand', rx + dx * k, size * k * 0.75) - dy * k, size * k, flip, size));
 
     this.reef = { x: rx + 0.5 * k, y: this.crest('sand', rx) - 1.6 * k, r: 5 * k };
 
@@ -441,6 +449,7 @@
       this.phase = (this.phase + dt * Math.PI / this.period + fix) % TAU;
     }
     this.lean = this.dance * Math.cos(this.phase);
+    this.swingSprings(dt);
 
     if (this.festive) this.festive.update(dt, this);
 
@@ -468,6 +477,25 @@
       if (s.y > 1) s.y -= 1;
       if (s.x > 1) s.x -= 1;
     }
+  };
+
+  Environment.prototype.swingSprings = function (dt) {
+    for (let i = 0; i < SPRINGS.length; i++) {
+      const s = this.springs[i], w = SPRINGS[i];
+      if (!s.x && !s.v) continue;
+      const fade = Math.exp(-DAMPING * w * dt), c = Math.cos(w * dt), k = Math.sin(w * dt); // exact, so any frame rate looks the same
+      const x = s.x, v = s.v / w + DAMPING * x;
+      s.x = fade * (x * c + v * k);
+      s.v = w * (fade * (v * c - x * k) - DAMPING * s.x);
+      if (Math.abs(s.x) + Math.abs(s.v) / w < 1e-4) s.x = s.v = 0;
+    }
+  };
+
+  /** A note has begun: band 0 = low, 1 = middle, 2 = top; strength 0..1. */
+  Environment.prototype.note = function (band, strength) {
+    const s = this.springs[band], w = SPRINGS[band];
+    const side = s.x > 0 || (s.x === 0 && band % 2) ? -1 : 1; // through the middle to the other side: a clear move for every note
+    s.v = side * w * strength * 1.5;
   };
 
   /** How loud the music is now, 0..1. */
@@ -599,6 +627,13 @@
     ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
   };
 
+  /** How far the notes bend this plant now. */
+  Environment.prototype.plucked = function (p) {
+    const n = p.notes, s = this.springs;
+    const x = n[0] * s[0].x + n[1] * s[1].x + n[2] * s[2].x;
+    return PLUCK * x / (1 + 0.35 * Math.abs(x)); // many notes at once must not tear it off
+  };
+
   /** Rocks stand still; plants are skewed around their base, swaying with the current. */
   Environment.prototype.drawPlants = function (ctx, list) {
     if (!list) return;
@@ -611,7 +646,7 @@
       let canvas = img.canvas;
       if (this.festive && !p.sway && p.name.startsWith('rock')) canvas = this.withSnow(canvas, p.cell * density);
       const cw = canvas.width / density, ch = canvas.height / density;
-      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend + this.lean * p.dance : 0;
+      const skew = p.sway ? Math.sin(this.time * p.f + p.ph) * swing + bend + this.lean * p.dance + this.plucked(p) : 0;
       ctx.setTransform(p.flip ? -s : s, 0, -skew * s, p.sway ? s * stretch : s, p.x * s, p.y * s);
       ctx.drawImage(canvas, -cw / 2, -ch, cw, ch);
     }

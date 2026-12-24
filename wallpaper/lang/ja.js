@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "ウィンドウで表示",
   "As the wallpaper": "壁紙として表示",
   "Monitor": "モニター",
+  "All monitors joined": "すべてのモニターをつなげる",
   "Pause": "一時停止",
   "Settings…": "設定…",
   "Start with Windows": "Windows と同時に起動",

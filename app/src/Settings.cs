@@ -64,7 +64,10 @@ namespace ProcessPond
             set { saved["language"] = value; Save(); }
         }
 
-        /// <summary>Device name of the monitor with the wallpaper, null = the main one.</summary>
+        /// <summary>The value of Monitor for one aquarium across all of them.</summary>
+        public const string AllMonitors = "all";
+
+        /// <summary>Device name of the monitor with the wallpaper, null = the main one, or AllMonitors.</summary>
         public string Monitor
         {
             get { return Get(saved, "monitor") as string; }

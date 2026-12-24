@@ -61,7 +61,7 @@ Merged processes also have `id` (the program's stable identity) and `count`; `pi
 The code is in `app/src`. It shows `wallpaper/index.html?host=app` in WebView2 and talks to it with web messages, listed at the top of `wallpaper/js/platform/app.js`. There is no server and no open port. The pages are answered from memory, and no other address can be opened (`Browser.cs`).
 
 - **`App.cs`** joins everything: the aquarium, the window or the wallpaper, the data, the settings and the icon by the clock. Switching between the window and the wallpaper moves the same page, so the fish carry on.
-- **`Desktop.cs`** puts the window behind the desktop icons. Windows has no official way to do this; the two known layouts (Windows 11 24H2 and newer, and older ones) are described there. When it fails, the aquarium stays in a window.
+- **`Desktop.cs`** puts the window behind the desktop icons. Windows has no official way to do this; the two known layouts (Windows 11 24H2 and newer, and older ones) are described there. When it fails, the aquarium stays in a window. With all monitors joined it is one window across them.
 - **Pause:** the wallpaper stops when a window covers the whole monitor, when the computer is locked, or from the menu. A minimised window stops too.
 - **`Feed.cs`** collects the data with the same classes as the helper. **`Songs.cs`** reads the song from the Windows media controls, **`Gpu.cs`** the load of the graphics card.
 - **Settings** are described in `wallpaper/LivelyProperties.json`, for Lively and the app alike: a new option appears in the settings window (`app/page`) by itself. Its text also goes into `wallpaper/lang/en.js`. Values are saved in `%LOCALAPPDATA%\ProcessPond\settings.json`.
@@ -88,6 +88,7 @@ The code is in `macos/`. One app does the work of both Lively and the helper, an
 - **Games** say so in their `Info.plist` (App Store category or Game Mode), or are in a shop's folder, or have files of a game engine inside. The rules are in `Games.swift`.
 - **Drawing:** `wallpaper/js/platform/webgl.js` takes the place of the 2D canvas and sends the whole picture to the graphics card in a few batches. In WebKit each `drawImage()` is a separate job, and a frame has about a thousand. It offers only the canvas calls the aquarium uses, so a new one has to be added there too.
 - **Pause:** a wallpaper stops after less than 0.5% of the desktop could be seen for 3 s. A click on the desktop starts it at once, before the windows slide away. While the desktop is shown macOS reports false window positions, so this state is recognised by the clear window that WindowManager puts over each screen.
+- **Several displays:** `Displays.swift` holds the choice. macOS shows a window on one display only, so a joined aquarium is one page as wide as all displays, and `macos.js` draws its other parts into a view on each of them. Copying the finished picture instead took 30 times longer.
 - **Mouse:** clicks go to the desktop as usual. Only the pointer's position is followed, which needs no permission.
 - Two things use functions that Apple does not document, looked up at run time: "not responding" and "which app a system helper works for". If a future macOS drops them, only those details disappear.
 - `ProcessPond.app/Contents/MacOS/ProcessPond --print` writes one reading as JSON.
@@ -98,10 +99,10 @@ The code is in `macos/`. One app does the work of both Lively and the helper, an
 `helper/src/Audio.cs` measures how loud the sound is 100 times a second. The app passes it on as a message, the helper on a separate connection, `ws://127.0.0.1:17865/audio`:
 
 ```json
-{ "type": "audio", "bass": 0.0731, "mid": 0.1205 }
+{ "type": "audio", "bass": 0.0731, "mid": 0.1205, "high": [0.0412, 0.0233, 0.0051] }
 ```
 
-`bass` is below 150 Hz, `mid` is everything below 2 kHz. Cymbals are left out on purpose: they often play between the beats and mislead the tempo.
+`bass` is below 150 Hz, `mid` is everything below 2 kHz. Cymbals are left out on purpose: they often play between the beats and mislead the tempo. `high` is the notes above the bass: 350 Hz to 1 kHz, 1 to 3 kHz and above 3 kHz. They do not touch the tempo. Each new note plucks the plants (`note()` in `environment.js`), about 20 ms after it is heard. Notes that flow into one another, as on a violin, are recognised by the change of pitch, and only about half of them.
 
 Nothing listens while the music option is off. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
 

@@ -1,7 +1,7 @@
 import AppKit
 import PondCore
 
-/// Keeps one aquarium on every screen and stops those that nobody can see.
+/// Keeps the aquariums on the chosen screens and stops those that nobody can see.
 final class Wallpapers: WallpaperOwner {
     private let files: URL
     private let settings: Settings
@@ -35,7 +35,7 @@ final class Wallpapers: WallpaperOwner {
         songs.onChange = { [weak self] track in self?.all.forEach { $0.send(track: track) } }
         pointer = Pointer { [weak self] in self?.all ?? [] }
 
-        NotificationCenter.default.addObserver(self, selector: #selector(arrange), name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(screensChanged), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didHideApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             workspace.addObserver(self, selector: #selector(updatePaused), name: name, object: nil)
@@ -52,15 +52,19 @@ final class Wallpapers: WallpaperOwner {
         self.timer = timer
     }
 
-    @objc private func arrange() {
-        let screens = settings.allScreens ? NSScreen.screens : Array(NSScreen.screens.prefix(1)) // the first has the menu bar
+    @objc private func screensChanged() {
+        settings.screensChanged()
+        arrange()
+    }
+
+    private func arrange() {
         var kept: [Wallpaper] = []
-        for screen in screens {
-            if let old = all.first(where: { $0.screen.id == screen.id }) {
-                old.move(to: screen)
+        for screens in settings.displays.groups {
+            if let old = all.first(where: { $0.panes.map(\.screen.id) == screens.map(\.id) }) {
+                old.move(to: screens)
                 kept.append(old)
             } else {
-                kept.append(Wallpaper(screen: screen, files: files, owner: self))
+                kept.append(Wallpaper(screens: screens, files: files, owner: self))
             }
         }
         let gone = all.filter { old in !kept.contains { $0 === old } }
@@ -93,13 +97,15 @@ final class Wallpapers: WallpaperOwner {
         checkedAt = now
         let windows = all.contains(where: \.mayBeVisible) && !pausedByUser ? Self.windowsOnScreen() : (covering: [], revealed: [])
         for wallpaper in all {
-            let area = Self.fromTopLeft(wallpaper.screen.visibleFrame)
-            let revealed = windows.revealed.contains { $0.contains(area) }
-            if now < revealUntil || wallpaper.mayBeVisible
-                && (revealed || Coverage.visibleShare(of: area, under: windows.covering) >= Self.worthDrawing) {
-                wallpaper.seenAt = now
+            for pane in wallpaper.panes {
+                let area = Self.fromTopLeft(pane.screen.visibleFrame)
+                let revealed = windows.revealed.contains { $0.contains(area) }
+                if now < revealUntil || pane.mayBeVisible
+                    && (revealed || Coverage.visibleShare(of: area, under: windows.covering) >= Self.worthDrawing) {
+                    pane.seenAt = now
+                }
             }
-            wallpaper.paused = pausedByUser || now - wallpaper.seenAt > Self.patience
+            wallpaper.show(wallpaper.panes.map { !pausedByUser && now - $0.seenAt <= Self.patience })
         }
         keepAwake(!pausedByUser)
     }
@@ -159,8 +165,4 @@ final class Wallpapers: WallpaperOwner {
         guard let counts = feed.counts else { return T("Uruchamianie…", "Starting…") }
         return T("Programy: \(counts.programs) · procesy: \(counts.processes)", "Programs: \(counts.programs) · processes: \(counts.processes)")
     }
-}
-
-extension NSScreen {
-    var id: CGDirectDisplayID { (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0 }
 }

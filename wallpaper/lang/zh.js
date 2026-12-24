@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "在窗口中显示",
   "As the wallpaper": "作为壁纸显示",
   "Monitor": "显示器",
+  "All monitors joined": "合并所有显示器",
   "Pause": "暂停",
   "Settings…": "设置…",
   "Start with Windows": "随 Windows 启动",

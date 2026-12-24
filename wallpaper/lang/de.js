@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "In einem Fenster",
   "As the wallpaper": "Als Hintergrundbild",
   "Monitor": "Monitor",
+  "All monitors joined": "Alle Monitore verbunden",
   "Pause": "Pause",
   "Settings…": "Einstellungen…",
   "Start with Windows": "Mit Windows starten",

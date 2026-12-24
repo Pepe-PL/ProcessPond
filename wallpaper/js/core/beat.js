@@ -2,7 +2,9 @@
  * Follows the beat of the music from loudness readings (about 100 per second).
  *
  *   const d = ProcessPond.createBeatDetector();
- *   d.push(bass, mid, ms)   // 0, or the strength 0..1 of a beat that is happening right now
+ *   d.push(bass, mid, ms, high) // 0, or the strength 0..1 of a beat that is happening right now;
+ *                           // high = loudness of [low, middle, top] notes above the bass, may be missing
+ *   d.notes                 // for each of these three: 0, or the strength 0..1 of a note that has just begun
  *   d.period                // ms between beats, 0 while the tempo is not known
  *   d.level                 // how loud it is now, 0..1; 1 = the loudest moment of the last ~20 s.
  *                           // Single notes change it only a little, longer passages fully
@@ -12,6 +14,8 @@
  *   1. "novelty" = how suddenly the sound got louder (relative, so quiet songs work too);
  *   2. the tempo is the distance at which the last seconds of novelty repeat best;
  *   3. the next beat is predicted from that, so the plants do not wait for the sound.
+ * Notes are simpler: each is answered when it is heard, because a melody cannot be predicted.
+ * They never touch the tempo, so cymbals between the beats do not confuse the dance.
  * Until a tempo is found (the first ~2.5 s, or music without one) clear drum hits count as beats.
  */
 (function (PP) {
@@ -29,21 +33,74 @@
   // stay within this anyway; without it the notes of a calm piano piece would throw the plants up
   // and down. How loud the sound is must not matter: we hear it after the player's volume slider.
   const JUMP = 0.12;
+  const BASS_SHARE = 0.35;
+  const NOTE = 0.2;                // how suddenly a band must get louder to count as a new note
+  const PITCH = 2;                 // the weight of a change of pitch next to a change of loudness
+  const NOTE_GAP = 90;             // ms between two notes in one band
+  const NOTE_WAIT = 2;             // readings from noticing a note to knowing how strong it is
   const MIN_GAP = 260;             // ms between two beats without a known tempo
 
+  /** Finds the beginnings of notes in one band. `all` = the loudest any band has been lately. */
+  function createNoteFinder() {
+    let x1 = 0, x2 = 0, peak = 0, slow = null, mean = 0, wait = 0, most = 0, last = 0, at = -1e9;
+    return function (now, all, change, dt, ms) {
+      const x = Math.max(now, x1, x2);
+      x2 = x1; x1 = now;
+      peak = Math.max(x, peak * Math.exp(-dt / 5));
+      const own = Math.max(peak, 0.12 * all, 1e-6); // a band where next to nothing plays stays calm
+      const a = Math.log(0.1 * own + x);
+      if (slow === null) slow = a;
+      const rise = Math.max(0, a - slow, x > 0.5 * all ? change : 0);
+      slow += (a - slow) * (1 - Math.exp(-dt / 0.08));
+      const sudden = rise > NOTE && rise > last && rise > mean * 1.4;
+      last = rise;
+      mean += (rise - mean) * (1 - Math.exp(-dt / 1.5));
+      if (wait) {
+        most = Math.max(most, rise);
+        if (--wait) return 0;
+        return Math.min(1, 0.1 + 0.9 * most) * Math.min(1, 0.4 + x / own);
+      }
+      if (sudden && ms - at >= NOTE_GAP) { at = ms; most = rise; wait = NOTE_WAIT; }
+      return 0;
+    };
+  }
+
+  /**
+   * On a violin or in a song one note flows into the next and nothing gets louder. But the pitch
+   * changes, and with it the balance between the low and the middle band. Returns how suddenly.
+   */
+  function createPitchWatch() {
+    let low = 0, middle = 0, slow = null;
+    return function (high, all, dt) {
+      const k = 1 - Math.exp(-dt / 0.025);
+      low += (high[0] - low) * k;
+      middle += (high[1] + high[2] - middle) * k;
+      const balance = Math.log((0.1 * all + middle + 1e-6) / (0.1 * all + low + 1e-6));
+      if (slow === null) slow = balance;
+      const change = Math.abs(balance - slow);
+      slow += (balance - slow) * (1 - Math.exp(-dt / 0.1));
+      return change * PITCH;
+    };
+  }
+
   PP.createBeatDetector = function () {
+    const notes = [0, 0, 0];
+    let finders, pitch, peakHigh;
     const history = new Float32Array(SIZE); // ring; `slot` counts all slots so far
     const score = new Float32Array(MAX_LAG + 2);
-    let slot, start, last, bass1, bass2, mid1, mid2, peakBass, peakMid, slowBass, slowMid, mean, top, beatAt, lag, next, power, planAt, loudest, level, steady, heard;
+    let slot, start, last, bass1, bass2, mid1, mid2, peakBass, peakMid, slowBass, slowMid, mean, top, beatAt, lag, next, power, planAt, loudest, level, steady, heard, loud1, drum;
 
     function reset(ms) {
       history.fill(0);
       slot = 0; start = last = ms;
-      peakBass = peakMid = mean = top = lag = power = loudest = level = steady = heard = 0;
+      peakBass = peakMid = mean = top = lag = power = loudest = level = steady = heard = loud1 = drum = 0;
       slowBass = slowMid = null;
       bass1 = bass2 = mid1 = mid2 = 0;
       beatAt = next = -1e9;
       planAt = ms + 2500;
+      finders = notes.map(createNoteFinder);
+      pitch = createPitchWatch();
+      peakHigh = 0;
     }
     reset(-1e9);
 
@@ -110,10 +167,25 @@
     return {
       get period() { return lag * STEP; },
       get level() { return Math.max(steady - JUMP, Math.min(steady + JUMP, level)); },
-      push(bass, mid, ms) {
+      notes,
+      push(bass, mid, ms, high) {
         if (ms - last > 700) reset(ms); // the music has just started
         const dt = Math.max(1, Math.min(100, ms - last)) / 1000;
         last = ms;
+        // The ear hears notes better than bass, so they count for more in how loud the music is.
+        let loud = mid;
+        notes.fill(0);
+        if (high) {
+          peakHigh = Math.max(high[0], high[1], high[2], peakHigh * Math.exp(-dt / 5));
+          const change = pitch(high, peakHigh, dt);
+          // A drum sounds in every band. The plants dance to it already, so here it counts for less,
+          // and so do cymbals, which are most of what the top band hears.
+          drum = Math.max(drum * Math.exp(-dt / 0.05), slowBass === null ? 0 : Math.log(0.2 * peakBass + bass) - slowBass);
+          const share = drum > 0.4 ? 0.35 : 1;
+          for (let i = 0; i < 3; i++) notes[i] = finders[i](high[i], peakHigh, change, dt, ms) * share * (i === 2 ? 0.6 : 1);
+          loud = Math.hypot(BASS_SHARE * mid, high[0], high[1], high[2]);
+        }
+
         // 10 ms is shorter than one wave of a deep bass, so single readings ripple. The loudest of
         // three is steady and still rises at once.
         const bassNow = bass, midNow = mid;
@@ -121,8 +193,9 @@
         bass2 = bass1; bass1 = bassNow; mid2 = mid1; mid1 = midNow;
 
         // In decibels, as we hear it: 20 dB below the loudest moment counts as silence.
-        loudest = Math.max(mid, loudest * Math.exp(-dt / 20), 1e-6);
-        level = Math.max(0, 1 + Math.log10(mid / loudest + 1e-9));
+        loud1 = Math.max(loud, loud1 * Math.exp(-dt / 0.02)); // no ripples here either
+        loudest = Math.max(loud1, loudest * Math.exp(-dt / 20), 1e-6);
+        level = Math.max(0, 1 + Math.log10(loud1 / loudest + 1e-9));
 
         heard = Math.min(1.5, heard + dt);
         steady += (level - steady) * Math.min(1, dt / heard);

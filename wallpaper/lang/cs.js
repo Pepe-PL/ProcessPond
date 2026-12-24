@@ -4,6 +4,7 @@ ProcessPond.language({
   "In a window": "V okně",
   "As the wallpaper": "Jako tapeta",
   "Monitor": "Monitor",
+  "All monitors joined": "Všechny monitory spojené",
   "Pause": "Pozastavit",
   "Settings…": "Nastavení…",
   "Start with Windows": "Spouštět s Windows",
