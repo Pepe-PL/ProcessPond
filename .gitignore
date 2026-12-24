@@ -7,3 +7,7 @@ dist/
 node_modules/
 Thumbs.db
 desktop.ini
+
+# macOS
+.DS_Store
+macos/.build/

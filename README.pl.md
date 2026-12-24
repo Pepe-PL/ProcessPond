@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
+![macOS 14.2 lub nowszy](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
 [**Pobierz**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
 
@@ -18,7 +19,7 @@
 
 Otwierasz program, a mała rybka wpływa i rośnie. Zamykasz go i ryba odpływa. Włączasz grę i zjawia się drapieżnik. Gdy coś się zawiesi, jego ryba zmienia się w szkielet.
 
-To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim komputerze. Działa w darmowym programie [Lively Wallpaper](https://github.com/rocksdanister/lively).
+To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim komputerze. W Windowsie działa w darmowym programie [Lively Wallpaper](https://github.com/rocksdanister/lively). Na Macu jest osobną aplikacją.
 
 ## Zobacz, jak działa
 
@@ -85,6 +86,8 @@ To spokojne akwarium na pulpit, które przy okazji mówi prawdę o Twoim kompute
 
 ## Instalacja
 
+### Windows
+
 Potrzebujesz Windows 10 lub 11 (64-bit) i [Lively Wallpaper](https://github.com/rocksdanister/lively). Do pobrania są dwa pliki, razem ok. 750 KB.
 
 1. **Pomocnik.** Pobierz [`ProcessPondHelper.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPondHelper.exe), zapisz go w stałym miejscu (np. w Dokumentach) i uruchom. Na pytanie o start z Windowsem odpowiedz **Tak**.
@@ -93,6 +96,25 @@ Potrzebujesz Windows 10 lub 11 (64-bit) i [Lively Wallpaper](https://github.com/
 
 > [!NOTE]
 > Pomocnik nie ma podpisu cyfrowego, więc Windows może ostrzec przed nieznanym wydawcą. Wybierz **Więcej informacji → Uruchom mimo to** albo [zbuduj go samodzielnie](docs/development.pl.md#budowanie).
+
+### macOS
+
+Potrzebujesz macOS 14.2 lub nowszego, na Macu z Apple silicon albo Intelem. Jedna aplikacja robi wszystko: bez Lively i bez pomocnika. Na razie trzeba ją zbudować samodzielnie, co trwa około minuty:
+
+1. Zainstaluj narzędzia Apple, jeśli ich nie masz: `xcode-select --install`.
+2. W folderze projektu uruchom `tools/build-macos.sh`.
+3. Przenieś `dist/ProcessPond.app` do Aplikacji i otwórz. Na pytanie o uruchamianie przy logowaniu odpowiedz **Tak**.
+
+Ustawienia, wstrzymanie i zakończenie są pod ikoną ryby na pasku menu. Co na Macu jest inne:
+
+- **Aplikacja** to program z ikoną w Docku. Programy, które są tylko na pasku menu, to ryby w tle.
+- Planktonem są **procesy macOS**. Zwykle jest ich kilkaset.
+- **Muzyka** wymaga zgody na nagrywanie dźwięku systemu: macOS zapyta, gdy włączysz tę opcję. Flagi z tytułami działają z Muzyką i Spotify.
+- **Mętna woda** zależy od obciążenia pamięci, bo macOS celowo trzyma pamięć zapełnioną.
+- Tapeta zatrzymuje się, gdy okna zasłaniają cały pulpit.
+
+> [!NOTE]
+> Aplikacja nie jest poświadczona przez Apple. Jeśli masz ją od kogoś innego, macOS zablokuje pierwsze uruchomienie: otwórz *Ustawienia systemowe → Prywatność i ochrona* i wybierz **Otwórz mimo to**.
 
 ## Kto jest kim
 
@@ -119,7 +141,7 @@ Woda też reaguje:
 
 ## Zmień po swojemu
 
-Kliknij kafelek w Lively prawym przyciskiem i wybierz **Customise**.
+W Windowsie kliknij kafelek w Lively prawym przyciskiem i wybierz **Customise**. Na Macu wybierz **Ustawienia** pod ikoną ryby na pasku menu.
 
 | | |
 |:---:|:---:|
@@ -130,27 +152,27 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 
 ## Pytania
 
-**Po co osobny pomocnik?**
+**Po co osobny pomocnik w Windowsie?**
 Ani strona internetowa, ani Lively nie widzą listy uruchomionych programów. Pomocnik ją odczytuje i przekazuje tapecie. Bez niego akwarium pokazuje przykładowe ryby i informuje o tym napisem u góry.
 
 **Czy to jest prywatne?**
-Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa. Tytuły utworów podaje Lively i są tylko pokazywane na ekranie.
+Tak. Pomocnik rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Niczego nie wysyła do sieci i nie zapisuje, co uruchamiasz. Tytuły okien przekazuje tylko dla gier, bo w innych programach mogą zawierać nazwy dokumentów i stron. Przy włączonej muzyce mierzy tylko głośność dźwięku i nigdy go nie nagrywa. Tytuły utworów podaje Lively i są tylko pokazywane na ekranie. Aplikacja na Maca nie ma pomocnika, nie otwiera żadnego portu i w ogóle nie czyta tytułów okien.
 
 **Czy spowolni komputer?**
-Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania.
+Pomocnik zużywa ok. 0,4% jednego rdzenia procesora i 35 MB pamięci. Tapeta rysuje 30 klatek na sekundę i zatrzymuje się całkowicie, gdy Lively ją wstrzyma, np. gdy gra zasłania ekran. Na słabszym komputerze zmniejsz liczbę klatek albo jakość renderowania. Na Macu mini z M4 cała aplikacja zajmuje ok. 4% procesora, gdy widać pulpit, i prawie nic, gdy zasłaniają go okna.
 
 **Gra nie jest drapieżnikiem albo jest nim zwykły program.**
-W **Customise** wpisz nazwę z dymka (np. `Untitled.exe`) w polu „To też są gry” albo „To nie są gry”.
+W **Customise** (na Macu w **Ustawieniach**) wpisz nazwę z dymka (np. `Untitled.exe`) w polu „To też są gry” albo „To nie są gry”.
 
 **Po najechaniu na rybę nic się nie pokazuje.**
-Włącz mysz dla tapet w Lively: *Settings → Wallpaper → Interaction → Wallpaper Input*. Działa tam, gdzie pulpitu nie zasłania okno.
+W Windowsie włącz mysz dla tapet w Lively: *Settings → Wallpaper → Interaction → Wallpaper Input*. Działa tam, gdzie pulpitu nie zasłania okno.
 
 **Jak to usunąć?**
-Kliknij ikonę ryby przy zegarze, wyłącz start z Windowsem, wybierz **Zakończ** i usuń plik. Potem usuń tapetę w Lively.
+W Windowsie kliknij ikonę ryby przy zegarze, wyłącz start z Windowsem, wybierz **Zakończ** i usuń plik. Potem usuń tapetę w Lively. Na Macu wyłącz uruchamianie przy logowaniu w menu pod ikoną ryby, wybierz **Zakończ** i przenieś aplikację do Kosza.
 
 ## Dla programistów
 
-Zwykły JavaScript na canvasie, bez bibliotek i bez budowania. Pomocnik to mały program w C#, który kompiluje się tym, co Windows już ma. Szczegóły: [docs/development.pl.md](docs/development.pl.md).
+Zwykły JavaScript na canvasie, bez bibliotek i bez budowania. Pomocnik to mały program w C#, który kompiluje się tym, co Windows już ma. Aplikacja na Maca jest napisana w Swifcie i pokazuje tę samą tapetę. Szczegóły: [docs/development.pl.md](docs/development.pl.md).
 
 Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPond/issues).
 

@@ -12,6 +12,14 @@ This creates `ProcessPondHelper.exe` and `ProcessPond.zip` in `dist`. It only ne
 
 After you change the wallpaper, import the new package into Lively: it keeps its own copy.
 
+On a Mac:
+
+```bash
+tools/build-macos.sh
+```
+
+This creates `ProcessPond.app` (Apple silicon and Intel) and `ProcessPond-macOS.zip` in `dist`. It only needs the Xcode command line tools. The tests need Xcode itself: `swift test --package-path macos`.
+
 ## Run it in a browser
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).
@@ -48,6 +56,22 @@ The code is in `helper/src`.
 - **Load:** one list every 2 s, about 0.4% of one core and about 35 MB RAM. It collects nothing while the wallpaper is paused.
 - **Games** are programs with an open window that are in a shop's folder (Steam, Epic, GOG, Xbox, Riot, EA, Ubisoft) or in one named `Games` or `Gry`, have files of a game engine (e.g. Unity, Unreal, Godot, GameMaker) or a shop (Epic, GOG, Xbox, Ubisoft) with them, are on Windows' own list of games (Game Bar), or are on the name list in `js/core/species.js`. The rules are in `helper/src/Games.cs`. If a program is recognised wrongly, enter its name from the tooltip (e.g. `Untitled.exe`) in Lively: **Customise** → “These are games too” or “These are not games”.
 
+## macOS app
+
+The code is in `macos/`. One app does the work of both Lively and the helper, and shows the same `wallpaper/` folder.
+
+- `Sources/PondCore` reads and sorts processes and measures sound. It has no windows, so `Tests/` can check it.
+- `Sources/ProcessPond` is the app: `Wallpaper.swift` puts a web view between the desktop picture and the desktop icons on each screen, `Wallpapers.swift` decides which ones run.
+- `wallpaper/js/platform/macos.js` replaces the WebSocket sources with direct calls, so **no port is open**. Settings, pause and songs go through the same functions that Lively calls. In Lively and in browsers this file does nothing.
+- The settings window is built from `LivelyProperties.json`. A setting added there appears on both systems.
+- **Programs:** processes are merged by their `.app` folder. Shared system helpers, such as Safari's web pages, are added to the app they work for. Memory is the figure from Activity Monitor; for processes of other users macOS gives only the resident size, through `ps`, every 10 s.
+- **Games** say so in their `Info.plist` (App Store category or Game Mode), or are in a shop's folder, or have files of a game engine inside. The rules are in `Games.swift`.
+- **Pause:** a wallpaper stops when less than 0.5% of the desktop can be seen.
+- **Mouse:** clicks go to the desktop as usual. Only the pointer's position is followed, which needs no permission.
+- Two things use functions that Apple does not document, looked up at run time: "not responding" and "which app a system helper works for". If a future macOS drops them, only those details disappear.
+- `ProcessPond.app/Contents/MacOS/ProcessPond --print` writes one reading as JSON.
+- WebKit has no canvas filters, so `sprites.js` has a second way to brighten fish. It differs from the first by at most 4 of 255.
+
 ## Music
 
 `helper/src/Audio.cs` measures how loud the sound is 100 times a second and sends it on a separate connection, `ws://127.0.0.1:17865/audio`:
@@ -60,7 +84,7 @@ The code is in `helper/src`.
 
 The wallpaper opens it only while the music option is on, and the helper listens only then. `wallpaper/js/core/beat.js` finds the tempo and predicts the next beat. Lively can pass sound too (`--audio`), but in 50 ms pieces averaged over two, which is visibly late.
 
-The title and artist for the banner (`wallpaper/js/core/herald.js`) come from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. To see it in a browser: `ProcessPond.app.aquarium.announce('Title', 'Artist')` in the console.
+The title and artist for the banner (`wallpaper/js/core/herald.js`) come from Lively (`--system-nowplaying`). The fish waits until sound is heard, because a paused player hands over to the next one, for example a paused video in the browser. On a Mac `SystemSound.swift` measures the sound with the same filters, and `SongWatcher.swift` hears what Music and Spotify announce. To see it in a browser: `ProcessPond.app.aquarium.announce('Title', 'Artist')` in the console.
 
 ## Performance
 

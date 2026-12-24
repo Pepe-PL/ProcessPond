@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
+![macOS 14.2 or newer](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
 [**Download**](https://github.com/Pepe-PL/ProcessPond/releases/latest) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
@@ -18,7 +19,7 @@
 
 Open a program and a tiny fish swims in and grows. Close it and the fish leaves. Start a game and a predator shows up. When something freezes, its fish turns into a skeleton.
 
-It is a calm aquarium for your desktop that happens to tell the truth about your computer. It runs on [Lively Wallpaper](https://github.com/rocksdanister/lively), which is free.
+It is a calm aquarium for your desktop that happens to tell the truth about your computer. On Windows it runs on [Lively Wallpaper](https://github.com/rocksdanister/lively), which is free. On a Mac it is an app of its own.
 
 ## See it in action
 
@@ -85,6 +86,8 @@ It is a calm aquarium for your desktop that happens to tell the truth about your
 
 ## Install
 
+### Windows
+
 You need Windows 10 or 11 (64-bit) and [Lively Wallpaper](https://github.com/rocksdanister/lively). There are two files to download, about 750 KB together.
 
 1. **The helper.** Download [`ProcessPondHelper.exe`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPondHelper.exe), put it somewhere permanent (for example in Documents) and run it. Answer **Yes** when it asks about starting with Windows.
@@ -93,6 +96,25 @@ You need Windows 10 or 11 (64-bit) and [Lively Wallpaper](https://github.com/roc
 
 > [!NOTE]
 > The helper is not digitally signed, so Windows may say it comes from an unknown publisher. Choose **More info → Run anyway**, or [build it yourself](docs/development.md#build).
+
+### macOS
+
+You need macOS 14.2 or newer, on Apple silicon or Intel. One app does everything: no Lively and no helper. For now you build it yourself, which takes about a minute:
+
+1. Install Apple's command line tools, if you do not have them: `xcode-select --install`.
+2. In the project folder run `tools/build-macos.sh`.
+3. Move `dist/ProcessPond.app` to Applications and open it. Answer **Yes** when it asks about starting at login.
+
+Settings, pause and quit are under the fish icon in the menu bar. What is different on a Mac:
+
+- An **app** is a program with an icon in the Dock. Programs that live only in the menu bar are background fish.
+- **macOS processes** are the plankton. There are usually several hundred of them.
+- **Music** needs your permission to record the system sound: macOS asks when you turn the option on. Banners with song titles work with Music and Spotify.
+- **Murky water** follows memory pressure, because macOS keeps memory full on purpose.
+- The wallpaper stops when windows cover the whole desktop.
+
+> [!NOTE]
+> The app is not notarized by Apple. If you got it from somebody else, macOS blocks the first start: open *System Settings → Privacy & Security* and choose **Open Anyway**.
 
 ## Who is who in the pond
 
@@ -119,7 +141,7 @@ The water reacts too:
 
 ## Make it yours
 
-Right-click the tile in Lively and choose **Customise**.
+On Windows right-click the tile in Lively and choose **Customise**. On a Mac choose **Settings** under the fish icon in the menu bar.
 
 | | |
 |:---:|:---:|
@@ -130,27 +152,27 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 
 ## FAQ
 
-**Why is a separate helper needed?**
+**Why is a separate helper needed on Windows?**
 Neither a web page nor Lively can see the list of running programs. The helper reads it and passes it to the wallpaper. Without it the aquarium shows sample fish and says so at the top.
 
 **Is it private?**
-Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. It passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song titles come from Lively and are only shown on the screen.
+Yes. The helper talks only to pages on your own computer and refuses websites. It sends nothing to the internet and does not record what you run. It passes window titles for games only, because in other programs they can contain names of documents and pages. With the music option on it measures how loud the sound is, and never records it. Song titles come from Lively and are only shown on the screen. The Mac app has no helper and opens no port at all, and it never reads window titles.
 
 **Will it slow my computer down?**
-The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale.
+The helper uses about 0.4% of one processor core and 35 MB of memory. The wallpaper draws 30 frames per second and stops completely when Lively pauses it, for example when a game covers the screen. On a slower PC lower the frame rate or the render scale. On a Mac mini with M4 the whole app takes about 4% of the processor while you see the desktop, and almost nothing when windows cover it.
 
 **A game is not a predator, or an app is.**
-In **Customise** type the name from the tooltip (such as `Untitled.exe`) into "These are games too" or "These are not games".
+In **Customise** (**Settings** on a Mac) type the name from the tooltip (such as `Untitled.exe`) into "These are games too" or "These are not games".
 
 **Pointing at a fish shows nothing.**
-Turn on mouse input in Lively: *Settings → Wallpaper → Interaction → Wallpaper Input*. It works where no window covers the desktop.
+On Windows turn on mouse input in Lively: *Settings → Wallpaper → Interaction → Wallpaper Input*. It works where no window covers the desktop.
 
 **How do I remove it?**
-Click the fish icon by the clock, turn off starting with Windows, choose **Exit** and delete the file. Then delete the wallpaper in Lively.
+On Windows click the fish icon by the clock, turn off starting with Windows, choose **Exit** and delete the file. Then delete the wallpaper in Lively. On a Mac turn off starting at login in the menu under the fish icon, choose **Quit** and move the app to the Trash.
 
 ## For developers
 
-Plain JavaScript on a canvas, no libraries and no build step. The helper is a small C# program that compiles with what Windows already has. See [docs/development.md](docs/development.md).
+Plain JavaScript on a canvas, no libraries and no build step. The helper is a small C# program that compiles with what Windows already has. The Mac app is written in Swift and shows the same wallpaper. See [docs/development.md](docs/development.md).
 
 Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessPond/issues).
 

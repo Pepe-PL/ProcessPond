@@ -103,6 +103,32 @@
     return sp.lum;
   }
 
+  /** Draws `image` with its colours multiplied by k. */
+  function drawBrighter(ctx, image, k) {
+    if ('filter' in ctx) {
+      ctx.filter = 'brightness(' + k.toFixed(3) + ')';
+      ctx.drawImage(image, 0, 0);
+      ctx.filter = 'none';
+      return;
+    }
+    // WebKit (the macOS version) has no canvas filters: add the image to itself, or mix in black.
+    ctx.drawImage(image, 0, 0);
+    if (k < 1) {
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = 1 - k;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    } else {
+      ctx.globalCompositeOperation = 'lighter';
+      for (let more = k - 1; more > 0.001; more--) {
+        ctx.globalAlpha = Math.min(1, more);
+        ctx.drawImage(image, 0, 0);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   function bucketOf(px) { return Math.max(1, Math.round(Math.log(Math.max(px, 2)) / SIZE_STEP)); }
   function sizeOf(bucket) { return Math.exp(bucket * SIZE_STEP); }
 
@@ -151,9 +177,7 @@
       // 1. Bring the sprite's average lightness to the lightness of the kind colour,
       //    so a dark blue fish recoloured amber is amber, not brown.
       const k = Math.max(0.4, Math.min(3, luminosity(color) / speciesLum(sp, this.assets.images)));
-      ctx.filter = 'brightness(' + k.toFixed(3) + ')';
-      ctx.drawImage(shape, 0, 0);
-      ctx.filter = 'none';
+      drawBrighter(ctx, shape, k);
       // 2. 'color' blend: hue and saturation from the kind colour, light and shade from the sprite.
       ctx.globalCompositeOperation = 'color';
       ctx.fillStyle = color;
