@@ -18,6 +18,9 @@ namespace ProcessPond
     {
         static string T(string english, object value = null) { return Language.T(english, value); }
         const string Name = "ProcessPond";
+        const string Address = "https://github.com/Pepe-PL/ProcessPond";
+        static string PondPage { get { return "index.html?host=app&lang=" + Language.Code; } }
+        static string OptionsPage { get { return "app/settings.html?lang=" + Language.Code; } }
 
         readonly SynchronizationContext ui;
         readonly Browser browser = new Browser();
@@ -46,6 +49,7 @@ namespace ProcessPond
             if (SynchronizationContext.Current == null) SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             ui = SynchronizationContext.Current;
             settings = new Settings(browser.Text("/LivelyProperties.json"));
+            if (!Language.Forced) Language.Use(settings.Language);
             feed = new Feed(delegate(string json) { ui.Post(delegate { Send(json); }, null); });
             tray = MakeTray();
             explorer = new ExplorerWatch(delegate { if (settings.Wallpaper) Restart(); });
@@ -109,7 +113,7 @@ namespace ProcessPond
                 if (pond == null)
                 {
                     ready = false;
-                    pond = await browser.Open(next, "index.html?host=app&lang=" + Language.Code, PondWindow.Water, FromPond);
+                    pond = await browser.Open(next, PondPage, PondWindow.Water, FromPond);
                     pond.Key = Key;
                     pond.Failed += PondFailed;
                 }
@@ -254,6 +258,7 @@ namespace ProcessPond
                 case "music": feed.Music = Flag(message, "on"); break;
                 case "wallpaper": Switch(true); break;
                 case "settings": ShowOptions(); break;
+                case "option": SetOption("music", Flag(message, "music")); SendOptions(); break;
                 case "fullscreen": FullScreen(Window != null && !Window.FullScreen); break;
             }
         }
@@ -285,16 +290,34 @@ namespace ProcessPond
             form.Activate();
             try
             {
-                var view = await browser.Open(form, "app/settings.html?lang=" + Language.Code, form.BackColor, FromOptions);
+                var view = await browser.Open(form, OptionsPage, form.BackColor, FromOptions);
                 if (options == form) optionsView = view; else view.Close(); // closed while it was opening
             }
             catch (Exception e) { form.Close(); Program.Fail(e); }
         }
 
+        void SetOption(string name, object value) { if (settings.Set(name, value)) SendProperty(name, value); }
+
+        /// <summary>Another language: the menu and both pages start again with the new texts.</summary>
+        void Speak(string code)
+        {
+            settings.Language = string.IsNullOrEmpty(code) ? null : code;
+            Language.Use(code);
+            var old = tray.ContextMenuStrip;
+            tray.ContextMenuStrip = MakeMenu();
+            old.Dispose();
+            if (options != null) options.Text = T("ProcessPond – settings");
+            if (optionsView != null) optionsView.Go(OptionsPage);
+            if (pond == null) return;
+            ready = false; // the page says when it is ready again, and then gets all its settings
+            feed.Data = feed.Music = false;
+            pond.Go(PondPage);
+        }
+
         void SendOptions()
         {
             if (optionsView == null) return;
-            optionsView.Send(Json.Write(new { type = "settings", version = Application.ProductVersion.Substring(0, 5), wallpaper = Window == null, autostart = Autostart.IsOn, values = settings.Page() }));
+            optionsView.Send(Json.Write(new { type = "settings", version = Application.ProductVersion.Substring(0, 5), wallpaper = Window == null, autostart = Autostart.IsOn, language = settings.Language ?? "", languages = Language.All(), values = settings.Page() }));
         }
 
         void FromOptions(Dictionary<string, object> message)
@@ -305,7 +328,7 @@ namespace ProcessPond
                 case "ready": SendOptions(); break;
                 case "set":
                     message.TryGetValue("value", out value);
-                    if (settings.Set(Word(message, "name"), value)) SendProperty(Word(message, "name"), value);
+                    SetOption(Word(message, "name"), value);
                     break;
                 case "reset":
                     settings.Reset();
@@ -314,7 +337,10 @@ namespace ProcessPond
                     break;
                 case "mode": Switch(Flag(message, "wallpaper")); break;
                 case "autostart": SetAutostart(Flag(message, "on")); SendOptions(); break;
-                case "code": Program.Open("https://github.com/Pepe-PL/ProcessPond"); break;
+                case "code": Program.Open(Address); break;
+                // The program itself never connects to the internet: the person's own browser shows the newest version.
+                case "newest": Program.Open(Address + "/releases/latest"); break;
+                case "language": Speak(Word(message, "code")); break;
             }
         }
 
@@ -373,7 +399,7 @@ namespace ProcessPond
         }
 
         // ------------------------------------------------------------------ icon by the clock
-        NotifyIcon MakeTray()
+        ContextMenuStrip MakeMenu()
         {
             var problem = new ToolStripMenuItem { Enabled = false, Visible = false };
             var window = new ToolStripMenuItem(T("In a window"));
@@ -416,7 +442,12 @@ namespace ProcessPond
                 }
             };
 
-            var icon = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = Name, ContextMenuStrip = menu, Visible = true };
+            return menu;
+        }
+
+        NotifyIcon MakeTray()
+        {
+            var icon = new NotifyIcon { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath), Text = Name, ContextMenuStrip = MakeMenu(), Visible = true };
             // A left click opens the same menu.
             icon.MouseUp += delegate(object sender, MouseEventArgs e)
             {

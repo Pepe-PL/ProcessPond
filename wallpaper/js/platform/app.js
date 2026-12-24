@@ -15,6 +15,7 @@
  * Messages to the app:
  *   {type:'ready'}   {type:'data', on}   {type:'music', on}
  *   {type:'wallpaper'}   {type:'settings'}   {type:'fullscreen'}
+ *   {type:'option', music}              the music button
  *
  * The settings, pause and songs go through the functions Lively calls, so main.js needs no second set.
  * Lively uses WebView2 too, therefore only the address (?host=app) turns this file on.
@@ -64,6 +65,9 @@
   }
   button('wallpaper', t('Set as wallpaper'));
   button('settings', t('Settings'));
+  const music = button('option', '♪ ' + t('Music'));
+  music.title = t('Plants move to the music');
+  music.onclick = () => { music.blur(); post('option', { music: music.ariaPressed !== 'true' }); };
   const full = button('fullscreen', '');
   document.body.append(bar);
 
@@ -97,7 +101,10 @@
       case 'audio': if (onReading && msg.bass >= 0 && msg.mid >= 0) onReading(msg.bass, msg.mid); break;
       case 'system': window.livelySystemInformation({ CurrentGpu3D: msg.gpu * 100 }); break;
       case 'track': window.livelyCurrentTrack(msg.track); break;
-      case 'property': window.livelyPropertyListener(msg.name, msg.value); break;
+      case 'property':
+        window.livelyPropertyListener(msg.name, msg.value);
+        if (msg.name === 'music') music.ariaPressed = String(!!msg.value);
+        break;
       case 'pause': window.livelyWallpaperPlaybackChanged({ IsPaused: msg.paused }); break;
       case 'mode': setMode(msg); break;
       case 'pointer': pointer(msg); break;

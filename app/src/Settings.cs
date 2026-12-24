@@ -57,6 +57,13 @@ namespace ProcessPond
             set { saved["mode"] = value ? "wallpaper" : "window"; Save(); }
         }
 
+        /// <summary>Code of the chosen language, null = the language of Windows.</summary>
+        public string Language
+        {
+            get { return Get(saved, "language") as string; }
+            set { saved["language"] = value; Save(); }
+        }
+
         /// <summary>Device name of the monitor with the wallpaper, null = the main one.</summary>
         public string Monitor
         {

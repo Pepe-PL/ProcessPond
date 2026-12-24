@@ -47,6 +47,8 @@ ProcessPond.language({
   "Aquarium settings": "Akvaryum ayarları",
   "Program": "Program",
   "Show the aquarium": "Akvaryumu göster",
+  "Language": "Dil",
+  "Same as Windows": "Windows ile aynı",
   "Look": "Görünüm",
   "Theme": "Tema",
   "Reef": "Resif",
@@ -84,6 +86,7 @@ ProcessPond.language({
   "Render scale": "İşleme ölçeği",
   "Other": "Diğer",
   "Reset aquarium settings": "Akvaryum ayarlarını sıfırla",
+  "Check for a new version": "Yeni sürümü denetle",
   "License: GPL-3.0, no warranty.": "Lisans: GPL-3.0, garanti verilmez.",
   "Licenses": "Lisanslar",
 

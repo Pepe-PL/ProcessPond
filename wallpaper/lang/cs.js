@@ -47,6 +47,8 @@ ProcessPond.language({
   "Aquarium settings": "Nastavení akvária",
   "Program": "Program",
   "Show the aquarium": "Zobrazit akvárium",
+  "Language": "Jazyk",
+  "Same as Windows": "Stejný jako ve Windows",
   "Look": "Vzhled",
   "Theme": "Motiv",
   "Reef": "Útes",
@@ -84,6 +86,7 @@ ProcessPond.language({
   "Render scale": "Měřítko vykreslování",
   "Other": "Ostatní",
   "Reset aquarium settings": "Obnovit nastavení akvária",
+  "Check for a new version": "Zkontrolovat novou verzi",
   "License: GPL-3.0, no warranty.": "Licence: GPL-3.0, bez záruky.",
   "Licenses": "Licence",
 

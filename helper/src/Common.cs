@@ -5,29 +5,58 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
 namespace ProcessPond
 {
     /// <summary>
-    /// Texts in the language of Windows. Each language is one file in wallpaper/lang, packed into the .exe;
+    /// Texts in the language of Windows, or in the one chosen in the settings. Each language is one file in wallpaper/lang, packed into the .exe;
     /// a text that is missing there is shown in English. The page reads the same files (wallpaper/js/lang.js).
     /// </summary>
     static class Language
     {
         static Dictionary<string, object> texts;
 
-        /// <summary>For example "pl-PL".</summary>
-        public static string Code { get { return CultureInfo.CurrentUICulture.Name; } }
+        /// <summary>The language of Windows, for example "pl-PL".</summary>
+        public static readonly string Windows;
+        /// <summary>The language in use.</summary>
+        public static string Code { get; private set; }
+        /// <summary>Chosen with --lang, so the settings do not matter.</summary>
+        public static bool Forced { get; private set; }
+
+        static Language() { Code = Windows = CultureInfo.CurrentUICulture.Name; }
+
+        /// <summary>Switches to a language such as "de"; null or a wrong code is the language of Windows.</summary>
+        public static void Use(string code)
+        {
+            Code = Windows;
+            texts = null;
+            try { if (!string.IsNullOrEmpty(code)) Code = new CultureInfo(code).Name; }
+            catch (CultureNotFoundException) { }
+        }
 
         /// <summary>--lang de shows the texts in this language, whatever Windows uses.</summary>
         public static void Choose(string[] args)
         {
             string code = After(args, "--lang");
-            try { if (code != null) Thread.CurrentThread.CurrentUICulture = new CultureInfo(code); }
-            catch (CultureNotFoundException) { } // the language of Windows stays
+            Forced = code != null;
+            Use(code);
+        }
+
+        /// <summary>Codes and names of all languages, by name. The name stands in the first line of a file: // Deutsch (German).</summary>
+        public static string[][] All()
+        {
+            var all = new List<string[]> { new[] { "en", "English" } };
+            foreach (string file in Assembly.GetExecutingAssembly().GetManifestResourceNames())
+            {
+                if (!file.StartsWith("lang/", StringComparison.Ordinal)) continue;
+                string code = Path.GetFileNameWithoutExtension(file);
+                var name = Regex.Match(Encoding.UTF8.GetString(Resource(file)), @"^\W*(\w.*?) \(");
+                all.Add(new[] { code, name.Success ? name.Groups[1].Value : code });
+            }
+            all.Sort(delegate(string[] a, string[] b) { return string.Compare(a[1], b[1], StringComparison.InvariantCultureIgnoreCase); });
+            return all.ToArray();
         }
 
         /// <summary>The text in the chosen language. A value replaces the word in braces: T("Error: {error}", message).</summary>
@@ -44,7 +73,7 @@ namespace ProcessPond
             var all = new Dictionary<string, object>();
             // "pt" first, then "pt-BR", which may change only some texts.
             var names = new List<string>();
-            for (var c = CultureInfo.CurrentUICulture; c.Name != ""; c = c.Parent) names.Insert(0, c.Name.ToLowerInvariant());
+            for (var c = new CultureInfo(Code); c.Name != ""; c = c.Parent) names.Insert(0, c.Name.ToLowerInvariant());
             if (names.Count == 0 || names[0] == "en") return all;
             foreach (string name in names)
             {

@@ -2,9 +2,10 @@
  * The settings window. It is built from LivelyProperties.json, the same file Lively uses, so a new
  * option shows up here by itself (under "Other" until it is added to a group below).
  *
- * From the app: {type:'settings', version, wallpaper, autostart, values: {name: value}}
+ * From the app: {type:'settings', version, wallpaper, autostart, language, languages: [[code, name]], values: {name: value}}
  * To the app:   {type:'ready'}  {type:'set', name, value}  {type:'reset'}  {type:'mode', wallpaper}  {type:'autostart', on}
- *               {type:'code'} opens the project's page on GitHub
+ *               {type:'language', code}  code '' = the language of Windows; this page is then loaded again
+ *               {type:'code'} opens the project's page on GitHub  {type:'newest'} opens the newest version there
  */
 (function () {
   'use strict';
@@ -85,6 +86,7 @@
     document.getElementById('reset').textContent = t('Reset aquarium settings');
     document.getElementById('version').textContent = state.version;
     document.getElementById('author').textContent = '© 2026 Patryk Powirski. ' + t('License: GPL-3.0, no warranty.');
+    document.getElementById('newest').textContent = t('Check for a new version');
     document.getElementById('licenses').textContent = t('Licenses');
     main.textContent = '';
 
@@ -92,9 +94,14 @@
       el('option', {}, t('In a window')), el('option', {}, t('As the wallpaper')));
     mode.selectedIndex = state.wallpaper ? 1 : 0;
     const auto = el('input', { type: 'checkbox', checked: state.autostart, onchange() { post('autostart', { on: this.checked }); } });
+    const codes = ['', ...state.languages.map(([code]) => code)];
+    const language = el('select', { onchange() { post('language', { code: codes[this.selectedIndex] }); } },
+      el('option', {}, t('Same as Windows')), ...state.languages.map(([, name]) => el('option', {}, name)));
+    language.selectedIndex = Math.max(0, codes.indexOf(state.language));
     group(t('Program'), [
       row('', [t('Show the aquarium')], mode),
       row('', [t('Start with Windows')], auto),
+      row('', ['🌐 ' + t('Language')], language), // the globe helps those who cannot read the rest
     ]);
 
     const known = new Set(SKIP);
@@ -116,6 +123,7 @@
   }
 
   document.getElementById('reset').onclick = () => post('reset');
+  document.getElementById('newest').onclick = () => post('newest');
   document.getElementById('code').onclick = () => post('code');
   document.getElementById('licenses').onclick = async () => {
     const box = document.querySelector('footer pre');

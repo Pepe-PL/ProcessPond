@@ -72,6 +72,7 @@ if (only && only !== 'en' && !files.length) mistake(only + '.js', 'there is no s
 for (const file of files) {
   const code = file.replace(/\.js$/, '');
   if (!/^[a-z]{2,3}(-[a-z0-9]+)*\.js$/.test(file)) { mistake(file, 'the name must be a language code in small letters, like nb.js or pt-pt.js'); continue; }
+  if (!/^\/\/ \S.* \(.+\)/.test(fs.readFileSync(path.join(LANG, file), 'utf8'))) mistake(file, 'the first line must be the name of the language, like: // Deutsch (German)');
   const texts = read(file);
   if (!texts) continue;
   for (const [key, value] of Object.entries(texts)) {

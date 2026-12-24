@@ -35,7 +35,7 @@ To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Może
 Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**, rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie. Gdy zaczyna się nowy utwór, przepływa rybka z flagą, a na niej **okładka, tytuł, wykonawca i album**.
 
 > [!TIP]
-> Na początku muzyka jest wyłączona. Otwórz **Ustawienia** i włącz **Rośliny kołyszą się do muzyki**.
+> Na początku muzyka jest wyłączona. Kliknij **♪ Muzyka** w oknie albo włącz **Rośliny kołyszą się do muzyki** w ustawieniach.
 
 ## Zobacz, jak działa
 
@@ -88,7 +88,7 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 - Rośliny rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie
 - Gdy zaczyna się nowy utwór, rybka przeciąga przez ekran flagę z okładką, tytułem, wykonawcą i albumem (można wyłączyć)
 - Taniec działa z każdym odtwarzaczem i przy każdej głośności; flaga wymaga odtwarzacza widocznego w sterowaniu multimediami Windows i pokazuje tyle, ile on poda
-- Domyślnie wyłączone
+- Domyślnie wyłączone, włącza ją jedno kliknięcie **♪ Muzyka**
 
 **🔎 Informacje**
 - Najedź na rybę, a zobaczysz prawdziwą nazwę, pamięć, procesor, liczbę procesów, PID i rodzaj
@@ -99,7 +99,7 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 - Włączanie i wyłączanie dymków, planktonu, dnia i nocy, mętnej wody, muzyki i flagi z utworem
 
 **🌍 Twój język**
-- Używa języka Windowsa: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文
+- Używa języka Windowsa albo wybranego w ustawieniach: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文
 - Opcje w Lively są po angielsku
 - Brakuje jakiegoś języka albo coś brzmi dziwnie? [Dodaj go lub popraw](CONTRIBUTING.md#add-your-language) (instrukcja po angielsku), bez programowania
 
@@ -107,7 +107,7 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 - Samo się wstrzymuje, gdy gra lub inne okno zasłania ekran albo komputer jest zablokowany
 - Jeden plik, około 1 MB, bez instalacji i bez praw administratora
 - Działa bez internetu, niczego nie wysyła i nie otwiera portów
-- Po polsku i po angielsku
+- **Sprawdź nową wersję** w ustawieniach otwiera stronę pobierania w przeglądarce; aplikacja nigdy nie sprawdza tego sama
 
 ## Instalacja
 

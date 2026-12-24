@@ -47,6 +47,8 @@ ProcessPond.language({
   "Aquarium settings": "水槽の設定",
   "Program": "プログラム",
   "Show the aquarium": "水槽の表示方法",
+  "Language": "言語",
+  "Same as Windows": "Windows と同じ",
   "Look": "外観",
   "Theme": "テーマ",
   "Reef": "サンゴ礁",
@@ -84,6 +86,7 @@ ProcessPond.language({
   "Render scale": "描画スケール",
   "Other": "その他",
   "Reset aquarium settings": "水槽の設定をリセット",
+  "Check for a new version": "新しいバージョンを確認",
   "License: GPL-3.0, no warranty.": "ライセンス: GPL-3.0、無保証。",
   "Licenses": "ライセンス",
 

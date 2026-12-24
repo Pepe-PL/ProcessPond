@@ -47,6 +47,8 @@ ProcessPond.language({
   "Aquarium settings": "수족관 설정",
   "Program": "프로그램",
   "Show the aquarium": "수족관 표시 방식",
+  "Language": "언어",
+  "Same as Windows": "Windows와 동일",
   "Look": "모양",
   "Theme": "테마",
   "Reef": "산호초",
@@ -84,6 +86,7 @@ ProcessPond.language({
   "Render scale": "렌더링 배율",
   "Other": "기타",
   "Reset aquarium settings": "수족관 설정 초기화",
+  "Check for a new version": "새 버전 확인",
   "License: GPL-3.0, no warranty.": "라이선스: GPL-3.0, 보증 없음.",
   "Licenses": "라이선스",
 

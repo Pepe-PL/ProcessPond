@@ -35,7 +35,7 @@ It is a calm aquarium that happens to tell the truth about your computer. Keep i
 Play something and the whole reef joins in. The plants **sway to the beat**, grow when the music gets louder and shrink when it goes quiet. When a new song starts, a fish swims by with a banner showing its **cover, title, artist and album**.
 
 > [!TIP]
-> Music is off at first. Open **Settings** and turn on **Plants move to the music**.
+> Music is off at first. Click **♪ Music** in the window, or turn on **Plants move to the music** in the settings.
 
 ## See it in action
 
@@ -88,7 +88,7 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 - Plants grow when the music gets louder and shrink when it gets quieter
 - When a new song starts, a fish tows a banner with its cover, title, artist and album across the screen (can be turned off)
 - Dancing works with any player and any volume; the banner needs a player that shows up in the Windows media controls, and shows as much as the player tells
-- Off by default
+- Off by default, one click on **♪ Music** turns it on
 
 **🔎 Information**
 - Point at a fish to see its real name, memory, processor use, number of processes, PID and kind
@@ -99,7 +99,7 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 - Turn tooltips, plankton, day and night, murky water, music and the song banner on or off
 
 **🌍 Your language**
-- Follows the language of Windows: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文
+- Follows the language of Windows, or choose one in the settings: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文
 - The options in Lively are in English
 - Yours is missing, or something sounds odd? [Add or correct it](CONTRIBUTING.md#add-your-language), no programming needed
 
@@ -107,7 +107,7 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 - Pauses by itself when a game or another window covers the screen, or the computer is locked
 - One file of about 1 MB, with nothing to install and no administrator rights
 - Works offline, sends nothing to the internet and opens no ports
-- In English and Polish
+- **Check for a new version** in the settings opens the download page in your browser; the app never checks by itself
 
 ## Install
 

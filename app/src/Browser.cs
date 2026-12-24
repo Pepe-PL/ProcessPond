@@ -17,7 +17,7 @@ namespace ProcessPond
     class Browser
     {
         // ".invalid" never exists on the internet, so a mistake here could not reach anybody.
-        const string Home = "https://processpond.invalid/";
+        public const string Home = "https://processpond.invalid/";
 
         readonly Dictionary<string, byte[]> files = new Dictionary<string, byte[]>();
         CoreWebView2Environment environment;
@@ -53,7 +53,7 @@ namespace ProcessPond
         {
             if (environment == null)
                 environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Folder, "WebView2"),
-                    new CoreWebView2EnvironmentOptions(null, Language.Code));
+                    new CoreWebView2EnvironmentOptions(null, Language.Windows));
             var controller = await environment.CreateCoreWebView2ControllerAsync(form.Handle);
             controller.DefaultBackgroundColor = background;
             var web = controller.CoreWebView2;
@@ -74,7 +74,7 @@ namespace ProcessPond
                 if (message != null) received(message);
             };
             var view = new View(controller, form);
-            web.Navigate(Home + page);
+            view.Go(page);
             return view;
         }
 
@@ -160,6 +160,8 @@ namespace ProcessPond
         public void Send(string json) { controller.CoreWebView2.PostWebMessageAsJson(json); }
         /// <summary>While the wallpaper is paused the engine may give memory back to other programs.</summary>
         public void Rest(bool on) { controller.CoreWebView2.MemoryUsageTargetLevel = on ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal; }
+        /// <summary>Opens another page, or the same one in another language.</summary>
+        public void Go(string page) { controller.CoreWebView2.Navigate(Browser.Home + page); }
         public void Reload() { controller.CoreWebView2.Reload(); }
         public void Close()
         {

@@ -47,6 +47,8 @@ ProcessPond.language({
   "Aquarium settings": "水族箱设置",
   "Program": "程序",
   "Show the aquarium": "水族箱显示方式",
+  "Language": "语言",
+  "Same as Windows": "与 Windows 相同",
   "Look": "外观",
   "Theme": "主题",
   "Reef": "珊瑚礁",
@@ -84,6 +86,7 @@ ProcessPond.language({
   "Render scale": "渲染比例",
   "Other": "其他",
   "Reset aquarium settings": "重置水族箱设置",
+  "Check for a new version": "检查新版本",
   "License: GPL-3.0, no warranty.": "许可证: GPL-3.0，不提供任何担保。",
   "Licenses": "许可证",
 

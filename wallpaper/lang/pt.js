@@ -47,6 +47,8 @@ ProcessPond.language({
   "Aquarium settings": "Configurações do aquário",
   "Program": "Programa",
   "Show the aquarium": "Mostrar o aquário",
+  "Language": "Idioma",
+  "Same as Windows": "O mesmo do Windows",
   "Look": "Aparência",
   "Theme": "Tema",
   "Reef": "Recife",
@@ -84,6 +86,7 @@ ProcessPond.language({
   "Render scale": "Escala de renderização",
   "Other": "Outros",
   "Reset aquarium settings": "Redefinir as configurações do aquário",
+  "Check for a new version": "Verificar se há uma nova versão",
   "License: GPL-3.0, no warranty.": "Licença: GPL-3.0, sem garantia.",
   "Licenses": "Licenças",
 

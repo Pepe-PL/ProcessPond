@@ -14,7 +14,7 @@ You need no programming and no tools, only a GitHub account. One language is one
    ```js
    "Start with Windows": "Käynnistä Windowsin mukana",
    ```
-5. Change the first line to the name of your language, for example `// Suomi (Finnish). How to translate: CONTRIBUTING.md`.
+5. Change the first line to the name of your language, for example `// Suomi (Finnish). How to translate: CONTRIBUTING.md`. The settings show the part before the bracket.
 6. Choose **Propose changes** and open a pull request. A check runs by itself and says what to correct, if anything.
 
 That is all: nothing else has to be changed, and there is no list to add the language to.
