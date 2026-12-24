@@ -581,7 +581,6 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.8,
    "speed": 1,
-   "pl": "Smukła ryba",
    "en": "Slender fish",
    "bones": {
     "id": "bones_blue",
@@ -604,7 +603,6 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.7,
    "speed": 0.9,
-   "pl": "Pękata ryba",
    "en": "Round fish",
    "bones": {
     "id": "bones_green",
@@ -627,7 +625,6 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.8,
    "speed": 1,
-   "pl": "Mały węgorz",
    "en": "Small eel",
    "bones": {
     "id": "bones_grey",
@@ -650,7 +647,6 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.9,
    "speed": 1.1,
-   "pl": "Owalna ryba",
    "en": "Oval fish",
    "bones": {
     "id": "bones_orange",
@@ -673,7 +669,6 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.9,
    "speed": 1.1,
-   "pl": "Krępa ryba",
    "en": "Stubby fish",
    "bones": {
     "id": "bones_pink",
@@ -696,7 +691,6 @@ window.ProcessPond.ASSETS = {
    "role": "fish",
    "wiggle": 0.3,
    "speed": 0.6,
-   "pl": "Rozdymka",
    "en": "Pufferfish",
    "bones": {
     "id": "bones_brown",
@@ -719,7 +713,6 @@ window.ProcessPond.ASSETS = {
    "role": "predator",
    "wiggle": 0.7,
    "speed": 1.2,
-   "pl": "Duża ryba",
    "en": "Big fish",
    "bones": {
     "id": "bones_red",
@@ -743,7 +736,6 @@ window.ProcessPond.ASSETS = {
    "role": "predator",
    "wiggle": 1,
    "speed": 1,
-   "pl": "Węgorz",
    "en": "Eel",
    "bones": {
     "id": "bones_eel",

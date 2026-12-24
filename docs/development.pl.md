@@ -34,7 +34,7 @@ Przydatne parametry adresu:
 | `?seed=42` | powtarzalne zmyślone dane |
 | `?hour=21.5` | udawana godzina (dzień i noc) |
 | `?theme=deep` | motyw: `reef`, `deep`, `lake`, `lagoon`, `custom` |
-| `?lang=en` | język dymków (`pl`/`en`, domyślnie z przeglądarki) |
+| `?lang=de` | język, jeden z plików w `wallpaper/lang` (domyślnie z przeglądarki) |
 
 Przy dwukliku dopisz parametry ręcznie w pasku adresu, np. `…/wallpaper/index.html?fps=15`.
 Możesz też uruchomić lokalny serwer (Node 18+, bez zależności):
@@ -54,6 +54,7 @@ wallpaper/                 strona z akwarium, wspólna (ten folder idzie do Live
   thumbnail.jpg, preview.gif  obrazki dla biblioteki Lively
   js/core/                 logika akwarium – bez Lively i bez źródła danych (motywy i pory dnia: mood.js)
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
+  lang/                    tłumaczenia, jeden plik na język
   js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU, utwór)
   js/platform/app.js       adapter aplikacji (wiadomości z app/src i przyciski w oknie)
   js/main.js               łączy wszystko
@@ -91,8 +92,9 @@ Kod jest w `app/src`. Aplikacja pokazuje `wallpaper/index.html?host=app` w WebVi
 - **`Desktop.cs`** wstawia okno za ikony pulpitu. Windows nie ma na to oficjalnego sposobu; oba znane układy (Windows 11 24H2 i nowsze oraz starsze) są tam opisane. Gdy się nie uda, akwarium zostaje w oknie.
 - **Pauza:** tapeta staje, gdy okno zasłania cały monitor, gdy komputer jest zablokowany albo z menu. Zminimalizowane okno też staje.
 - **`Feed.cs`** zbiera dane tymi samymi klasami co pomocnik. **`Songs.cs`** czyta utwór ze sterowania multimediami Windows, a **`Gpu.cs`** obciążenie karty graficznej.
-- **Ustawienia** opisuje `wallpaper/LivelyProperties.json`, wspólnie dla Lively i aplikacji: nowa opcja sama pojawia się w oknie ustawień (`app/page`). Teksty w pliku są po angielsku, a polskie są w `app/page/pl.js`. Wartości są w `%LOCALAPPDATA%\ProcessPond\settings.json`.
-- **Opcje do testów:** `--data FOLDER` trzyma ustawienia gdzie indziej, `--lang en` lub `--lang pl` ustawia język. Narzędzia programistyczne: ustaw zmienną środowiskową `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` i wejdź na `edge://inspect`.
+- **Ustawienia** opisuje `wallpaper/LivelyProperties.json`, wspólnie dla Lively i aplikacji: nowa opcja sama pojawia się w oknie ustawień (`app/page`). Jej tekst dopisz też do `wallpaper/lang/en.js`. Wartości są w `%LOCALAPPDATA%\ProcessPond\settings.json`.
+- **Języki:** każdy to jeden plik w `wallpaper/lang`, z którego korzystają strona (`wallpaper/js/lang.js`), aplikacja i pomocnik (`Language` w `helper/src/Common.cs`). W kodzie tekst jest po angielsku, `T("…")` lub `t('…')`, a brakujące tłumaczenie pokazuje się po angielsku. `node tools/check-languages.mjs` znajduje błędy, a GitHub uruchamia to przy każdym pull requeście. Jak dodać język: [CONTRIBUTING.md](../CONTRIBUTING.md) (po angielsku).
+- **Opcje do testów:** `--data FOLDER` trzyma ustawienia gdzie indziej, `--lang de` ustawia język (pomocnik też to ma). Narzędzia programistyczne: ustaw zmienną środowiskową `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` i wejdź na `edge://inspect`.
 
 ## Pomocnik (do Lively)
 

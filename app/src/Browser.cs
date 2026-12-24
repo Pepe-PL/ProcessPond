@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -32,7 +31,7 @@ namespace ProcessPond
 
         public Browser()
         {
-            using (var zip = new ZipArchive(new MemoryStream(Program.Resource("pages.zip"))))
+            using (var zip = new ZipArchive(new MemoryStream(Language.Resource("pages.zip"))))
                 foreach (var entry in zip.Entries)
                     using (var from = entry.Open())
                     using (var to = new MemoryStream()) { from.CopyTo(to); files["/" + entry.FullName] = to.ToArray(); }
@@ -43,7 +42,7 @@ namespace ProcessPond
         /// <summary>The small native part of WebView2 has to be a file on the disk.</summary>
         public static void PrepareLoader()
         {
-            byte[] loader = Program.Resource("WebView2Loader.dll");
+            byte[] loader = Language.Resource("WebView2Loader.dll");
             string file = Path.Combine(Program.Folder, "WebView2Loader.dll");
             if (!File.Exists(file) || !File.ReadAllBytes(file).SequenceEqual(loader)) File.WriteAllBytes(file, loader);
             CoreWebView2Environment.SetLoaderDllFolderPath(Program.Folder);
@@ -54,7 +53,7 @@ namespace ProcessPond
         {
             if (environment == null)
                 environment = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Program.Folder, "WebView2"),
-                    new CoreWebView2EnvironmentOptions(null, CultureInfo.CurrentUICulture.Name));
+                    new CoreWebView2EnvironmentOptions(null, Language.Code));
             var controller = await environment.CreateCoreWebView2ControllerAsync(form.Handle);
             controller.DefaultBackgroundColor = background;
             var web = controller.CoreWebView2;
@@ -84,7 +83,9 @@ namespace ProcessPond
             byte[] body;
             Uri uri = new Uri(address);
             string path = uri.AbsolutePath;
-            if (!address.StartsWith(Home, StringComparison.Ordinal) || !files.TryGetValue(path, out body))
+            // The languages are apart from the other pages, because the app itself reads them too.
+            if (!files.TryGetValue(path, out body) && path.StartsWith("/lang/", StringComparison.Ordinal)) body = Language.Resource(path.Substring(1));
+            if (!address.StartsWith(Home, StringComparison.Ordinal) || body == null)
                 return environment.CreateWebResourceResponse(null, 404, "Not Found", "");
             string type;
             switch (Path.GetExtension(path))

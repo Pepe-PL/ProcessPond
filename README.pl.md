@@ -98,6 +98,11 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 - Największa liczba ryb; reszta staje się planktonem
 - Włączanie i wyłączanie dymków, planktonu, dnia i nocy, mętnej wody, muzyki i flagi z utworem
 
+**🌍 Twój język**
+- Używa języka Windowsa: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文
+- Opcje w Lively są po angielsku
+- Brakuje jakiegoś języka albo coś brzmi dziwnie? [Dodaj go lub popraw](CONTRIBUTING.md#add-your-language) (instrukcja po angielsku), bez programowania
+
 **🪶 Lekkie i prywatne**
 - Samo się wstrzymuje, gdy gra lub inne okno zasłania ekran albo komputer jest zablokowany
 - Jeden plik, około 1 MB, bez instalacji i bez praw administratora
@@ -188,6 +193,8 @@ Kliknij ikonę ryby przy zegarze, wyłącz **Uruchamiaj razem z Windowsem**, wyb
 ## Dla programistów
 
 Akwarium to zwykły JavaScript na canvasie, bez bibliotek. Aplikacja wokół niego to mały program w C#, który kompiluje się tym, co Windows już ma, a stronę pokazuje przez WebView2, czyli silnik Microsoft Edge. Szczegóły: [docs/development.pl.md](docs/development.pl.md).
+
+Chcesz dodać swój język? Zobacz [CONTRIBUTING.md](CONTRIBUTING.md) (po angielsku).
 
 Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPond/issues).
 

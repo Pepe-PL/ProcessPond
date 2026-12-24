@@ -24,7 +24,7 @@ After you change the wallpaper, import the new package into Lively: it keeps its
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).
 
-URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?lang=en`.
+URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?lang=de` (a file in `wallpaper/lang`).
 Or start the local server (Node 18+, no dependencies):
 
 ```powershell
@@ -56,8 +56,9 @@ The code is in `app/src`. It shows `wallpaper/index.html?host=app` in WebView2 a
 - **`Desktop.cs`** puts the window behind the desktop icons. Windows has no official way to do this; the two known layouts (Windows 11 24H2 and newer, and older ones) are described there. When it fails, the aquarium stays in a window.
 - **Pause:** the wallpaper stops when a window covers the whole monitor, when the computer is locked, or from the menu. A minimised window stops too.
 - **`Feed.cs`** collects the data with the same classes as the helper. **`Songs.cs`** reads the song from the Windows media controls, **`Gpu.cs`** the load of the graphics card.
-- **Settings** are described in `wallpaper/LivelyProperties.json`, for Lively and the app alike: a new option appears in the settings window (`app/page`) by itself. Its Polish text goes into `app/page/pl.js`. Values are saved in `%LOCALAPPDATA%\ProcessPond\settings.json`.
-- **Options for testing:** `--data FOLDER` keeps the settings elsewhere, `--lang en` or `--lang pl` sets the language. To open the developer tools, set the environment variable `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` and go to `edge://inspect`.
+- **Settings** are described in `wallpaper/LivelyProperties.json`, for Lively and the app alike: a new option appears in the settings window (`app/page`) by itself. Its text also goes into `wallpaper/lang/en.js`. Values are saved in `%LOCALAPPDATA%\ProcessPond\settings.json`.
+- **Languages:** one file for each in `wallpaper/lang`, used by the page (`wallpaper/js/lang.js`), the app and the helper (`Language` in `helper/src/Common.cs`). In the code a text is written in English, `T("…")` or `t('…')`; a missing translation is shown in English. `node tools/check-languages.mjs` finds mistakes, and GitHub runs it for every pull request. How to add a language: [CONTRIBUTING.md](../CONTRIBUTING.md).
+- **Options for testing:** `--data FOLDER` keeps the settings elsewhere, `--lang de` sets the language (the helper has it too). To open the developer tools, set the environment variable `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` and go to `edge://inspect`.
 
 ## Helper (for Lively)
 

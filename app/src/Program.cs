@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -22,7 +21,7 @@ namespace ProcessPond
     /// The ProcessPond app: the aquarium in a window or behind the desktop icons, in one file.
     ///   --quiet          started with Windows: no window is brought to the front
     ///   --data FOLDER    keep settings somewhere else (for tests, or on a USB stick)
-    ///   --lang en        texts in this language (en or pl) instead of the one Windows uses
+    ///   --lang en        texts in this language instead of the one Windows uses
     /// </summary>
     static class Program
     {
@@ -36,8 +35,8 @@ namespace ProcessPond
         static void Main(string[] args)
         {
             bool quiet = Array.IndexOf(args, "--quiet") >= 0;
-            string data = After(args, "--data"), language = After(args, "--lang");
-            if (language == "en" || language == "pl") Thread.CurrentThread.CurrentUICulture = new CultureInfo(language);
+            string data = Language.After(args, "--data");
+            Language.Choose(args);
             Folder = data != null ? Path.GetFullPath(data)
                 : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ProcessPond");
 
@@ -61,13 +60,6 @@ namespace ProcessPond
             }
         }
 
-        /// <summary>The word that follows an option, or null.</summary>
-        static string After(string[] args, string option)
-        {
-            int i = Array.IndexOf(args, option);
-            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
-        }
-
         // Apart from Main, so that nothing asks for the WebView2 library before it can be found.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void Run(bool quiet, EventWaitHandle called)
@@ -79,22 +71,13 @@ namespace ProcessPond
         /// <summary>The WebView2 library travels inside the .exe.</summary>
         static Assembly Embedded(string name)
         {
-            byte[] bytes = Resource(name + ".dll");
+            byte[] bytes = Language.Resource(name + ".dll");
             return bytes == null ? null : Assembly.Load(bytes);
-        }
-
-        public static byte[] Resource(string name)
-        {
-            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name))
-            {
-                if (stream == null) return null;
-                using (var copy = new MemoryStream()) { stream.CopyTo(copy); return copy.ToArray(); }
-            }
         }
 
         public static void Fail(Exception e)
         {
-            MessageBox.Show(Language.T("ProcessPond nie może działać dalej:\n\n", "ProcessPond cannot continue:\n\n") + e.Message, "ProcessPond", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(Language.T("ProcessPond cannot continue:\n\n{error}", e.Message), "ProcessPond", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         /// <summary>Opens a web page in the person's own browser.</summary>

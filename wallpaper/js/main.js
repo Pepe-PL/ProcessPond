@@ -10,7 +10,7 @@
  *   ?seed=42   repeatable fake data
  *   ?hour=21.5 pretend it is this hour (day and night)
  *   ?theme=deep  reef, deep, lake, lagoon or custom
- *   ?lang=en   tooltip language (pl/en; default from the browser)
+ *   ?lang=de   language, one of the files in lang/ (default: the browser's)
  *   ?host=app  set by the app itself
  */
 (function (PP) {
@@ -18,19 +18,8 @@
 
   const params = new URLSearchParams(location.search);
   const num = (v, d) => (v !== null && v !== '' && isFinite(Number(v)) ? Number(v) : d);
-  const lang = (params.get('lang') || navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en';
-
-  const TEXT = {
-    pl: { game: 'gra · drapieżnik', app: 'aplikacja', background: 'proces w tle', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)', hung: 'nie odpowiada',
-          processes: (n) => n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' procesy' : ' procesów'),
-          fakeData: 'Dane przykładowe – pomocnik nie działa',
-          noSprites: 'Brak grafik: uruchom node tools/kenney-import.mjs (zobacz README).' },
-    en: { game: 'game · predator', app: 'application', background: 'background process', system: 'system process · plankton', demoted: 'plankton (fish limit)', hung: 'not responding',
-          processes: (n) => n + ' processes',
-          fakeData: 'Sample data – the helper is not running',
-          noSprites: 'Graphics missing: run node tools/kenney-import.mjs (see README).' },
-  };
-  const t = TEXT[lang];
+  const t = PP.t;
+  const KIND = { game: t('game · predator'), app: t('application'), background: t('background process'), system: t('system process · plankton') };
 
   const settings = {
     fps: num(params.get('fps'), 30),
@@ -82,7 +71,7 @@
 
   const assets = PP.ASSETS;
   if (!assets || !assets.species || !assets.species.length) {
-    document.body.insertAdjacentHTML('beforeend', '<p class="error">' + t.noSprites + '</p>');
+    document.body.insertAdjacentHTML('beforeend', '<p class="error">Graphics missing: run node tools/kenney-import.mjs (see docs/development.md).</p>');
     return;
   }
 
@@ -92,7 +81,7 @@
   });
 
   const notice = document.getElementById('notice');
-  notice.textContent = t.fakeData;
+  notice.textContent = t('Sample data – the helper is not running');
   const source = PP.host ? PP.host.source : PP.sources.create(params.get('data') === 'fake' ? 'fake' : 'auto', {
     seed: params.has('seed') ? num(params.get('seed'), 1) : undefined,
     onStatus(connected) { notice.hidden = connected; },
@@ -230,17 +219,17 @@
     const text = [c.count, c.label, c.hung, formatCpu(c.cpu)].join('|');
     if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05 || c.kind !== tipKind || text !== tipText) {
       tipFor = c; tipRam = c.ramMB; tipKind = c.kind; tipText = text;
-      const kind = c.type === 'plankton' && c.kind !== 'system' ? t.demoted : t[c.kind] || c.kind;
-      const species = c.type === 'fish' ? (lang === 'pl' ? c.sp.pl : c.sp.en) : '';
+      const kind = c.type === 'plankton' && c.kind !== 'system' ? t('plankton (fish limit)') : KIND[c.kind] || c.kind;
+      const species = c.type === 'fish' ? t(c.sp.en) : '';
       tip.innerHTML = '';
       const b = document.createElement('b'); b.textContent = c.label || c.name;
       const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB) + (c.cpu ? ' · CPU ' + formatCpu(c.cpu) : '');
       const l2 = document.createElement('div'); l2.className = 'meta';
       const dot = document.createElement('span'); dot.className = 'dot';
       dot.style.background = aquarium.colorOf(c);
-      l2.append(dot, 'PID ' + c.pid + (c.count > 1 ? ' · ' + t.processes(c.count) : '') + ' · ' + kind + (species ? ' · ' + species : ''));
+      l2.append(dot, 'PID ' + c.pid + (c.count > 1 ? ' · ' + t('{n} processes', c.count) : '') + ' · ' + kind + (species ? ' · ' + species : ''));
       tip.append(b);
-      if (c.hung) { const e = document.createElement('div'); e.className = 'hung'; e.textContent = t.hung; tip.append(e); }
+      if (c.hung) { const e = document.createElement('div'); e.className = 'hung'; e.textContent = t('not responding'); tip.append(e); }
       tip.append(l1);
       if (c.label && c.label !== c.name) { const e = document.createElement('div'); e.className = 'meta'; e.textContent = c.name; tip.append(e); }
       tip.append(l2);

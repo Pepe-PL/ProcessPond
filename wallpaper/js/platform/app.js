@@ -27,7 +27,7 @@
   PP.host = null;
   if (params.get('host') !== 'app' || !view) return;
 
-  const polish = (params.get('lang') || navigator.language || 'en').toLowerCase().startsWith('pl');
+  const t = PP.t;
   const post = (type, extra) => view.postMessage(Object.assign({ type }, extra));
 
   let onSnapshot = null, onReading = null;
@@ -62,8 +62,8 @@
     bar.append(b);
     return b;
   }
-  button('wallpaper', polish ? 'Ustaw jako tapetę' : 'Set as wallpaper');
-  button('settings', polish ? 'Ustawienia' : 'Settings');
+  button('wallpaper', t('Set as wallpaper'));
+  button('settings', t('Settings'));
   const full = button('fullscreen', '');
   document.body.append(bar);
 
@@ -79,7 +79,7 @@
   function setMode(msg) {
     const first = bar.hidden && msg.window;
     bar.hidden = !msg.window;
-    full.textContent = msg.fullscreen ? (polish ? 'Zamknij pełny ekran (F11)' : 'Exit full screen (F11)') : (polish ? 'Pełny ekran (F11)' : 'Full screen (F11)');
+    full.textContent = msg.fullscreen ? t('Exit full screen (F11)') : t('Full screen (F11)');
     if (first) showBar(8000); // long enough to be noticed after the start
   }
 

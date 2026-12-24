@@ -98,6 +98,11 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 - Maximum number of fish; the rest become plankton
 - Turn tooltips, plankton, day and night, murky water, music and the song banner on or off
 
+**🌍 Your language**
+- Follows the language of Windows: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文
+- The options in Lively are in English
+- Yours is missing, or something sounds odd? [Add or correct it](CONTRIBUTING.md#add-your-language), no programming needed
+
 **🪶 Light and private**
 - Pauses by itself when a game or another window covers the screen, or the computer is locked
 - One file of about 1 MB, with nothing to install and no administrator rights
@@ -188,6 +193,8 @@ Click the fish icon by the clock, turn off **Start with Windows**, choose **Exit
 ## For developers
 
 The aquarium is plain JavaScript on a canvas, without libraries. The app around it is a small C# program that compiles with what Windows already has, and shows the page with WebView2, the engine of Microsoft Edge. See [docs/development.md](docs/development.md).
+
+Want to add your language? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessPond/issues).
 

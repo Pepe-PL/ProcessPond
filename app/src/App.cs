@@ -16,7 +16,7 @@ namespace ProcessPond
     /// </summary>
     class App : ApplicationContext
     {
-        static string T(string pl, string en) { return Language.T(pl, en); }
+        static string T(string english, object value = null) { return Language.T(english, value); }
         const string Name = "ProcessPond";
 
         readonly SynchronizationContext ui;
@@ -64,8 +64,7 @@ namespace ProcessPond
             catch (Exception e) { Program.Fail(e); ExitThread(); return; }
             if (Browser.Version() == null)
             {
-                if (MessageBox.Show(T("ProcessPond potrzebuje Microsoft Edge WebView2, a na tym komputerze go nie ma. To darmowy składnik Windows od Microsoftu.\n\nOtworzyć stronę, z której można go pobrać? Po instalacji uruchom ProcessPond jeszcze raz.",
-                    "ProcessPond needs Microsoft Edge WebView2, which is missing on this computer. It is a free part of Windows from Microsoft.\n\nOpen the page to download it? Start ProcessPond again after installing it."),
+                if (MessageBox.Show(T("ProcessPond needs Microsoft Edge WebView2, which is missing on this computer. It is a free part of Windows from Microsoft.\n\nOpen the page to download it? Start ProcessPond again after installing it."),
                     Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) Program.Open("https://developer.microsoft.com/microsoft-edge/webview2/#download");
                 ExitThread();
                 return;
@@ -94,7 +93,7 @@ namespace ProcessPond
                         next.Dispose();
                         next = null;
                         wallpaper = false;
-                        Tell(T("Nie udało się wstawić akwarium za ikony pulpitu, więc zostaje w oknie.", "The aquarium could not be put behind the desktop icons, so it stays in a window."));
+                        Tell(T("The aquarium could not be put behind the desktop icons, so it stays in a window."));
                         if (old is PondWindow) { settings.Wallpaper = false; return; }
                     }
                 }
@@ -110,7 +109,7 @@ namespace ProcessPond
                 if (pond == null)
                 {
                     ready = false;
-                    pond = await browser.Open(next, "index.html?host=app", PondWindow.Water, FromPond);
+                    pond = await browser.Open(next, "index.html?host=app&lang=" + Language.Code, PondWindow.Water, FromPond);
                     pond.Key = Key;
                     pond.Failed += PondFailed;
                 }
@@ -128,7 +127,7 @@ namespace ProcessPond
                 if (wallpaper && !settings.Told) // once: there is no window any more, so where to look
                 {
                     settings.Told = true;
-                    Tell(T("Akwarium jest teraz tapetą. Menu znajdziesz pod ikoną ryby przy zegarze.", "The aquarium is now your wallpaper. Its menu is under the fish icon by the clock."));
+                    Tell(T("The aquarium is now your wallpaper. Its menu is under the fish icon by the clock."));
                 }
             }
             finally { moving = false; }
@@ -266,7 +265,7 @@ namespace ProcessPond
             var area = Screen.FromPoint(Cursor.Position).WorkingArea;
             var form = options = new Form
             {
-                Text = T("ProcessPond – ustawienia", "ProcessPond – settings"),
+                Text = T("ProcessPond – settings"),
                 Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
                 BackColor = Color.FromArgb(0xe9, 0xf4, 0xf8),
                 StartPosition = FormStartPosition.Manual,
@@ -286,7 +285,7 @@ namespace ProcessPond
             form.Activate();
             try
             {
-                var view = await browser.Open(form, "app/settings.html", form.BackColor, FromOptions);
+                var view = await browser.Open(form, "app/settings.html?lang=" + Language.Code, form.BackColor, FromOptions);
                 if (options == form) optionsView = view; else view.Close(); // closed while it was opening
             }
             catch (Exception e) { form.Close(); Program.Fail(e); }
@@ -295,7 +294,7 @@ namespace ProcessPond
         void SendOptions()
         {
             if (optionsView == null) return;
-            optionsView.Send(Json.Write(new { type = "settings", polish = Language.Polish, version = Application.ProductVersion.Substring(0, 5), wallpaper = Window == null, autostart = Autostart.IsOn, values = settings.Page() }));
+            optionsView.Send(Json.Write(new { type = "settings", version = Application.ProductVersion.Substring(0, 5), wallpaper = Window == null, autostart = Autostart.IsOn, values = settings.Page() }));
         }
 
         void FromOptions(Dictionary<string, object> message)
@@ -377,13 +376,13 @@ namespace ProcessPond
         NotifyIcon MakeTray()
         {
             var problem = new ToolStripMenuItem { Enabled = false, Visible = false };
-            var window = new ToolStripMenuItem(T("W oknie", "In a window"));
-            var wallpaper = new ToolStripMenuItem(T("Jako tapeta", "As the wallpaper"));
-            var monitors = new ToolStripMenuItem(T("Monitor", "Monitor"));
-            var pause = new ToolStripMenuItem(T("Pauza", "Pause"));
-            var change = new ToolStripMenuItem(T("Ustawienia…", "Settings…"));
-            var autostart = new ToolStripMenuItem(T("Uruchamiaj razem z Windowsem", "Start with Windows"));
-            var exit = new ToolStripMenuItem(T("Zakończ", "Exit"));
+            var window = new ToolStripMenuItem(T("In a window"));
+            var wallpaper = new ToolStripMenuItem(T("As the wallpaper"));
+            var monitors = new ToolStripMenuItem(T("Monitor"));
+            var pause = new ToolStripMenuItem(T("Pause"));
+            var change = new ToolStripMenuItem(T("Settings…"));
+            var autostart = new ToolStripMenuItem(T("Start with Windows"));
+            var exit = new ToolStripMenuItem(T("Exit"));
             window.Click += delegate { if (Window != null) Called(); else Switch(false); };
             wallpaper.Click += delegate { Switch(true); };
             pause.Click += delegate { pausedByUser = !pausedByUser; UpdatePause(); };
@@ -396,7 +395,7 @@ namespace ProcessPond
             menu.Opening += delegate
             {
                 problem.Visible = feed.LastError != null;
-                problem.Text = T("Błąd: ", "Error: ") + feed.LastError;
+                problem.Text = T("Error: {error}", feed.LastError);
                 window.Checked = Window != null;
                 wallpaper.Checked = place is PondWallpaper;
                 pause.Checked = pausedByUser;
@@ -434,7 +433,7 @@ namespace ProcessPond
             try { if (on) Autostart.TurnOn(); else Autostart.TurnOff(); }
             catch (Exception e)
             {
-                MessageBox.Show(T("Nie udało się zmienić autostartu: ", "Could not change the autostart setting: ") + e.Message, Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(T("Could not change the autostart setting: {error}", e.Message), Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 

@@ -2,30 +2,35 @@
  * The settings window. It is built from LivelyProperties.json, the same file Lively uses, so a new
  * option shows up here by itself (under "Other" until it is added to a group below).
  *
- * From the app: {type:'settings', polish, version, wallpaper, autostart, values: {name: value}}
+ * From the app: {type:'settings', version, wallpaper, autostart, values: {name: value}}
  * To the app:   {type:'ready'}  {type:'set', name, value}  {type:'reset'}  {type:'mode', wallpaper}  {type:'autostart', on}
  *               {type:'code'} opens the project's page on GitHub
  */
 (function () {
   'use strict';
 
+  const t = window.ProcessPond.t;
   const view = window.chrome.webview;
   const main = document.querySelector('main');
   const post = (type, extra) => view.postMessage(Object.assign({ type }, extra));
 
   const GROUPS = [
-    [['Wygląd', 'Look'], ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'dayNight', 'murkyWater']],
-    [['Ryby', 'Fish'], ['showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
-    [['Muzyka', 'Music'], ['music', 'songFish']],
-    [['Wydajność', 'Performance'], ['fps', 'renderScale']],
+    [t('Look'), ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'dayNight', 'murkyWater']],
+    [t('Fish'), ['showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
+    [t('Music'), ['music', 'songFish']],
+    [t('Performance'), ['fps', 'renderScale']],
   ];
   const SKIP = ['useLivelyCpu'];                  // only makes sense in Lively
   const NO_HINT = ['theme', 'songFish'];          // the window shows this by itself
   const CUSTOM = 4;                               // index of "Custom colours" in the theme list
   const SECOND = /^(\w+Color)2$/;                 // appColor2 stands next to appColor
-  let polish = false, described = null, values = {};
+  let described = null, values = {};
 
-  const pick = (text) => (polish && window.POLISH[text]) || text;  // pl.js
+  /** "Max fish (up to 150)" -> ["Max fish", "Up to 150"], both translated. */
+  function split(text) {
+    const [, label, hint] = /^(.*?)(?: \((.*)\))?$/.exec(text);
+    return [t(label), hint && t(hint[0].toUpperCase() + hint.slice(1))];
+  }
   const el = (tag, props, ...children) => { const e = Object.assign(document.createElement(tag), props); e.append(...children); return e; };
 
   function set(name, value) { values[name] = value; post('set', { name, value }); update(); }
@@ -37,7 +42,7 @@
       case 'color': return el('input', { type: 'color', value, oninput() { set(name, this.value); } });
       case 'textbox': return el('input', { type: 'text', value, spellcheck: false, onchange() { set(name, this.value); } });
       case 'dropdown': {
-        const list = el('select', { onchange() { set(name, this.selectedIndex); } }, ...d.items.map((i) => el('option', {}, pick(i))));
+        const list = el('select', { onchange() { set(name, this.selectedIndex); } }, ...d.items.map((i) => el('option', {}, t(i))));
         list.selectedIndex = value;
         return list;
       }
@@ -51,10 +56,9 @@
     return null;
   }
 
-  function row(name, title, input) {
-    const [, label, hint] = /^(.*?)(?: \((.*)\))?$/.exec(title);
-    const text = el('span', {}, label);
-    if (hint && !NO_HINT.includes(name)) text.append(el('small', {}, hint[0].toUpperCase() + hint.slice(1)));
+  function row(name, [title, hint], input) {
+    const text = el('span', {}, title);
+    if (hint && !NO_HINT.includes(name)) text.append(el('small', {}, hint));
     const r = el('label', { className: 'row' }, text, input);
     r.dataset.name = name;
     if (input.type === 'text') r.classList.add('wide');
@@ -63,11 +67,11 @@
 
   function option(name) {
     const second = described[name + '2'];
-    if (!second) return row(name, pick(described[name].text), control(name));
+    if (!second) return row(name, split(described[name].text), control(name));
     // A pair of colours: "Games: colour from" and "Games: colour to" become one row, "Games".
-    const title = pick(described[name].text).split(':')[0];
+    const title = t(described[name].text.split(':')[0]);
     const a = control(name), b = control(name + '2');
-    a.ariaLabel = pick(described[name].text); b.ariaLabel = pick(second.text);
+    a.ariaLabel = title + ', ' + t('Colour from'); b.ariaLabel = title + ', ' + t('Colour to');
     const r = el('div', { className: 'row' }, el('span', {}, title), el('span', { className: 'pair' }, a, b));
     r.dataset.name = name;
     return r;
@@ -76,30 +80,30 @@
   function group(title, rows) { if (rows.length) main.append(el('section', {}, el('h2', {}, title), ...rows)); }
 
   function build(state) {
-    document.documentElement.lang = polish ? 'pl' : 'en';
-    document.querySelector('h1').textContent = polish ? 'Ustawienia akwarium' : 'Aquarium settings';
-    document.getElementById('reset').textContent = polish ? 'Przywróć ustawienia akwarium' : 'Reset aquarium settings';
+    document.documentElement.dir = window.ProcessPond.rightToLeft ? 'rtl' : 'ltr';
+    document.querySelector('h1').textContent = t('Aquarium settings');
+    document.getElementById('reset').textContent = t('Reset aquarium settings');
     document.getElementById('version').textContent = state.version;
-    document.getElementById('author').textContent = polish ? '© 2026 Patryk Powirski. Licencja GPL-3.0, bez gwarancji.' : '© 2026 Patryk Powirski. License: GPL-3.0, no warranty.';
-    document.getElementById('licenses').textContent = polish ? 'Licencje' : 'Licenses';
+    document.getElementById('author').textContent = '© 2026 Patryk Powirski. ' + t('License: GPL-3.0, no warranty.');
+    document.getElementById('licenses').textContent = t('Licenses');
     main.textContent = '';
 
     const mode = el('select', { onchange() { post('mode', { wallpaper: this.selectedIndex === 1 }); } },
-      el('option', {}, polish ? 'W oknie' : 'In a window'), el('option', {}, polish ? 'Jako tapeta' : 'As the wallpaper'));
+      el('option', {}, t('In a window')), el('option', {}, t('As the wallpaper')));
     mode.selectedIndex = state.wallpaper ? 1 : 0;
     const auto = el('input', { type: 'checkbox', checked: state.autostart, onchange() { post('autostart', { on: this.checked }); } });
-    group('Program', [
-      row('', polish ? 'Pokazuj akwarium' : 'Show the aquarium', mode),
-      row('', polish ? 'Uruchamiaj razem z Windowsem' : 'Start with Windows', auto),
+    group(t('Program'), [
+      row('', [t('Show the aquarium')], mode),
+      row('', [t('Start with Windows')], auto),
     ]);
 
     const known = new Set(SKIP);
     for (const [title, names] of GROUPS) {
       const present = names.filter((n) => described[n]);
       present.forEach((n) => { known.add(n); known.add(n + '2'); });
-      group(title[polish ? 0 : 1], present.map(option));
+      group(title, present.map(option));
     }
-    group(polish ? 'Inne' : 'Other', Object.keys(described).filter((n) => !known.has(n) && !SECOND.test(n)).map(option));
+    group(t('Other'), Object.keys(described).filter((n) => !known.has(n) && !SECOND.test(n)).map(option));
     update();
   }
 
@@ -124,7 +128,6 @@
   view.addEventListener('message', async (e) => {
     if (!e.data || e.data.type !== 'settings') return;
     described = described || await (await fetch('../LivelyProperties.json')).json();
-    polish = e.data.polish;
     values = e.data.values;
     const top = document.scrollingElement.scrollTop;
     build(e.data);

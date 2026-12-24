@@ -49,7 +49,7 @@ function New-Icon([string]$fish, [double[]]$crop) {
 
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $shared = '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/warn:4', '/codepage:65001',
-    '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Core.dll', '/r:Microsoft.CSharp.dll'
+    '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', '/r:System.Core.dll', '/r:Microsoft.CSharp.dll', '/r:System.Web.Extensions.dll'
 
 function Compile([string]$name, [string]$ico, [string[]]$options) {
     & $csc $shared "/win32icon:$ico" "/out:$(Join-Path $dist $name)" $options
@@ -74,6 +74,8 @@ function Pack([string]$zip, [Collections.IDictionary]$folders, [string]$skip) {
 }
 $wallpaper = Join-Path $root 'wallpaper'
 $helper = Join-Path $root 'helper\src'
+# Every language goes into both programs (en.js is only the pattern for new ones).
+$shared += Get-ChildItem (Join-Path $wallpaper 'lang\*.js') -Exclude 'en.js' | ForEach-Object { "/res:$($_.FullName),lang/$($_.Name)" }
 
 # The app is the pufferfish, the helper a small fish, so that they are easy to tell apart.
 $appIcon = New-Icon 'fish_brown' 4, 4, 56
@@ -84,14 +86,14 @@ try {
         & (Join-Path $PSScriptRoot 'get-webview2.ps1')
         $lib = Join-Path $root 'app\lib'
         $pages = Join-Path $env:TEMP 'processpond-pages.zip'
-        Pack $pages ([ordered]@{ $wallpaper = ''; (Join-Path $root 'app\page') = 'app/'; $lib = 'licenses/' }) '^(LivelyInfo\.json|preview\.gif|thumbnail\.jpg)$|^licenses/(?!WebView2-)'
+        Pack $pages ([ordered]@{ $wallpaper = ''; (Join-Path $root 'app\page') = 'app/'; $lib = 'licenses/' }) '^(LivelyInfo\.json|preview\.gif|thumbnail\.jpg)$|^lang/|^licenses/(?!WebView2-)'
         # Descriptions of Windows' own functions (for the song that plays now) are part of Windows.
         $net = Split-Path $csc
         $winmd = Join-Path $env:WINDIR 'System32\WinMetadata'
         try {
             Compile 'ProcessPond.exe' $appIcon (@(
                 "/win32manifest:$(Join-Path $root 'app\src\app.manifest')"
-                '/r:System.IO.Compression.dll', '/r:System.Web.Extensions.dll'
+                '/r:System.IO.Compression.dll'
                 "/r:$net\System.Runtime.dll", "/r:$net\System.Runtime.InteropServices.WindowsRuntime.dll"
                 "/r:$winmd\Windows.Foundation.winmd", "/r:$winmd\Windows.Media.winmd", "/r:$winmd\Windows.Storage.winmd"
                 "/r:$lib\Microsoft.Web.WebView2.Core.dll"
