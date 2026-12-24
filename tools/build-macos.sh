@@ -36,6 +36,7 @@ lipo -create "${binaries[@]}" -output "$app/Contents/MacOS/ProcessPond"
 cp "$root/macos/Resources/Info.plist" "$app/Contents/Info.plist"
 cp -R "$root/macos/Resources/"*.lproj "$app/Contents/Resources/"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
+cp "$root/NOTICE" "$app/Contents/Resources/NOTICE.txt"
 # Only the page itself: Lively's preview pictures are not needed here.
 rsync -a --exclude .DS_Store --exclude preview.gif --exclude thumbnail.jpg --exclude LivelyInfo.json \
   "$root/wallpaper" "$app/Contents/Resources/"

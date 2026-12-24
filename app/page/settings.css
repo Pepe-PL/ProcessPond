@@ -1,0 +1,39 @@
+/* The settings window of the app. Colours come from the aquarium: water, sand and the orange fish. */
+:root {
+  --page: #e9f4f8;
+  --line: #c3dbe5;
+  --text: #0f3142;
+  --soft: #4c6b7a;
+  --fish: #d95f0e;
+}
+* { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
+body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; user-select: none; }
+header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: linear-gradient(#3d9bd6, #2177b0); border-bottom: 5px solid #ecdca9; color: #fff; }
+header img { width: 46px; height: 46px; }
+h1 { margin: 0; font-size: 20px; font-weight: 600; }
+main { padding: 4px 24px 8px; }
+h2 { margin: 24px 0 4px; font-size: 16px; font-weight: 600; }
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 18px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row[hidden] { display: none; }
+.row small { display: block; color: var(--soft); font-size: 12.5px; }
+.row.off { opacity: 0.45; }
+.row.wide { grid-template-columns: 1fr; }
+.pair { display: flex; gap: 8px; }
+.slider { display: flex; align-items: center; gap: 10px; }
+.slider output { min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; }
+input, select, button { font: inherit; color: inherit; accent-color: var(--fish); }
+input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
+input[type=range] { width: 150px; }
+input[type=color] { width: 44px; height: 28px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+input[type=text] { width: 100%; }
+select, input[type=text] { padding: 6px 9px; border: 1px solid #94b7c6; border-radius: 6px; background: #fff; }
+input[type=text] { user-select: text; }
+footer { padding: 10px 24px 26px; color: var(--soft); font-size: 13px; }
+footer p { margin: 18px 0 0; }
+footer b { color: var(--text); }
+footer pre { margin: 14px 0 0; white-space: pre-wrap; font: 12px/1.45 Consolas, monospace; user-select: text; }
+footer button { padding: 7px 14px; border: 1px solid #94b7c6; border-radius: 6px; background: #fff; cursor: pointer; }
+footer button:hover { background: #dcecf3; }
+:focus-visible { outline: 2px solid var(--fish); outline-offset: 2px; }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akwarium procesów / Process Pond</title>
+<title>Process Pond</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,12 +12,14 @@
 <div id="notice" hidden></div>
 
 <!-- Plain scripts (no ES modules) so the page also works from file:// and in Lively. Order matters. -->
+<script src="js/lang.js"></script>
 <script src="assets/kenney/manifest.js"></script>
 <script src="js/core/loop.js"></script>
 <script src="js/core/species.js"></script>
 <script src="js/core/mood.js"></script>
 <script src="js/core/sprites.js"></script>
 <script src="js/core/fish.js"></script>
+<script src="js/core/festive.js"></script>
 <script src="js/core/environment.js"></script>
 <script src="js/core/beat.js"></script>
 <script src="js/core/herald.js"></script>
@@ -28,6 +30,7 @@
 <script src="js/data/ws-source.js"></script>
 <script src="js/data/audio-source.js"></script>
 <script src="js/platform/lively.js"></script>
+<script src="js/platform/app.js"></script>
 <script src="js/platform/webgl.js"></script>
 <script src="js/platform/macos.js"></script>
 <script src="js/main.js"></script>

@@ -1,7 +1,7 @@
 /*
  * The aquarium: owns the creatures and draws them on a <canvas>.
  * It knows nothing about where the process list comes from (fake data,
- * WebSocket helper, Tauri) or where it runs (browser, Lively): main.js wires that up.
+ * helper, app) or where it runs (browser, Lively, app): main.js wires that up.
  *
  * API:
  *   const aq = new ProcessPond.Aquarium(canvas, { assets, options })   // assets = ProcessPond.ASSETS
@@ -11,7 +11,7 @@
  *   aq.setCpu(0..1)          // likewise setMemory, setGpu (0..1), setDownload (bytes/s)
  *   aq.setLoudness(0..1)     // how loud the music is now; call it often, it wears off in 0.5 s
  *   aq.beat(0..1, seconds)   // a beat of the music, right now, and the time to the next one (0 = not known)
- *   aq.announce(title, artist) // a fish tows a banner with it across the screen; aq.dismiss() removes it
+ *   aq.announce({ title, artist, album, cover }) // a fish tows a banner with it across the screen; aq.dismiss() removes it
  *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
@@ -109,7 +109,7 @@
         c.rescale(this.world);
       }
     }
-    this.sprites.clearCache();
+    this.sprites.setDensity(scale);
   };
 
   Aquarium.prototype.setOptions = function (o) {
@@ -147,6 +147,7 @@
     this.sprites.setGrade(mood.grade);
     this.env.setMood(mood);
     this.sprites.setTint(this.env.hazeTint());
+    this.herald.festive = this.env.festive;
   };
 
   const unit = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
@@ -159,7 +160,7 @@
   Aquarium.prototype.setLoudness = function (level) { this.env.setLoudness(unit(level)); };
   Aquarium.prototype.beat = function (strength, period) { this.env.hit(unit(strength), period > 0 ? period : 0); };
 
-  Aquarium.prototype.announce = function (title, artist) { this.herald.announce(title, artist); };
+  Aquarium.prototype.announce = function (song) { this.herald.announce(song); };
   Aquarium.prototype.dismiss = function () { this.herald.dismiss(); };
 
   Aquarium.prototype.setCpu = function (v) {
@@ -346,7 +347,7 @@
     this.env.drawBack(ctx, this.world);
     this.env.drawPlankton(ctx, this.plankton, this.colorFn || (this.colorFn = (c) => this.colorOf(c)));
 
-    const sprites = this.sprites;
+    const sprites = this.sprites, festive = this.env.festive;
     for (let i = 0; i < this.fish.length; i++) {
       const f = this.fish[i];
       const L = f.drawLen();
@@ -355,12 +356,12 @@
         // Same area as the living fish, in natural bone colour, without swimming moves.
         const b = f.sp.bones;
         const len = L * Math.sqrt((b.w / b.h) / (f.sp.w / f.sp.h));
-        sprites.draw(ctx, b, f.x, f.y, len, f.z, face, 0, 0, f.tilt, f.alpha, f === this.highlight);
+        sprites.draw(ctx, b, f.x, f.y, len, f.z, face, 0, 0, f.tilt, f.alpha, f === this.highlight, undefined, festive && festive.hat(b, f.kind, len, f.z));
         continue;
       }
       const amp = L * (f.sp.h / f.sp.w) * 0.05 * f.sp.wiggle;
       // The hovered fish is drawn with the pack's outlined variant.
-      sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight, this.colorOf(f));
+      sprites.draw(ctx, f.sp, f.x, f.y, L, f.z, face, f.phase, amp, f.tilt, f.alpha, f === this.highlight, this.colorOf(f), festive && festive.hat(f.sp, f.kind, L, f.z));
     }
 
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);

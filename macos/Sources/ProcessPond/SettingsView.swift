@@ -5,7 +5,7 @@ struct SettingsView: View {
     @ObservedObject var settings: Settings
 
     private static let sections: [(title: String, ids: [String])] = [
-        (T("Obraz", "Picture"), ["theme", "dayNight", "murkyWater", "fps", "renderScale"]),
+        (T("Obraz", "Picture"), ["theme", "christmas", "dayNight", "murkyWater", "fps", "renderScale"]),
         (T("Ryby", "Fish"), ["maxFish", "schoolBelow", "showTooltips", "showPlankton"]),
         (T("Gry", "Games"), ["extraGames", "notGames"]),
         (T("Muzyka", "Music"), ["music", "songFish"]),
@@ -19,7 +19,7 @@ struct SettingsView: View {
         Form {
             ForEach(Self.sections, id: \.title) { section in
                 Section(section.title) {
-                    ForEach(section.ids.compactMap(property)) { row($0) }
+                    ForEach(section.ids.compactMap(property)) { described($0) }
                     if section.ids.contains("fps") {
                         Toggle(T("Akwarium na każdym ekranie", "Aquarium on every display"), isOn: Binding(get: { settings.allScreens }, set: { settings.allScreens = $0 }))
                     }
@@ -32,7 +32,7 @@ struct SettingsView: View {
             }
             let others = settings.properties.filter { p in !Self.sections.contains { $0.ids.contains(p.id) } }
             if !others.isEmpty { // added to the wallpaper after this window was written
-                Section(T("Inne", "Other")) { ForEach(others) { row($0) } }
+                Section(T("Inne", "Other")) { ForEach(others) { described($0) } }
             }
             Button(T("Przywróć ustawienia domyślne", "Restore defaults")) { settings.reset() }
         }
@@ -43,6 +43,17 @@ struct SettingsView: View {
     private func property(_ id: String) -> Property? { settings.properties.first { $0.id == id } }
 
     private var isCustom: Bool { property("theme").map { settings.value(of: $0) == .number(Self.customTheme) } ?? true }
+
+    @ViewBuilder private func described(_ p: Property) -> some View {
+        if let hint = p.hint {
+            VStack(alignment: .leading, spacing: 2) {
+                row(p)
+                Text(hint).font(.callout).foregroundStyle(.secondary)
+            }
+        } else {
+            row(p)
+        }
+    }
 
     @ViewBuilder private func row(_ p: Property) -> some View {
         switch p.kind {

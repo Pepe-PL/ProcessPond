@@ -2,7 +2,7 @@
  * Data source contract. The aquarium core never talks to a source directly:
  * main.js passes snapshots from the source into the aquarium.
  *
- * Every source (fake data, the WebSocket helper, later Tauri commands)
+ * Every source (fake data, the WebSocket helper, the app around the page)
  * implements the same small interface:
  *
  *   source.start(onSnapshot)   // begin; call onSnapshot(snapshot) whenever data changes
@@ -28,7 +28,7 @@
  * @property {number=} net            Download speed in bytes per second (optional).
  * @property {ProcessInfo[]} processes Full list of processes (not a delta).
  *
- * WebSocket message sent by the helper (helper/src):
+ * Message sent by the helper over a WebSocket and by the app as a web message (helper/src/Classifier.cs):
  *   {"type":"snapshot","time":1734200000000,"cpu":0.23,"mem":0.61,"net":125000,
  *    "processes":[{"id":"chrome.exe","pid":1234,"name":"chrome.exe","ramMB":512.4,"label":"Google Chrome",
  *                  "kind":"app","cpu":0.031,"count":7}]}
@@ -47,5 +47,12 @@
       return f(options || {});
     },
     list() { return Object.keys(registry); },
+    /** Checks a parsed message from the helper or the app; returns the snapshot or null. */
+    read(msg) {
+      if (!msg || msg.type !== 'snapshot' || !Array.isArray(msg.processes)) return null;
+      // Not every game can be told by its folder; the name list fills the gaps.
+      for (const p of msg.processes) if (p.kind === 'app' && PP.species.isGame(p.name)) p.kind = 'game';
+      return msg;
+    },
   };
 })(window.ProcessPond = window.ProcessPond || {});

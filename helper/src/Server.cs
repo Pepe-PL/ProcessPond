@@ -198,7 +198,9 @@ namespace ProcessPond
             try
             {
                 if (ClientCount == 0) return;
-                Send(clients, TextFrame(classifier.Snapshot(Collector.Read(), Collector.CpuLoad(), Collector.MemoryLoad(), Collector.Download(), DateTime.UtcNow)));
+                bool music;
+                lock (listeners) music = listeners.Count > 0;
+                Send(clients, TextFrame(classifier.Snapshot(Collector.Read(), Collector.CpuLoad(), Collector.MemoryLoad(), Collector.Download(), DateTime.UtcNow, music)));
             }
             catch (Exception e) { LastError = e.Message; } // try again in the next round
             finally { Interlocked.Exchange(ref busy, 0); }

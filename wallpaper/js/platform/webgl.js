@@ -107,9 +107,12 @@
       count = 0;
     }
 
-    /** Copies an image into the atlas, with an empty pixel around it that makes its edges smooth. */
+    /**
+     * Copies an image into the atlas, with two empty pixels around it: one makes its edges smooth,
+     * the other keeps out what an older image left next to it.
+     */
     function store(image) {
-      const w = image.width + 2, h = image.height + 2;
+      const w = image.width + 4, h = image.height + 4;
       if (shelf.x + w > ATLAS) shelf = { x: 0, y: shelf.y + shelf.h, h: 0 };
       if (shelf.y + h > ATLAS) { // full of old sizes and colours: start again with what is still in use
         flush();
@@ -117,11 +120,11 @@
       }
       const framed = document.createElement('canvas');
       framed.width = w; framed.height = h;
-      framed.getContext('2d').drawImage(image, 1, 1);
+      framed.getContext('2d').drawImage(image, 2, 2);
       flush();
       gl.bindTexture(gl.TEXTURE_2D, atlas);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, shelf.x, shelf.y, gl.RGBA, gl.UNSIGNED_BYTE, framed);
-      const spot = { x: shelf.x + 1, y: shelf.y + 1, w: image.width, h: image.height };
+      const spot = { x: shelf.x + 2, y: shelf.y + 2, w: image.width, h: image.height };
       shelf.x += w;
       shelf.h = Math.max(shelf.h, h);
       return spot;
@@ -161,7 +164,15 @@
     // Current matrix (a, b, c, d, e, f as in a 2D canvas) and the saved states.
     let a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
     const stack = [];
-    let path = [], start = null;
+    let path = [], start = null, disc = null; // the current path: its points, straight lines or one circle
+    let points = [];
+    const shapes = new Map();  // filled shapes, painted once in white
+    const round = document.createElement('canvas');
+    round.width = round.height = 64;
+    const rg = round.getContext('2d');
+    rg.fillStyle = '#fff';
+    rg.arc(32, 32, 32, 0, Math.PI * 2);
+    rg.fill();
 
     const parsed = new Map();
     const reader = white.cloneNode().getContext('2d', { willReadFrequently: true });
@@ -200,6 +211,27 @@
       const [rgb, alpha] = rgba(ctx.strokeStyle);
       image(white, 0, 0, 4, 4, 0, -ctx.lineWidth / 2, length, ctx.lineWidth, rgb, alpha);
       ctx.restore();
+    }
+
+    /** The picture of a closed shape with straight sides, sharp at the size it is drawn now. */
+    function shape() {
+      const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+      const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      const s = Math.max(Math.hypot(a, b), Math.hypot(c, d));
+      const W = Math.min(BIG, Math.max(2, Math.ceil(w * s))), H = Math.min(BIG, Math.max(2, Math.ceil(h * s)));
+      const key = W + '|' + H + '|' + points.map((p) => Math.round((p[0] - x) / w * 200) + ',' + Math.round((p[1] - y) / h * 200)).join(' ');
+      let img = shapes.get(key);
+      if (!img) {
+        img = document.createElement('canvas');
+        img.width = W; img.height = H;
+        const g = img.getContext('2d');
+        g.fillStyle = '#fff';
+        for (const p of points) g.lineTo((p[0] - x) / w * W, (p[1] - y) / h * H);
+        g.fill();
+        if (shapes.size > 60) shapes.clear();
+        shapes.set(key, img);
+      }
+      return { img, x, y, w, h };
     }
 
     function image(img, sx, sy, sw, sh, x, y, w, h, rgb, alpha) {
@@ -254,17 +286,25 @@
       },
 
       setLineDash(list) { ctx.dash = list; },
-      beginPath() { path = []; start = null; },
-      moveTo(x, y) { start = [x, y]; },
-      lineTo(x, y) { if (start) path.push([start[0], start[1], x, y]); start = [x, y]; },
-      arc(x, y, r, from, to) { // each dash is short enough to be straight
+      beginPath() { path = []; points = []; start = disc = null; },
+      moveTo(x, y) { start = [x, y]; points.push(start); },
+      lineTo(x, y) { if (start) path.push([start[0], start[1], x, y]); start = [x, y]; points.push(start); },
+      closePath() { if (points.length > 1) ctx.lineTo(points[0][0], points[0][1]); },
+      arc(x, y, r, from, to) { disc = [x, y, r, from, to]; },
+      dashes([x, y, r, from, to]) { // each dash is short enough to be straight
         const [on, off] = ctx.dash.length ? ctx.dash : [3, 0], turn = (on + off) / r;
         for (let t = from; t < to; t += turn) {
           const end = Math.min(to, t + on / r);
           path.push([x + Math.cos(t) * r, y + Math.sin(t) * r, x + Math.cos(end) * r, y + Math.sin(end) * r]);
         }
       },
-      stroke() { for (const p of path) line(p[0], p[1], p[2], p[3]); },
+      /** One whole circle, or one shape with straight sides. */
+      fill() {
+        const [rgb, alpha] = rgba(ctx.fillStyle);
+        if (disc) { const [x, y, r] = disc; image(round, 0, 0, 64, 64, x - r, y - r, r * 2, r * 2, rgb, alpha); }
+        if (points.length > 2) { const s = shape(); image(s.img, 0, 0, s.img.width, s.img.height, s.x, s.y, s.w, s.h, rgb, alpha); }
+      },
+      stroke() { if (disc) ctx.dashes(disc); for (const p of path) line(p[0], p[1], p[2], p[3]); },
 
       /** Call before and after each picture. */
       begin() {

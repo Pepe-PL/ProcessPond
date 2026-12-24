@@ -99,7 +99,7 @@ final class Wallpaper: NSObject {
     }
 
     func send(track: Track?) {
-        call("livelyCurrentTrack(track)", ["track": track.map { ["Title": $0.title, "Artist": $0.artist] } ?? NSNull()])
+        call("livelyCurrentTrack(track)", ["track": track.map { ["Title": $0.title, "Artist": $0.artist, "AlbumTitle": $0.album] } ?? NSNull()])
     }
 
     func send(snapshot: String) { call("ProcessPond.macos.snapshot(text)", ["text": snapshot]) }

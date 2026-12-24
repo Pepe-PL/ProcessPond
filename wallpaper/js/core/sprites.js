@@ -38,6 +38,10 @@
     }
   }
 
+  /** Screen pixels per unit. Above 1 (a screen enlarged to 150%, say) the pictures are cached bigger, so they stay sharp. */
+  Sprites.prototype.density = 1;
+  Sprites.prototype.setDensity = function (v) { this.density = Math.max(1, v); this.cache.clear(); };
+
   Sprites.prototype.load = function () {
     const names = Object.keys(this.assets.images);
     return Promise.all(names.map((name) => new Promise((resolve) => {
@@ -82,7 +86,6 @@
     g.restore();
   };
 
-  Sprites.prototype.clearCache = function () { this.cache.clear(); };
 
   /** Blend-mode luminosity (0..1) of '#rrggbb'. */
   function luminosity(hex) {
@@ -231,9 +234,10 @@
    * Draws a fish centred at (x, y), `w` px long.
    * facing: 1 = right, -1 = left (values in between squeeze the sprite while turning).
    * phase: tail-wave phase; amp: wave amplitude in px; tilt: body angle in radians.
+   * hat: from Festive.hat, or nothing.
    */
-  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline, color) {
-    const c = this.getFish(sp, w, z, outline, color);
+  Sprites.prototype.draw = function (ctx, sp, x, y, w, z, facing, phase, amp, tilt, alpha, outline, color, hat) {
+    const c = this.getFish(sp, w * this.density, z, outline, color);
     const h = w * sp.h / sp.w;
     ctx.save();
     ctx.translate(x, y);
@@ -259,6 +263,11 @@
           right - width - 0.3, -h / 2 + off, width + 0.6, h);
         right -= width;
       }
+    }
+    if (hat) {
+      ctx.translate((hat.x - 0.5) * w, (hat.y - 0.5) * h);
+      ctx.rotate(hat.angle);
+      ctx.drawImage(hat.canvas, hat.box[0] * w, hat.box[1] * w, hat.box[2] * w, hat.box[3] * w);
     }
     ctx.restore();
   };

@@ -119,7 +119,8 @@ final class LoudnessTests: XCTestCase {
 final class PropertyTests: XCTestCase {
     private func load(polish: Bool) throws -> [Property] {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../wallpaper/LivelyProperties.json")
-        return Property.load(try Data(contentsOf: file), polish: polish)
+        let texts = try String(contentsOf: file.deletingLastPathComponent().appendingPathComponent("lang/pl.js"), encoding: .utf8)
+        return Property.load(try Data(contentsOf: file), texts: polish ? Property.texts(texts) : [:])
     }
 
     func testReadsTheSettingsOfTheWallpaper() throws {
@@ -128,7 +129,10 @@ final class PropertyTests: XCTestCase {
         XCTAssertEqual(pl.count, raw?.count) // every kind of setting is understood
         XCTAssertEqual(pl.first { $0.id == "waterColor" }?.title, "Kolor wody")
         XCTAssertEqual(en.first { $0.id == "waterColor" }?.title, "Water colour")
-        XCTAssertFalse((pl + en).contains { $0.title.contains(" / ") }, "both languages at once")
+        XCTAssertEqual(pl.first { $0.id == "appColor2" }?.title, "Aplikacje: kolor do")
+        XCTAssertEqual(en.first { $0.id == "appColor2" }?.title, "Apps: colour to")
+        XCTAssertEqual(pl.first { $0.id == "schoolBelow" }?.hint, "0 = bez ławic")
+        XCTAssertEqual(pl.first { $0.id == "christmas" }?.kind, .dropdown(items: ["W sezonie", "Zawsze", "Nigdy"]))
         XCTAssertEqual(en.first { $0.id == "fps" }?.kind, .slider(min: 10, max: 60, step: 5))
         XCTAssertEqual(en.first { $0.id == "fps" }?.initial, .number(30))
         XCTAssertEqual(en.first { $0.id == "theme" }?.kind, .dropdown(items: ["Reef", "Deep sea", "Green lake", "Lagoon", "Custom colours"]))

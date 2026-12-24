@@ -59,7 +59,7 @@ namespace ProcessPond
         static bool OnWindow(IntPtr h, IntPtr p)
         {
             if (!IsWindowVisible(h)) return true;
-            var title = new StringBuilder(128);
+            var title = new StringBuilder(512);
             if (GetWindowText(h, title, title.Capacity) == 0) return true;
             if ((GetWindowLong(h, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0) return true;
             int cloaked;

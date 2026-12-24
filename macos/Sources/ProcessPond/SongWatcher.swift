@@ -3,6 +3,7 @@ import Foundation
 struct Track: Equatable {
     var title: String
     var artist: String
+    var album: String
 }
 
 /// The song that plays now. Music and Spotify announce it to the whole computer, so no permission is
@@ -28,7 +29,7 @@ final class SongWatcher {
         if !playing && source != note.name.rawValue { return }
         source = note.name.rawValue
         let title = info["Name"] as? String ?? ""
-        let track = playing && !title.isEmpty ? Track(title: title, artist: info["Artist"] as? String ?? "") : nil
+        let track = playing && !title.isEmpty ? Track(title: title, artist: info["Artist"] as? String ?? "", album: info["Album"] as? String ?? "") : nil
         guard track != current else { return }
         current = track
         onChange?(track)

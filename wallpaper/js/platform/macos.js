@@ -16,36 +16,35 @@
 
   PP.createContext = PP.createGlContext; // a 2D canvas takes far more processor time in WebKit
 
-  // Takes the place of the helper: see js/data/ws-source.js.
-  PP.sources.register('auto', () => ({
-    start(fn) { onSnapshot = fn; app.postMessage({ want: 'processes', on: true }); },
-    stop() {
-      if (!onSnapshot) return;
-      onSnapshot = null;
-      app.postMessage({ want: 'processes', on: false });
-    },
-  }));
-
-  // Takes the place of js/data/audio-source.js.
-  PP.createAudioSource = function (fn) {
-    let on = false;
-    return {
-      set(value) {
-        if (value === on) return;
-        on = value;
-        onReading = on ? fn : null;
-        app.postMessage({ want: 'sound', on });
+  // The same place that app.js takes in the Windows app.
+  PP.host = {
+    source: {
+      start(fn) { onSnapshot = fn; app.postMessage({ want: 'processes', on: true }); },
+      stop() {
+        if (!onSnapshot) return;
+        onSnapshot = null;
+        app.postMessage({ want: 'processes', on: false });
       },
-    };
+    },
+    createAudioSource(fn) {
+      let on = false;
+      return {
+        set(value) {
+          if (value === on) return;
+          on = value;
+          onReading = on ? fn : null;
+          app.postMessage({ want: 'sound', on });
+        },
+      };
+    },
   };
 
   /** Called by the app. */
   PP.macos = {
     snapshot(text) {
       if (!onSnapshot) return;
-      const msg = JSON.parse(text);
-      // The app cannot know every game by its files; the name list fills the gaps.
-      for (const p of msg.processes) if (p.kind === 'app' && PP.species.isGame(p.name)) p.kind = 'game';
+      const msg = PP.sources.read(JSON.parse(text));
+      if (!msg) return;
       onSnapshot(msg);
       if (typeof msg.gpu === 'number') window.livelySystemInformation({ CurrentGpu3D: msg.gpu * 100 });
     },

@@ -2,7 +2,7 @@ import Foundation
 
 /// One setting of the wallpaper, as described in wallpaper/LivelyProperties.json.
 /// On Windows Lively builds its "Customise" panel from that file, here our settings window does,
-/// so a setting added there appears in both.
+/// so a setting added there appears in both. Its texts are English; the translations are in wallpaper/lang.
 public struct Property: Identifiable {
     public enum Kind: Equatable {
         case slider(min: Double, max: Double, step: Double)
@@ -26,6 +26,7 @@ public struct Property: Identifiable {
 
     public let id: String
     public let title: String
+    public let hint: String?
     public let kind: Kind
     public let initial: Value
 
@@ -46,28 +47,43 @@ public struct Property: Identifiable {
 
     static func isColor(_ s: String) -> Bool { s.range(of: "^#[0-9a-fA-F]{6}$", options: .regularExpression) != nil }
 
-    public static func load(_ data: Data, polish: Bool) -> [Property] {
+    public static func load(_ data: Data, texts: [String: String] = [:]) -> [Property] {
         guard let all = (try? JSONSerialization.jsonObject(with: data)) as? [String: [String: Any]] else { return [] }
         return all.compactMap { name, p in
             let kind: Kind
             let number = { (key: String) in (p[key] as? NSNumber)?.doubleValue }
             switch p["type"] as? String {
             case "slider": kind = .slider(min: number("min") ?? 0, max: number("max") ?? 100, step: number("step") ?? 1)
-            case "dropdown": kind = .dropdown(items: (p["items"] as? [String] ?? []).map { inLanguage($0, polish: polish) })
+            case "dropdown": kind = .dropdown(items: (p["items"] as? [String] ?? []).map { texts[$0] ?? $0 })
             case "checkbox": kind = .checkbox
             case "textbox": kind = .textbox
             case "color": kind = .color
             default: return nil
             }
-            let blank = Property(id: name, title: inLanguage(p["text"] as? String ?? name, polish: polish), kind: kind, initial: .flag(false))
+            let (title, hint) = labels(p["text"] as? String ?? name, texts)
+            let blank = Property(id: name, title: title, hint: hint, kind: kind, initial: .flag(false))
             guard let initial = blank.value(from: p["value"]) else { return nil }
-            return Property(id: name, title: blank.title, kind: kind, initial: initial)
+            return Property(id: name, title: title, hint: hint, kind: kind, initial: initial)
         }.sorted { $0.id < $1.id }
     }
 
-    /// The file has both languages in one text: "Kolor wody / Water colour".
-    static func inLanguage(_ text: String, polish: Bool) -> String {
-        let parts = text.components(separatedBy: " / ")
-        return parts.count == 2 ? parts[polish ? 0 : 1] : text
+    /// "Max fish (up to 150)" is a title and a hint, "Games: colour from" a group and one of its colours.
+    /// Each part is translated on its own, as in app/page/settings.js.
+    static func labels(_ text: String, _ texts: [String: String]) -> (title: String, hint: String?) {
+        let t = { (s: String) in texts[s] ?? s }
+        let capital = { (s: String) in s.prefix(1).uppercased() + s.dropFirst() }
+        let parts = text.components(separatedBy: ": colour ")
+        if parts.count == 2 { return (t(parts[0]) + ": " + t("Colour " + parts[1]).lowercased(), nil) }
+        guard text.hasSuffix(")"), let open = text.range(of: " (") else { return (t(text), nil) }
+        return (t(String(text[..<open.lowerBound])), t(capital(String(text[open.upperBound...].dropLast()))))
+    }
+
+    /// Reads a file from wallpaper/lang: ProcessPond.language({ "English": "translation", ... });
+    /// Texts with several plural forms are left out; only the page uses them.
+    public static func texts(_ file: String) -> [String: String] {
+        let lines = file.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+        guard let from = lines.firstIndex(of: "{"), let to = lines.lastIndex(of: "}"),
+              let all = (try? JSONSerialization.jsonObject(with: Data(lines[from...to].utf8))) as? [String: Any] else { return [:] }
+        return all.compactMapValues { $0 as? String }
     }
 }

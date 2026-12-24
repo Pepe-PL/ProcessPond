@@ -64,3 +64,34 @@ html, body {
   font-size: 12px;
 }
 #notice[hidden] { display: none; }
+
+/* Buttons of the app window (js/platform/app.js). They fade away when the mouse rests. */
+#toolbar {
+  position: fixed;
+  right: 14px;
+  top: 14px;
+  max-width: calc(100% - 28px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+#toolbar[hidden] { display: none; }
+#toolbar.visible { opacity: 1; }
+#toolbar button {
+  padding: 7px 13px;
+  border: 1px solid rgba(160, 215, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(13, 62, 110, 0.88);
+  color: #eaf6ff;
+  font: inherit;
+  cursor: pointer;
+}
+#toolbar button:hover { background: #17568f; }
+#toolbar button:first-child { background: #1769b5; border-color: #8fceff; color: #fff; font-weight: 600; }
+#toolbar button:first-child:hover { background: #1f78c9; }
+#toolbar button[aria-pressed=true] { background: #a5dcff; border-color: #fff; color: #06294a; }
+#toolbar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { #toolbar { transition: none; } }

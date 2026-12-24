@@ -41,11 +41,9 @@
       if (this.socket !== socket) return;
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }
-      if (!msg || msg.type !== 'snapshot' || !Array.isArray(msg.processes)) return;
+      if (!PP.sources.read(msg)) return;
       this.watch(socket);
       this.onStatus(true);
-      // The helper cannot know every game by its folder; the name list fills the gaps.
-      for (const p of msg.processes) if (p.kind === 'app' && PP.species.isGame(p.name)) p.kind = 'game';
       this.onSnapshot(msg);
     };
     socket.onclose = () => this.lost(socket);

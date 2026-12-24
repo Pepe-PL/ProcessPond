@@ -13,7 +13,9 @@ final class Settings: ObservableObject {
 
     init(file: URL) {
         let data = (try? Data(contentsOf: file)) ?? Data()
-        properties = Property.load(data, polish: isPolish).filter { !Self.notHere.contains($0.id) }
+        let language = file.deletingLastPathComponent().appendingPathComponent("lang/\(isPolish ? "pl" : "en").js")
+        let texts = Property.texts((try? String(contentsOf: language, encoding: .utf8)) ?? "")
+        properties = Property.load(data, texts: texts).filter { !Self.notHere.contains($0.id) }
     }
 
     private func key(_ property: Property) -> String { "wallpaper." + property.id }

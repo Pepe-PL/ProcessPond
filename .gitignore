@@ -1,5 +1,7 @@
 # Built by tools/build.ps1
 dist/
+# Downloaded by tools/get-webview2.ps1
+app/lib/
 *.zip
 
 # Local tooling

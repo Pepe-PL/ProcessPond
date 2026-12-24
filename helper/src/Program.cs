@@ -1,7 +1,5 @@
 using System;
 using System.Drawing;
-using System.Globalization;
-using System.IO;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Threading;
@@ -11,32 +9,33 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("ProcessPond helper")]
 [assembly: AssemblyProduct("ProcessPond")]
 [assembly: AssemblyDescription("Sends the list of running programs to the ProcessPond wallpaper")]
-[assembly: AssemblyCopyright("© 2026 Patryk Powirski, MIT License with Commons Clause")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyCopyright("© 2026 Patryk Powirski, GPL-3.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 namespace ProcessPond
 {
     /// <summary>
     /// ProcessPond helper: an icon by the clock and a local server for the wallpaper.
-    /// Start it with --quiet to skip the first-run question.
+    /// Start it with --quiet to skip the first-run question, or with --lang de for another language.
     /// </summary>
     static class Program
     {
-        static readonly bool Polish = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl";
-        static string T(string pl, string en) { return Polish ? pl : en; }
+        static string T(string english, object value = null) { return Language.T(english, value); }
         const string Title = "ProcessPond";
 
         [STAThread]
         static void Main(string[] args)
         {
             bool quiet = Array.IndexOf(args, "--quiet") >= 0;
+            Language.Choose(args);
+            Autostart.Name = "ProcessPond helper";
             bool isFirst;
             using (var mutex = new Mutex(true, "ProcessPondHelper", out isFirst))
             {
                 Application.EnableVisualStyles();
                 if (!isFirst)
                 {
-                    if (!quiet) MessageBox.Show(T("Pomocnik już działa. Jego ikona (rybka) jest przy zegarze.", "The helper is already running. Look for the fish icon by the clock."), Title);
+                    if (!quiet) MessageBox.Show(T("The helper is already running. Look for the fish icon by the clock."), Title);
                     return;
                 }
 
@@ -45,8 +44,7 @@ namespace ProcessPond
                 catch (SocketException)
                 {
                     if (!quiet) MessageBox.Show(
-                        T("Nie można uruchomić pomocnika, bo port " + Server.Port + " jest zajęty przez inny program.\n\nJeśli działa starsza wersja pomocnika, zamknij ją i spróbuj ponownie.",
-                          "The helper cannot start because another program uses port " + Server.Port + ".\n\nIf an older helper is running, close it and try again."),
+                        T("The helper cannot start because another program uses port {port}.\n\nIf an older helper is running, close it and try again.", Server.Port),
                         Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -64,8 +62,8 @@ namespace ProcessPond
         static NotifyIcon MakeTrayIcon(Server server)
         {
             var status = new ToolStripMenuItem { Enabled = false };
-            var autostart = new ToolStripMenuItem(T("Uruchamiaj razem z Windowsem", "Start with Windows"));
-            var exit = new ToolStripMenuItem(T("Zakończ", "Exit"));
+            var autostart = new ToolStripMenuItem(T("Start with Windows"));
+            var exit = new ToolStripMenuItem(T("Exit"));
             autostart.Click += delegate { SetAutostart(!Autostart.IsOn); };
             exit.Click += delegate { Application.Exit(); };
 
@@ -73,16 +71,16 @@ namespace ProcessPond
             menu.Items.AddRange(new ToolStripItem[] { status, new ToolStripSeparator(), autostart, exit });
             menu.Opening += delegate
             {
-                status.Text = server.LastError != null ? T("Błąd: ", "Error: ") + server.LastError
-                    : server.ClientCount > 0 ? T("Połączono z tapetą", "Connected to the wallpaper")
-                    : T("Czeka na tapetę", "Waiting for the wallpaper");
+                status.Text = server.LastError != null ? T("Error: {error}", server.LastError)
+                    : server.ClientCount > 0 ? T("Connected to the wallpaper")
+                    : T("Waiting for the wallpaper");
                 autostart.Checked = Autostart.IsOn;
             };
 
             var icon = new NotifyIcon
             {
                 Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath),
-                Text = T("ProcessPond – pomocnik tapety", "ProcessPond – wallpaper helper"),
+                Text = T("ProcessPond – wallpaper helper"),
                 ContextMenuStrip = menu,
                 Visible = true,
             };
@@ -100,7 +98,7 @@ namespace ProcessPond
             try { if (on) Autostart.TurnOn(); else Autostart.TurnOff(); }
             catch (Exception e)
             {
-                MessageBox.Show(T("Nie udało się zmienić autostartu: ", "Could not change the autostart setting: ") + e.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(T("Could not change the autostart setting: {error}", e.Message), Title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -111,41 +109,11 @@ namespace ProcessPond
             {
                 if (key.GetValue("AutostartAsked") != null) { Autostart.Refresh(); return; }
                 var answer = MessageBox.Show(
-                    T("Pomocnik działa. Jego ikona (rybka) jest przy zegarze.\n\nUruchamiać go razem z Windowsem? Bez niego tapeta pokazuje tylko przykładowe ryby.",
-                      "The helper is running. Its fish icon is by the clock.\n\nStart it with Windows? Without it the wallpaper only shows sample fish."),
+                    T("The helper is running. Its fish icon is by the clock.\n\nStart it with Windows? Without it the wallpaper only shows sample fish."),
                     Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 SetAutostart(answer == DialogResult.Yes);
                 key.SetValue("AutostartAsked", 1);
             }
-        }
-    }
-
-    /// <summary>Autostart = one shortcut in the user's own Startup folder (Win+R, shell:startup).</summary>
-    static class Autostart
-    {
-        static readonly string Link = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "ProcessPond helper.lnk");
-
-        public static bool IsOn { get { return File.Exists(Link); } }
-
-        public static void TurnOn()
-        {
-            Type type = Type.GetTypeFromProgID("WScript.Shell");
-            dynamic shell = Activator.CreateInstance(type);
-            dynamic shortcut = shell.CreateShortcut(Link);
-            shortcut.TargetPath = Application.ExecutablePath;
-            shortcut.Arguments = "--quiet";
-            shortcut.WorkingDirectory = Path.GetDirectoryName(Application.ExecutablePath);
-            shortcut.Description = "ProcessPond";
-            shortcut.Save();
-        }
-
-        public static void TurnOff() { File.Delete(Link); }
-
-        /// <summary>If autostart is on, points it at this copy: the program may have been moved.</summary>
-        public static void Refresh()
-        {
-            try { if (IsOn) TurnOn(); }
-            catch (Exception) { } // the old shortcut stays; the tray menu can fix it
         }
     }
 }

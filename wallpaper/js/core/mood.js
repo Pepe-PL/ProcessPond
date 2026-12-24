@@ -8,6 +8,7 @@
  *   sky         [r, g, b] light that enters at the surface; skyAmount: how much of it (0..1)
  *   grade       [r, g, b] 0..1, the whole scene is multiplied by it (1, 1, 1 = daylight)
  *   rays, glow  strength of the light rays and of the plankton (1 = normal)
+ *   christmas   true when the pond is decorated (main.js adds it, see festive.js)
  */
 (function (PP) {
   'use strict';

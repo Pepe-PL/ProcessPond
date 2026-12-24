@@ -32,6 +32,7 @@
   // Dropdown index -> value, for properties that are dropdowns.
   const DROPDOWNS = {
     renderScale: [1, 0.75, 0.5],
+    christmas: ['auto', 'on', 'off'],
     theme: ['reef', 'deep', 'lake', 'lagoon', 'custom'],
   };
 
@@ -64,7 +65,15 @@
   window.livelyCurrentTrack = function (data) {
     PP.lively.detected = true;
     const obj = parse(data);
-    emit('track', obj && obj.Title ? { title: String(obj.Title), artist: String(obj.Artist || obj.AlbumArtist || '') } : null);
+    if (!obj || !obj.Title) { emit('track', null); return; }
+    // The cover is an image in base64. Anything else (an address, say) is not loaded.
+    const cover = String(obj.Thumbnail || '').replace(/^data:image\/[\w.+-]+;base64,/, '');
+    emit('track', {
+      title: String(obj.Title).trim(),
+      artist: String(obj.Artist || obj.AlbumArtist || '').trim(),
+      album: String(obj.AlbumTitle || '').trim(),
+      cover: /^[A-Za-z0-9+/\s]+=*\s*$/.test(cover.slice(0, 200) + cover.slice(-200)) ? 'data:image/png;base64,' + cover : '', // the browser finds out the real format
+    });
   };
 
   PP.lively = {

@@ -8,7 +8,8 @@ namespace ProcessPond
     /// The name people know a program by: "Google Chrome" instead of chrome.exe.
     /// It comes from the description inside the .exe. Games often leave that empty or generic,
     /// so for them the window title is used. Titles of other programs are never sent,
-    /// because they can contain the names of documents or web pages.
+    /// because they can contain the names of documents or web pages. (One exception: the song and
+    /// album in foobar2000's title, while the music option is on; see Classifier.)
     /// </summary>
     static class Labels
     {

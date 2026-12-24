@@ -1,8 +1,7 @@
 /*
  * Wires everything together for the wallpaper page:
- *   data source -> aquarium, frame loop, pause when hidden, tooltip, Lively settings.
- * For a Tauri build only this file (and the source) needs a counterpart;
- * js/core stays the same.
+ *   data source -> aquarium, frame loop, pause when hidden, tooltip, settings.
+ * The same page runs in Lively, in the app (js/platform/app.js) and in a browser.
  *
  * URL parameters (handy in a browser):
  *   ?fps=30    frame-rate cap
@@ -11,26 +10,17 @@
  *   ?seed=42   repeatable fake data
  *   ?hour=21.5 pretend it is this hour (day and night)
  *   ?theme=deep  reef, deep, lake, lagoon or custom
- *   ?lang=en   tooltip language (pl/en; default from the browser)
+ *   ?christmas=on  Christmas decorations: on, off or auto (in the season)
+ *   ?lang=de   language, one of the files in lang/ (default: the browser's)
+ *   ?host=app  set by the app itself
  */
 (function (PP) {
   'use strict';
 
   const params = new URLSearchParams(location.search);
   const num = (v, d) => (v !== null && v !== '' && isFinite(Number(v)) ? Number(v) : d);
-  const lang = (params.get('lang') || navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en';
-
-  const TEXT = {
-    pl: { game: 'gra · drapieżnik', app: 'aplikacja', background: 'proces w tle', system: 'proces systemowy · plankton', demoted: 'plankton (limit ryb)', hung: 'nie odpowiada',
-          processes: (n) => n + (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' procesy' : ' procesów'),
-          fakeData: 'Dane przykładowe – pomocnik nie działa',
-          noSprites: 'Brak grafik: uruchom node tools/kenney-import.mjs (zobacz README).' },
-    en: { game: 'game · predator', app: 'application', background: 'background process', system: 'system process · plankton', demoted: 'plankton (fish limit)', hung: 'not responding',
-          processes: (n) => n + ' processes',
-          fakeData: 'Sample data – the helper is not running',
-          noSprites: 'Graphics missing: run node tools/kenney-import.mjs (see README).' },
-  };
-  const t = TEXT[lang];
+  const t = PP.t;
+  const KIND = { game: t('game · predator'), app: t('application'), background: t('background process'), system: t('system process · plankton') };
 
   const settings = {
     fps: num(params.get('fps'), 30),
@@ -46,6 +36,7 @@
     music: false,
     songFish: true,   // a fish shows the title of each new song; only together with `music`
     dayNight: true,
+    christmas: ['on', 'off'].includes(params.get('christmas')) ? params.get('christmas') : 'auto', // 'auto' = in the season
     theme: PP.mood.THEMES[params.get('theme')] ? params.get('theme') : 'reef',
     // The colours below are used by the 'custom' theme only.
     waterColor: '#2a8ccf',
@@ -66,31 +57,41 @@
     system: [settings.systemColor, settings.systemColor2],
   });
 
+  // At Christmas a fish brings good wishes: soon after the start and then every three hours.
+  const GREET_AFTER = 5, GREET_EVERY = 3 * 3600; // s
+  let greetIn = GREET_AFTER;
+
   /** Light for this moment. The hour moves in steps of 10 minutes: each step redraws the scenery. */
   function currentMood() {
     const theme = PP.mood.THEMES[settings.theme];
     const d = new Date();
     const hour = num(params.get('hour'), d.getHours() + Math.floor(d.getMinutes() / 10) / 6);
-    return PP.mood.get(settings.theme === 'custom' ? Object.assign({}, theme, { water: settings.waterColor }) : theme, settings.dayNight ? hour : null);
+    const mood = PP.mood.get(settings.theme === 'custom' ? Object.assign({}, theme, { water: settings.waterColor }) : theme, settings.dayNight ? hour : null);
+    mood.christmas = settings.christmas === 'on' || (settings.christmas === 'auto' && PP.festive.season(d));
+    if (!mood.christmas) greetIn = GREET_AFTER;
+    return mood;
   }
+
+  /** Canvas pixels per page unit: on a screen enlarged to 150% a page unit is 1.5 pixels wide. */
+  const quality = () => settings.renderScale * Math.max(1, Math.min(2, window.devicePixelRatio || 1));
 
   const canvas = document.getElementById('pond');
   const tip = document.getElementById('tooltip');
 
   const assets = PP.ASSETS;
   if (!assets || !assets.species || !assets.species.length) {
-    document.body.insertAdjacentHTML('beforeend', '<p class="error">' + t.noSprites + '</p>');
+    document.body.insertAdjacentHTML('beforeend', '<p class="error">Graphics missing: run node tools/kenney-import.mjs (see docs/development.md).</p>');
     return;
   }
 
   const aquarium = new PP.Aquarium(canvas, {
     assets,
-    options: { renderScale: settings.renderScale, maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, mood: currentMood(), colors: kindColors() },
+    options: { renderScale: quality(), maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, mood: currentMood(), colors: kindColors() },
   });
 
   const notice = document.getElementById('notice');
-  notice.textContent = t.fakeData;
-  const source = PP.sources.create(params.get('data') === 'fake' ? 'fake' : 'auto', {
+  notice.textContent = t('Sample data – the helper is not running');
+  const source = PP.host ? PP.host.source : PP.sources.create(params.get('data') === 'fake' ? 'fake' : 'auto', {
     seed: params.has('seed') ? num(params.get('seed'), 1) : undefined,
     onStatus(connected) { notice.hidden = connected; },
   });
@@ -123,6 +124,7 @@
     if (typeof snap.cpu === 'number' && !livelyCpuFresh) aquarium.setCpu(snap.cpu);
     if (typeof snap.mem === 'number') { helperAt = performance.now(); setMemory(snap.mem); }
     if (typeof snap.net === 'number') aquarium.setDownload(snap.net);
+    songHint = snap.song || null;
   }
 
   let memory = 0;
@@ -132,7 +134,7 @@
   }
 
   const beats = PP.createBeatDetector();
-  const audio = PP.createAudioSource((bass, mid, at) => {
+  const audio = (PP.host || PP).createAudioSource((bass, mid, at) => {
     const strength = beats.push(bass, mid, at || performance.now());
     aquarium.setLoudness(beats.level);
     if (mid > 1e-4) showSong();
@@ -142,17 +144,29 @@
   // A new song: a fish carries its title across. It waits until the song is heard for a moment,
   // because a paused player hands over to the next one in line (say, a paused video in the
   // browser), and that title is not what plays.
+  // The cover often comes a moment after the title, so it also waits up to 2.5 s for that.
   let song = null, songAt = 0, shownSong = '';
+  let songHint = null; // { title, album } from the helper, for players that do not tell Windows the album
   const songId = (s) => s.title + '\n' + s.artist;
   function setSong(s) {
-    if (s && song && songId(s) === songId(song)) return; // Lively repeats itself
-    song = s;
-    songAt = performance.now();
+    const same = s && song && songId(s) === songId(song); // Lively repeats itself, sometimes with more
+    if (!same) { song = s && { title: s.title, artist: s.artist, album: '', cover: null, src: '' }; songAt = performance.now(); }
+    if (!s) return;
+    if (s.album) song.album = s.album;
+    if (s.cover && s.cover !== song.src) {
+      const target = song, img = new Image();
+      target.src = s.cover;
+      img.onload = () => { if (target.src === s.cover) target.cover = img; };
+      img.src = s.cover;
+    }
   }
   function showSong() {
-    if (!song || !settings.songFish || performance.now() - songAt < 800 || songId(song) === shownSong) return;
+    if (!song || !settings.songFish || songId(song) === shownSong) return;
+    if (!song.album && songHint && songHint.title === song.title) song.album = songHint.album;
+    const age = performance.now() - songAt;
+    if (age < 800 || (age < 2500 && !(song.album && song.cover))) return;
     shownSong = songId(song);
-    aquarium.announce(song.title, song.artist);
+    aquarium.announce(song);
   }
   function hideSong() { if (!settings.music || !settings.songFish) aquarium.dismiss(); }
 
@@ -162,6 +176,10 @@
   let moodAt = 0;
   function tick(dt, now) {
     if (now - moodAt > 20000) { moodAt = now; aquarium.setMood(currentMood()); }
+    if (aquarium.env.festive && (greetIn -= dt) <= 0) {
+      greetIn = GREET_EVERY;
+      aquarium.announce({ title: t(PP.festive.greeting(new Date())) });
+    }
     aquarium.frame(dt);
     if (pointer.inside && now - pointer.lastHit > 200) updateHover(now);
   }
@@ -185,7 +203,10 @@
 
   // ------------------------------------------------------------------ size
   let resizeTimer = 0;
-  function fit() { aquarium.resize(window.innerWidth, window.innerHeight); }
+  function fit() {
+    aquarium.options.renderScale = quality(); // the window may have moved to a screen with another scale
+    aquarium.resize(window.innerWidth, window.innerHeight);
+  }
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(fit, 150);
@@ -211,17 +232,17 @@
     const text = [c.count, c.label, c.hung, formatCpu(c.cpu)].join('|');
     if (c !== tipFor || Math.abs(c.ramMB - tipRam) > 0.05 || c.kind !== tipKind || text !== tipText) {
       tipFor = c; tipRam = c.ramMB; tipKind = c.kind; tipText = text;
-      const kind = c.type === 'plankton' && c.kind !== 'system' ? t.demoted : t[c.kind] || c.kind;
-      const species = c.type === 'fish' ? (lang === 'pl' ? c.sp.pl : c.sp.en) : '';
+      const kind = c.type === 'plankton' && c.kind !== 'system' ? t('plankton (fish limit)') : KIND[c.kind] || c.kind;
+      const species = c.type === 'fish' ? t(c.sp.en) : '';
       tip.innerHTML = '';
       const b = document.createElement('b'); b.textContent = c.label || c.name;
       const l1 = document.createElement('div'); l1.className = 'ram'; l1.textContent = formatRam(c.ramMB) + (c.cpu ? ' · CPU ' + formatCpu(c.cpu) : '');
       const l2 = document.createElement('div'); l2.className = 'meta';
       const dot = document.createElement('span'); dot.className = 'dot';
       dot.style.background = aquarium.colorOf(c);
-      l2.append(dot, 'PID ' + c.pid + (c.count > 1 ? ' · ' + t.processes(c.count) : '') + ' · ' + kind + (species ? ' · ' + species : ''));
+      l2.append(dot, 'PID ' + c.pid + (c.count > 1 ? ' · ' + t('{n} processes', c.count) : '') + ' · ' + kind + (species ? ' · ' + species : ''));
       tip.append(b);
-      if (c.hung) { const e = document.createElement('div'); e.className = 'hung'; e.textContent = t.hung; tip.append(e); }
+      if (c.hung) { const e = document.createElement('div'); e.className = 'hung'; e.textContent = t('not responding'); tip.append(e); }
       tip.append(l1);
       if (c.label && c.label !== c.name) { const e = document.createElement('div'); e.className = 'meta'; e.textContent = c.name; tip.append(e); }
       tip.append(l2);
@@ -253,13 +274,13 @@
     return mb.toFixed(1) + ' MB';
   }
 
-  // ------------------------------------------------------------------ settings (Lively or console)
+  // ------------------------------------------------------------------ settings (Lively, the app or console)
   function applySetting(name, value) {
     if (!(name in settings)) return;
     settings[name] = value;
     switch (name) {
       case 'fps': loop.setFps(Number(value)); break;
-      case 'renderScale': aquarium.setOptions({ renderScale: Number(value) || 1 }); break;
+      case 'renderScale': settings.renderScale = Number(value) || 1; aquarium.setOptions({ renderScale: quality() }); break;
       case 'maxFish': aquarium.setOptions({ maxFish: Math.max(1, Math.round(Number(value))) }); break;
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'schoolBelow': aquarium.setOptions({ schoolBelow: Math.max(0, Number(value) || 0) }); break;
@@ -269,7 +290,7 @@
       case 'theme':
         if (!PP.mood.THEMES[value]) settings.theme = 'reef';
         aquarium.setOptions({ mood: currentMood(), colors: kindColors() }); tipFor = null; break;
-      case 'waterColor': case 'dayNight': aquarium.setOptions({ mood: currentMood() }); break;
+      case 'waterColor': case 'dayNight': case 'christmas': aquarium.setOptions({ mood: currentMood() }); break;
       case 'gameColor': case 'appColor': case 'systemColor':
       case 'gameColor2': case 'appColor2': case 'systemColor2':
       case 'backgroundColor': case 'backgroundColor2':
