@@ -32,7 +32,7 @@ This creates `ProcessPond.app` (Apple silicon and Intel) and `ProcessPond-macOS.
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).
 
-URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?christmas=on` (`on`, `off`, `auto`), `?lang=de` (a file in `wallpaper/lang`).
+URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?christmas=on` (`on`, `off`, `auto`), `?hats=off`, `?labels=off` (no names on the biggest fish), `?lang=de` (a file in `wallpaper/lang`).
 Or start the local server (Node 18+, no dependencies):
 
 ```powershell
@@ -120,6 +120,7 @@ On a Mac `SystemSound.swift` measures the sound with the same filters, and `Song
 - SVG art is rasterized once per size and cached.
 - Pooled bubbles and particles: no per-frame allocations.
 - Hit-testing runs only on mouse movement.
+- The names on the biggest fish (`js/core/labels.js`) are painted only when their text changes.
 - On a screen enlarged to 150%, say, the canvas has 1.5 times more pixels (at most 2), so the picture stays sharp. 75% or 50% render scale lightens the work on 4K screens.
 
 A typical frame takes under 1 ms at 1920×1080.

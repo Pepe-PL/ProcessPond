@@ -47,7 +47,7 @@ function usedTexts() {
     const [, label, hint] = /^(.*?)(?: \((.*)\))?$/.exec(option.text);
     used.add(label);
     if (hint && !noHint.includes(name)) used.add(hint[0].toUpperCase() + hint.slice(1));
-    for (const item of option.items || []) if (!/^\d+%$/.test(item)) used.add(item);
+    for (const item of option.items || []) if (!/^\d+(%| [MG]B)$/.test(item)) used.add(item);
   }
   return used;
 }

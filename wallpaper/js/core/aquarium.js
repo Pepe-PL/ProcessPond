@@ -13,7 +13,7 @@
  *   aq.note(band, 0..1)      // a note has begun; band 0 = low, 1 = middle, 2 = top
  *   aq.beat(0..1, seconds)   // a beat of the music, right now, and the time to the next one (0 = not known)
  *   aq.announce({ title, artist, album, cover }) // a fish tows a banner with it across the screen; aq.dismiss() removes it
- *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, mood, colors: { game: [from, to], app, background, system } })
+ *   aq.setOptions({ maxFish, showPlankton, renderScale, schoolBelow, fishLabels, labelCount, labelAbove, hats, mood, colors: { game: [from, to], app, background, system } })
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
  *   aq.setHighlight(creature)  // outline the hovered creature
@@ -61,7 +61,12 @@
     }
     return out;
   }
-  const DEFAULTS = { maxFish: 60, showPlankton: true, renderScale: 1, schoolBelow: 20, mood: null, colors: DEFAULT_COLORS };
+  const DEFAULTS = { maxFish: 60, showPlankton: true, renderScale: 1, schoolBelow: 20,
+    fishLabels: true, // name and memory on the biggest fish, see labels.js
+    labelCount: 3,    // on how many of them
+    labelAbove: 0,    // MB; only programs that use more have a label, 0 = no limit
+    hats: true,       // at Christmas; without them the rest of the decorations stays
+    mood: null, colors: DEFAULT_COLORS };
 
   function Aquarium(canvas, opts) {
     opts = opts || {};
@@ -74,6 +79,7 @@
     this.options.colors = Object.assign({}, DEFAULT_COLORS, (opts.options || {}).colors);
     this.buildPalette();
     this.herald = new PP.Herald(this.sprites, opts.assets.species.find((s) => s.id === 'orange') || opts.assets.species[0]);
+    this.labels = new PP.Labels();
     this.fish = [];       // sorted by depth, far -> near
     this.plankton = [];
     this.world = { w: 1, h: 1, floorY: 0, cpu: 0.15, current: 10, time: 0, predators: [], fish: this.fish, byKey: new Map(), schools: [], bubble: (x, y) => this.env.bubbleAt(x, y),
@@ -121,6 +127,8 @@
       this.buildPalette();
     }
     if (o.mood) this.setMood(o.mood);
+    if (o.hats !== undefined) this.herald.festive = this.hats();
+    if (o.fishLabels !== undefined || o.labelCount !== undefined || o.labelAbove !== undefined) this.pickLabels();
     if (o.renderScale && o.renderScale !== prev.renderScale) this.resize(this.world.w, this.world.h);
     if ((o.maxFish !== undefined && o.maxFish !== prev.maxFish) ||
         (o.schoolBelow !== undefined && o.schoolBelow !== prev.schoolBelow) ||
@@ -148,7 +156,15 @@
     this.sprites.setGrade(mood.grade);
     this.env.setMood(mood);
     this.sprites.setTint(this.env.hazeTint());
-    this.herald.festive = this.env.festive;
+    this.herald.festive = this.hats();
+  };
+
+  /** What paints the hats and antlers (festive.js), or null when nobody wears them. */
+  Aquarium.prototype.hats = function () { return this.options.hats ? this.env.festive : null; };
+
+  Aquarium.prototype.pickLabels = function () {
+    const o = this.options;
+    this.labels.pick(this.fish, o.fishLabels ? o.labelCount : 0, o.labelAbove);
   };
 
   const unit = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
@@ -258,6 +274,7 @@
     }
     if (addedFish) this.fish.sort((a, b) => b.z - a.z);
     this.refreshPredators();
+    this.pickLabels();
   };
 
   const MAX_SCHOOLED = 120;
@@ -338,6 +355,11 @@
       this.refreshPredators();
     }
     compact(this.plankton);
+    this.updateLabels(dt);
+  };
+
+  Aquarium.prototype.updateLabels = function (dt) {
+    this.labels.update(dt, this.world, this.options.renderScale, this.highlight, this.hats());
   };
 
   Aquarium.prototype.render = function () {
@@ -349,7 +371,7 @@
     this.env.drawBack(ctx, this.world);
     this.env.drawPlankton(ctx, this.plankton, this.colorFn || (this.colorFn = (c) => this.colorOf(c)));
 
-    const sprites = this.sprites, festive = this.env.festive;
+    const sprites = this.sprites, festive = this.hats();
     for (let i = 0; i < this.fish.length; i++) {
       const f = this.fish[i];
       const L = f.drawLen();
@@ -368,6 +390,7 @@
 
     if (this.highlight && this.highlight.type === 'plankton') this.drawHighlight(ctx, this.highlight);
     this.env.drawFront(ctx, this.world);
+    this.labels.draw(ctx, s);
     this.herald.draw(ctx); // last, so no bubble covers the text
     if (ctx.end) ctx.end();
   };

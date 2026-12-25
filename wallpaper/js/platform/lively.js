@@ -33,6 +33,7 @@
   const DROPDOWNS = {
     renderScale: [1, 0.75, 0.5],
     christmas: ['auto', 'on', 'off'],
+    labelAbove: [0, 100, 250, 500, 1024, 2048, 3072, 4096, 6144, 8192, 16384], // MB
     theme: ['reef', 'deep', 'lake', 'lagoon', 'custom'],
   };
 

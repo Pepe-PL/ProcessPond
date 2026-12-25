@@ -38,6 +38,37 @@
     "text": "Hover tooltip",
     "value": true
   },
+  "fishLabels": {
+    "type": "checkbox",
+    "text": "Names on the biggest fish",
+    "value": true
+  },
+  "labelCount": {
+    "type": "slider",
+    "text": "How many names",
+    "value": 3,
+    "min": 1,
+    "max": 10,
+    "step": 1
+  },
+  "labelAbove": {
+    "type": "dropdown",
+    "text": "Names only above this memory use",
+    "value": 0,
+    "items": [
+      "No limit",
+      "100 MB",
+      "250 MB",
+      "500 MB",
+      "1 GB",
+      "2 GB",
+      "3 GB",
+      "4 GB",
+      "6 GB",
+      "8 GB",
+      "16 GB"
+    ]
+  },
   "showPlankton": {
     "type": "checkbox",
     "text": "System processes as plankton",
@@ -99,6 +130,11 @@
       "Always",
       "Never"
     ]
+  },
+  "hats": {
+    "type": "checkbox",
+    "text": "Hats and antlers (only with the Christmas decorations above on)",
+    "value": true
   },
   "waterColor": {
     "type": "color",

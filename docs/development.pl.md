@@ -43,6 +43,8 @@ Przydatne parametry adresu:
 | `?hour=21.5` | udawana godzina (dzień i noc) |
 | `?theme=deep` | motyw: `reef`, `deep`, `lake`, `lagoon`, `custom` |
 | `?christmas=on` | świąteczny wystrój: `on`, `off` lub `auto` (w sezonie) |
+| `?hats=off` | bez czapek i poroży w świątecznym wystroju |
+| `?labels=off` | bez podpisów na największych rybach |
 | `?lang=de` | język, jeden z plików w `wallpaper/lang` (domyślnie z przeglądarki) |
 
 Przy dwukliku dopisz parametry ręcznie w pasku adresu, np. `…/wallpaper/index.html?fps=15`.
@@ -163,6 +165,7 @@ Tapeta działa cały dzień, więc:
 - grafiki SVG są rasteryzowane raz dla danego rozmiaru i trzymane w pamięci podręcznej;
 - bąbelki i cząsteczki korzystają ze stałych pul, bez alokacji w każdej klatce;
 - trafienie myszą liczone jest tylko przy ruchu myszy;
+- podpisy na największych rybach (`js/core/labels.js`) są malowane tylko po zmianie tekstu;
 - przy powiększeniu ekranu, np. 150%, obraz ma 1,5 raza więcej pikseli (najwyżej 2), więc zostaje ostry. Na ekranach 4K pracę zmniejsza opcja 75% lub 50% jakości.
 
 Typowy koszt klatki to poniżej 1 ms przy 1920×1080.

@@ -47,7 +47,7 @@ Play something and the whole reef joins in. The plants **sway to the beat**, gro
 From 1 December to 6 January the pond dresses up by itself: fish wear **Santa hats**, games grow **antlers**, it snows, and a **Christmas tree** stands by the reef. With music on, its lights blink to the beat.
 
 > [!TIP]
-> You can keep it all year or turn it off: **Settings → Christmas decorations**.
+> You can keep it all year or turn it off: **Settings → Christmas decorations**. Only the hats bother you? Turn off **Hats and antlers**, and the tree and the snow stay.
 
 ## See it in action
 
@@ -93,7 +93,7 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 - Day, evening, night and morning by your clock
 - Four themes: reef, deep sea, green lake and lagoon
 - Your own colours for the water and every group of fish
-- Christmas decorations in the season, all year or never
+- Christmas decorations in the season, all year or never, with or without the hats
 
 **🎵 Music**
 - Plants dance to whatever your computer plays
@@ -106,12 +106,14 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 - Off by default, one click on **♪ Music** turns it on
 
 **🔎 Information**
+- The biggest fish carry their name and memory, plus processor use when the program works hard (can be turned off: **Names** in the window, or the menu by the clock)
+- You choose how many fish have a name, from 1 to 10, and, if you like, only programs above a limit, from 100 MB to 16 GB
 - Point at a fish to see its real name, memory, processor use, number of processes, PID and kind
 
 **⚙️ Settings**
 - Frame rate (10 to 60) and render scale (100%, 75%, 50%)
 - Maximum number of fish; the rest become plankton
-- Turn tooltips, plankton, day and night, murky water, music and the song banner on or off
+- Turn names on the biggest fish, tooltips, plankton, day and night, murky water, music and the song banner on or off
 
 **🌍 Your language**
 - Follows the language of Windows, or choose one in the settings: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文

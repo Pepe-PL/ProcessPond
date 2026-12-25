@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "Inställningar",
   "Full screen (F11)": "Helskärm (F11)",
   "Exit full screen (F11)": "Avsluta helskärm (F11)",
+  "Names": "Namn",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "spel · rovfisk",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "Under säsongen",
   "Always": "Alltid",
   "Never": "Aldrig",
+  "Hats and antlers": "Tomteluvor och renhorn",
   "Merry Christmas!": "God jul!",
   "Happy New Year!": "Gott nytt år!",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "Dag och natt efter klockan",
   "Murky water when memory runs out": "Grumligt vatten när minnet tar slut",
   "Fish": "Fiskar",
+  "Names on the biggest fish": "Namn på de största fiskarna",
+  "How many names": "Antal namn",
+  "Names only above this memory use": "Namn bara över denna minnesanvändning",
+  "No limit": "Ingen gräns",
   "Hover tooltip": "Information när musen pekar på en fisk",
   "System processes as plankton": "Systemprocesser som plankton",
   "Max fish": "Högsta antal fiskar",

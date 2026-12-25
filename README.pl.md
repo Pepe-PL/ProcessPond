@@ -47,7 +47,7 @@ Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**,
 Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikołaja**, grom wyrasta **poroże**, pada śnieg, a przy rafie stoi **choinka**. Przy włączonej muzyce jej lampki migają w rytm.
 
 > [!TIP]
-> Możesz mieć ten wystrój cały rok albo go wyłączyć: **Ustawienia → Świąteczny wystrój**.
+> Możesz mieć ten wystrój cały rok albo go wyłączyć: **Ustawienia → Świąteczny wystrój**. Przeszkadzają Ci tylko czapki? Wyłącz **Czapki i poroża**, a choinka i śnieg zostaną.
 
 ## Zobacz, jak działa
 
@@ -93,7 +93,7 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 - Dzień, wieczór, noc i poranek według Twojego zegara
 - Cztery motywy: rafa, głębina, zielone jezioro i laguna
 - Własne kolory wody i każdej grupy ryb
-- Świąteczny wystrój w sezonie, cały rok albo wcale
+- Świąteczny wystrój w sezonie, cały rok albo wcale, z czapkami lub bez
 
 **🎵 Muzyka**
 - Rośliny tańczą do wszystkiego, co gra komputer
@@ -106,12 +106,14 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 - Domyślnie wyłączone, włącza ją jedno kliknięcie **♪ Muzyka**
 
 **🔎 Informacje**
+- Największe ryby mają podpis z nazwą i pamięcią, a gdy program ciężko pracuje, także z użyciem procesora (można wyłączyć: **Nazwy** w oknie albo menu przy zegarze)
+- Sam wybierasz, ile ryb ma podpis, od 1 do 10, a jeśli chcesz, to tylko programy powyżej progu, od 100 MB do 16 GB
 - Najedź na rybę, a zobaczysz prawdziwą nazwę, pamięć, procesor, liczbę procesów, PID i rodzaj
 
 **⚙️ Ustawienia**
 - Liczba klatek (10 do 60) i jakość renderowania (100%, 75%, 50%)
 - Największa liczba ryb; reszta staje się planktonem
-- Włączanie i wyłączanie dymków, planktonu, dnia i nocy, mętnej wody, muzyki i flagi z utworem
+- Włączanie i wyłączanie podpisów na największych rybach, dymków, planktonu, dnia i nocy, mętnej wody, muzyki i flagi z utworem
 
 **🌍 Twój język**
 - Używa języka Windowsa albo wybranego w ustawieniach: English, Čeština, Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Svenska, Türkçe, Русский, Українська, 日本語, 한국어, 简体中文

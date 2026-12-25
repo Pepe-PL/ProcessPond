@@ -15,7 +15,7 @@
  * Messages to the app:
  *   {type:'ready'}   {type:'data', on}   {type:'music', on}
  *   {type:'wallpaper'}   {type:'settings'}   {type:'fullscreen'}
- *   {type:'option', music}              the music button
+ *   {type:'option', name, on}           the buttons that turn an option on or off: music, fishLabels
  *
  * The settings, pause and songs go through the functions Lively calls, so main.js needs no second set.
  * Lively uses WebView2 too, therefore only the address (?host=app) turns this file on.
@@ -65,9 +65,14 @@
   }
   button('wallpaper', t('Set as wallpaper'));
   button('settings', t('Settings'));
-  const music = button('option', '♪ ' + t('Music'));
-  music.title = t('Plants move to the music');
-  music.onclick = () => { music.blur(); post('option', { music: music.ariaPressed !== 'true' }); };
+  const toggles = {}; // by the name of their option
+  function toggle(name, text, title) {
+    const b = toggles[name] = button('option', text);
+    b.title = title;
+    b.onclick = () => { b.blur(); post('option', { name, on: b.ariaPressed !== 'true' }); };
+  }
+  toggle('music', '♪ ' + t('Music'), t('Plants move to the music'));
+  toggle('fishLabels', t('Names'), t('Names on the biggest fish'));
   const full = button('fullscreen', '');
   document.body.append(bar);
 
@@ -103,7 +108,7 @@
       case 'track': window.livelyCurrentTrack(msg.track); break;
       case 'property':
         window.livelyPropertyListener(msg.name, msg.value);
-        if (msg.name === 'music') music.ariaPressed = String(!!msg.value);
+        if (toggles[msg.name]) toggles[msg.name].ariaPressed = String(!!msg.value);
         break;
       case 'pause': window.livelyWallpaperPlaybackChanged({ IsPaused: msg.paused }); break;
       case 'mode': setMode(msg); break;

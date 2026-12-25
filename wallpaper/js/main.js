@@ -11,6 +11,8 @@
  *   ?hour=21.5 pretend it is this hour (day and night)
  *   ?theme=deep  reef, deep, lake, lagoon or custom
  *   ?christmas=on  Christmas decorations: on, off or auto (in the season)
+ *   ?hats=off  no hats and antlers at Christmas
+ *   ?labels=off  no names on the biggest fish
  *   ?lang=de   language, one of the files in lang/ (default: the browser's)
  *   ?host=app  set by the app itself
  */
@@ -27,6 +29,9 @@
     renderScale: Math.max(0.25, Math.min(1, num(params.get('scale'), 1))),
     maxFish: 60,
     showTooltips: true,
+    fishLabels: params.get('labels') !== 'off', // name and memory on the biggest fish
+    labelCount: 3,    // on how many of them
+    labelAbove: 0,    // MB; only programs that use more have a label, 0 = no limit
     showPlankton: true,
     useLivelyCpu: true,
     extraGames: '',   // the user's corrections: program names, separated by commas
@@ -37,6 +42,7 @@
     songFish: true,   // a fish shows the title of each new song; only together with `music`
     dayNight: true,
     christmas: ['on', 'off'].includes(params.get('christmas')) ? params.get('christmas') : 'auto', // 'auto' = in the season
+    hats: params.get('hats') !== 'off', // only together with the decorations
     theme: PP.mood.THEMES[params.get('theme')] ? params.get('theme') : 'reef',
     // The colours below are used by the 'custom' theme only.
     waterColor: '#2a8ccf',
@@ -86,7 +92,7 @@
 
   const aquarium = new PP.Aquarium(canvas, {
     assets,
-    options: { renderScale: quality(), maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, mood: currentMood(), colors: kindColors() },
+    options: { renderScale: quality(), maxFish: settings.maxFish, showPlankton: settings.showPlankton, schoolBelow: settings.schoolBelow, fishLabels: settings.fishLabels, labelCount: settings.labelCount, labelAbove: settings.labelAbove, hats: settings.hats, mood: currentMood(), colors: kindColors() },
   });
 
   const notice = document.getElementById('notice');
@@ -215,6 +221,7 @@
 
   // ------------------------------------------------------------------ hover tooltip
   const pointer = { x: 0, y: 0, inside: false, lastHit: 0 };
+  const formatRam = PP.format.ram, formatCpu = PP.format.cpu;
   let tipFor = null, tipRam = -1, tipKind = '', tipText = '';
 
   window.addEventListener('mousemove', (e) => {
@@ -267,15 +274,10 @@
     aquarium.setHighlight(null);
   }
 
-  function formatCpu(v) { return !v ? '0%' : v < 0.01 ? '<1%' : Math.round(v * 100) + '%'; }
-
-  function formatRam(mb) {
-    if (mb >= 1024) return (mb / 1024).toFixed(mb >= 10240 ? 0 : 1) + ' GB';
-    if (mb >= 10) return Math.round(mb) + ' MB';
-    return mb.toFixed(1) + ' MB';
-  }
-
   // ------------------------------------------------------------------ settings (Lively, the app or console)
+  /** While paused no time passes, so the names would never fade in or out. */
+  function settleLabels() { if (!loop.running) aquarium.updateLabels(1); }
+
   function applySetting(name, value) {
     if (!(name in settings)) return;
     settings[name] = value;
@@ -285,6 +287,10 @@
       case 'maxFish': aquarium.setOptions({ maxFish: Math.max(1, Math.round(Number(value))) }); break;
       case 'showPlankton': aquarium.setOptions({ showPlankton: !!value }); break;
       case 'schoolBelow': aquarium.setOptions({ schoolBelow: Math.max(0, Number(value) || 0) }); break;
+      case 'fishLabels': aquarium.setOptions({ fishLabels: !!value }); settleLabels(); break;
+      case 'labelCount': aquarium.setOptions({ labelCount: Math.max(1, Math.round(Number(value)) || 1) }); settleLabels(); break;
+      case 'labelAbove': aquarium.setOptions({ labelAbove: Math.max(0, Number(value) || 0) }); settleLabels(); break;
+      case 'hats': aquarium.setOptions({ hats: !!value }); break;
       case 'murkyWater': setMemory(memory); break;
       case 'music': updateRunning(); hideSong(); break;
       case 'songFish': hideSong(); break;

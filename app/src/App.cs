@@ -277,7 +277,10 @@ namespace ProcessPond
                 case "music": feed.Music = Flag(message, "on"); break;
                 case "wallpaper": Switch(true); break;
                 case "settings": ShowOptions(); break;
-                case "option": SetOption("music", Flag(message, "music")); SendOptions(); break;
+                case "option":
+                    string option = Word(message, "name");
+                    if (option == "music" || option == "fishLabels") { SetOption(option, Flag(message, "on")); SendOptions(); }
+                    break;
                 case "fullscreen": FullScreen(Window != null && !Window.FullScreen); break;
             }
         }
@@ -316,6 +319,8 @@ namespace ProcessPond
         }
 
         void SetOption(string name, object value) { if (settings.Set(name, value)) SendProperty(name, value); }
+
+        bool NamesShown { get { return settings.Page()["fishLabels"] as bool? == true; } }
 
         /// <summary>Another language: the menu and both pages start again with the new texts.</summary>
         void Speak(string code)
@@ -423,25 +428,28 @@ namespace ProcessPond
             var window = new ToolStripMenuItem(T("In a window"));
             var wallpaper = new ToolStripMenuItem(T("As the wallpaper"));
             var monitors = new ToolStripMenuItem(T("Monitor"));
+            var names = new ToolStripMenuItem(T("Names on the biggest fish"));
             var pause = new ToolStripMenuItem(T("Pause"));
             var change = new ToolStripMenuItem(T("Settings…"));
             var autostart = new ToolStripMenuItem(T("Start with Windows"));
             var exit = new ToolStripMenuItem(T("Exit"));
             window.Click += delegate { if (Window != null) Called(); else Switch(false); };
             wallpaper.Click += delegate { Switch(true); };
+            names.Click += delegate { SetOption("fishLabels", !NamesShown); SendOptions(); };
             pause.Click += delegate { pausedByUser = !pausedByUser; UpdatePause(); };
             change.Click += delegate { ShowOptions(); };
             autostart.Click += delegate { SetAutostart(!Autostart.IsOn); SendOptions(); };
             exit.Click += delegate { ExitThread(); };
 
             var menu = new ContextMenuStrip();
-            menu.Items.AddRange(new ToolStripItem[] { problem, window, wallpaper, monitors, new ToolStripSeparator(), pause, change, autostart, new ToolStripSeparator(), exit });
+            menu.Items.AddRange(new ToolStripItem[] { problem, window, wallpaper, monitors, new ToolStripSeparator(), names, pause, change, autostart, new ToolStripSeparator(), exit });
             menu.Opening += delegate
             {
                 problem.Visible = feed.LastError != null;
                 problem.Text = T("Error: {error}", feed.LastError);
                 window.Checked = Window != null;
                 wallpaper.Checked = place is PondWallpaper;
+                names.Checked = NamesShown;
                 pause.Checked = pausedByUser;
                 autostart.Checked = Autostart.IsOn;
                 var screens = Screen.AllScreens.OrderBy(s => s.Bounds.X).ToArray();

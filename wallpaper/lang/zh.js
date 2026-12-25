@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "设置",
   "Full screen (F11)": "全屏 (F11)",
   "Exit full screen (F11)": "退出全屏 (F11)",
+  "Names": "名称",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "游戏 · 掠食者",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "仅在圣诞季",
   "Always": "始终",
   "Never": "从不",
+  "Hats and antlers": "帽子和鹿角",
   "Merry Christmas!": "圣诞快乐！",
   "Happy New Year!": "新年快乐！",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "根据时间显示昼夜",
   "Murky water when memory runs out": "内存不足时水变浑浊",
   "Fish": "鱼",
+  "Names on the biggest fish": "在最大的鱼上显示名称",
+  "How many names": "名称数量",
+  "Names only above this memory use": "仅在内存占用超过此值时显示名称",
+  "No limit": "不限",
   "Hover tooltip": "鼠标悬停时显示信息",
   "System processes as plankton": "将系统进程显示为浮游生物",
   "Max fish": "鱼的最大数量",

@@ -16,14 +16,15 @@
   const post = (type, extra) => view.postMessage(Object.assign({ type }, extra));
 
   const GROUPS = [
-    [t('Look'), ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'christmas', 'dayNight', 'murkyWater']],
-    [t('Fish'), ['showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
+    [t('Look'), ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'christmas', 'hats', 'dayNight', 'murkyWater']],
+    [t('Fish'), ['fishLabels', 'labelCount', 'labelAbove', 'showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
     [t('Music'), ['music', 'songFish']],
     [t('Performance'), ['fps', 'renderScale']],
   ];
   const SKIP = ['useLivelyCpu'];                  // only makes sense in Lively
-  const NO_HINT = ['theme', 'songFish'];          // the window shows this by itself
+  const NO_HINT = ['theme', 'songFish', 'hats'];  // the window shows this by itself
   const CUSTOM = 4;                               // index of "Custom colours" in the theme list
+  const NEVER = 2;                                // index of "Never" in the list of Christmas decorations
   const SECOND = /^(\w+Color)2$/;                 // appColor2 stands next to appColor
   let described = null, values = {};
 
@@ -119,6 +120,8 @@
     for (const r of main.querySelectorAll('.row')) {
       if (/Color$/.test(r.dataset.name)) r.hidden = values.theme !== CUSTOM;
       if (r.dataset.name === 'songFish') r.classList.toggle('off', !values.music);
+      if (/^label/.test(r.dataset.name)) r.classList.toggle('off', !values.fishLabels);
+      if (r.dataset.name === 'hats') r.classList.toggle('off', values.christmas === NEVER);
     }
   }
 

@@ -46,6 +46,7 @@
     this.rope = this.font * 1.8;
   };
 
+  /** The text, or as much of it as fits in max px with the font set in g. */
   function fitText(g, text, max) {
     if (g.measureText(text).width <= max) return text;
     const chars = Array.from(text);
@@ -56,6 +57,7 @@
     }
     return chars.slice(0, lo).join('').trimEnd() + '…';
   }
+  PP.fitText = fitText; // also for labels.js
 
   /** Paints the banner, unless the one we have still fits the screen and the light. */
   Herald.prototype.paint = function (world, scale) {

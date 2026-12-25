@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "Nastavení",
   "Full screen (F11)": "Celá obrazovka (F11)",
   "Exit full screen (F11)": "Ukončit celou obrazovku (F11)",
+  "Names": "Názvy",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "hra · dravec",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "V sezóně",
   "Always": "Vždy",
   "Never": "Nikdy",
+  "Hats and antlers": "Čepice a parohy",
   "Merry Christmas!": "Veselé Vánoce!",
   "Happy New Year!": "Šťastný nový rok!",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "Den a noc podle hodin",
   "Murky water when memory runs out": "Kalná voda, když dochází paměť",
   "Fish": "Ryby",
+  "Names on the biggest fish": "Názvy u největších ryb",
+  "How many names": "Počet názvů",
+  "Names only above this memory use": "Názvy jen nad touto spotřebou paměti",
+  "No limit": "Bez omezení",
   "Hover tooltip": "Popisek po najetí myší",
   "System processes as plankton": "Systémové procesy jako plankton",
   "Max fish": "Maximální počet ryb",

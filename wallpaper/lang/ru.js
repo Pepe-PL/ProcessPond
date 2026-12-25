@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "Настройки",
   "Full screen (F11)": "Во весь экран (F11)",
   "Exit full screen (F11)": "Выйти из полноэкранного режима (F11)",
+  "Names": "Названия",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "игра · хищник",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "В сезон",
   "Always": "Всегда",
   "Never": "Никогда",
+  "Hats and antlers": "Шапки и оленьи рога",
   "Merry Christmas!": "С Рождеством!",
   "Happy New Year!": "С Новым годом!",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "День и ночь по часам",
   "Murky water when memory runs out": "Мутная вода, когда заканчивается память",
   "Fish": "Рыбы",
+  "Names on the biggest fish": "Названия у самых больших рыб",
+  "How many names": "Сколько названий",
+  "Names only above this memory use": "Названия только при большем расходе памяти",
+  "No limit": "Без ограничения",
   "Hover tooltip": "Подсказка при наведении мыши",
   "System processes as plankton": "Системные процессы как планктон",
   "Max fish": "Максимум рыб",

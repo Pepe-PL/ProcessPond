@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "설정",
   "Full screen (F11)": "전체 화면 (F11)",
   "Exit full screen (F11)": "전체 화면 종료 (F11)",
+  "Names": "이름",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "게임 · 포식자",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "시즌 동안",
   "Always": "항상",
   "Never": "사용 안 함",
+  "Hats and antlers": "모자와 사슴뿔",
   "Merry Christmas!": "메리 크리스마스!",
   "Happy New Year!": "새해 복 많이 받으세요!",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "시각에 따라 낮과 밤 표시",
   "Murky water when memory runs out": "메모리가 부족하면 물이 흐려짐",
   "Fish": "물고기",
+  "Names on the biggest fish": "가장 큰 물고기에 이름 표시",
+  "How many names": "표시할 이름 수",
+  "Names only above this memory use": "이 메모리 사용량을 넘을 때만 이름 표시",
+  "No limit": "제한 없음",
   "Hover tooltip": "마우스를 올리면 정보 표시",
   "System processes as plankton": "시스템 프로세스를 플랑크톤으로 표시",
   "Max fish": "최대 물고기 수",

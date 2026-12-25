@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "Ayarlar",
   "Full screen (F11)": "Tam ekran (F11)",
   "Exit full screen (F11)": "Tam ekrandan çık (F11)",
+  "Names": "Adlar",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "oyun · yırtıcı",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "Sezon boyunca",
   "Always": "Her zaman",
   "Never": "Hiçbir zaman",
+  "Hats and antlers": "Şapkalar ve geyik boynuzları",
   "Merry Christmas!": "Mutlu Noeller!",
   "Happy New Year!": "Mutlu yıllar!",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "Saate göre gündüz ve gece",
   "Murky water when memory runs out": "Bellek azaldığında su bulanıklaşsın",
   "Fish": "Balıklar",
+  "Names on the biggest fish": "En büyük balıkların adını göster",
+  "How many names": "Kaç ad gösterilsin",
+  "Names only above this memory use": "Adları yalnızca bu bellek kullanımının üzerinde göster",
+  "No limit": "Sınır yok",
   "Hover tooltip": "Fareyle üzerine gelince bilgi göster",
   "System processes as plankton": "Sistem işlemleri plankton olsun",
   "Max fish": "En fazla balık sayısı",

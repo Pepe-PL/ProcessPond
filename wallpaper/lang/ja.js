@@ -24,6 +24,7 @@ ProcessPond.language({
   "Settings": "設定",
   "Full screen (F11)": "全画面表示 (F11)",
   "Exit full screen (F11)": "全画面表示を終了 (F11)",
+  "Names": "名前",
 
   // The label of a fish under the mouse: what kind of program it is
   "game · predator": "ゲーム · 捕食者",
@@ -65,6 +66,7 @@ ProcessPond.language({
   "During the season": "シーズン中のみ",
   "Always": "常に表示",
   "Never": "表示しない",
+  "Hats and antlers": "帽子とトナカイの角",
   "Merry Christmas!": "メリークリスマス！",
   "Happy New Year!": "あけましておめでとうございます！",
 
@@ -80,6 +82,10 @@ ProcessPond.language({
   "Day and night by the clock": "時刻に合わせて昼と夜を切り替える",
   "Murky water when memory runs out": "メモリが不足すると水が濁る",
   "Fish": "魚",
+  "Names on the biggest fish": "大きい魚に名前を表示",
+  "How many names": "名前を表示する数",
+  "Names only above this memory use": "このメモリ使用量を超えたら名前を表示",
+  "No limit": "制限なし",
   "Hover tooltip": "マウスを重ねると情報を表示",
   "System processes as plankton": "システム プロセスをプランクトンにする",
   "Max fish": "魚の最大数",
