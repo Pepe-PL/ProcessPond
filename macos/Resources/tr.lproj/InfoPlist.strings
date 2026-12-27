@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Bitkiler Mac’inizin çaldığı müzikle dans eder. Yalnızca ses yüksekliği ölçülür; hiçbir ses kaydedilmez veya gönderilmez.";
+NSAppleEventsUsageDescription = "Şarkı adının yazdığı bayrakta Müzik’teki kapak gösterilir. Başka hiçbir şey okunmaz.";

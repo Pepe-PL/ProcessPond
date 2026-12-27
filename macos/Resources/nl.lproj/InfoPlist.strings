@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "De planten dansen op wat je Mac speelt. Alleen het volume wordt gemeten; er wordt geen geluid bewaard of verstuurd.";
+NSAppleEventsUsageDescription = "De banner met de songtitel toont de hoes uit Muziek. Verder wordt er niets gelezen.";

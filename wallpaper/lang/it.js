@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licenza: GPL-3.0, senza garanzia.",
   "Licenses": "Licenze",
 
+  // Only in the macOS app
+  "Start at login": "Avvia al login",
+  "Same as macOS": "La stessa di macOS",
+  "Left display": "Monitor sinistro",
+  "Middle display": "Monitor centrale",
+  "Right display": "Monitor destro",
+  "A separate aquarium on each": "Un acquario separato su ognuno",
+  "About ProcessPond": "Informazioni su ProcessPond",
+  "Paused": "In pausa",
+  "Resting while windows cover it": "A riposo perché coperto dalle finestre",
+  "Starting…": "Avvio…",
+  "Programs: {programs} · processes: {processes}": "Programmi: {programs} · processi: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "L’acquario è già in funzione. Cerca l’icona del pesce nella barra dei menu.",
+  "The aquarium is running": "L’acquario è in funzione",
+  "Its fish icon is in the menu bar. Start it when you log in?": "La sua icona a forma di pesce è nella barra dei menu. Avviarlo al login?",
+  "Yes": "Sì",
+  "No": "No",
+  "Cannot hear the system sound (error {status})": "Impossibile sentire l’audio di sistema (errore {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS chiede il permesso di registrare l’audio di sistema. L’app misura solo il volume e non conserva nulla. I titoli dei brani arrivano da Musica e Spotify. La copertina arriva solo da Musica, e macOS chiede anche questo.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "I pesci nuotano da un monitor all’altro. L’ordine si imposta in Impostazioni di Sistema, sotto Schermi.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – assistente dello sfondo",
   "Connected to the wallpaper": "Connesso allo sfondo",

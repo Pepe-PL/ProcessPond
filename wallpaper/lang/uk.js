@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Ліцензія: GPL-3.0, без гарантій.",
   "Licenses": "Ліцензії",
 
+  // Only in the macOS app
+  "Start at login": "Запускати під час входу в систему",
+  "Same as macOS": "Як у macOS",
+  "Left display": "Лівий монітор",
+  "Middle display": "Середній монітор",
+  "Right display": "Правий монітор",
+  "A separate aquarium on each": "Окремий акваріум на кожному",
+  "About ProcessPond": "Про ProcessPond",
+  "Paused": "Призупинено",
+  "Resting while windows cover it": "Відпочиває, поки його закривають вікна",
+  "Starting…": "Запуск…",
+  "Programs: {programs} · processes: {processes}": "Програми: {programs} · процеси: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Акваріум уже працює. Його значок із рибкою є в рядку меню.",
+  "The aquarium is running": "Акваріум працює",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Його значок із рибкою є в рядку меню. Запускати під час входу в систему?",
+  "Yes": "Так",
+  "No": "Ні",
+  "Cannot hear the system sound (error {status})": "Не вдається почути звук системи (помилка {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS попросить дозвіл на запис звуку системи. Програма лише вимірює гучність і нічого не зберігає. Назви пісень повідомляють «Музика» та Spotify. Обкладинку дає лише «Музика», і про це macOS теж запитає.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Риби плавають з одного монітора на інший. Порядок моніторів задається в Системних параметрах, у розділі «Дисплеї».",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – помічник шпалер",
   "Connected to the wallpaper": "З’єднано зі шпалерами",

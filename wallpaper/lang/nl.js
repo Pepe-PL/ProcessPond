@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licentie: GPL-3.0, zonder garantie.",
   "Licenses": "Licenties",
 
+  // Only in the macOS app
+  "Start at login": "Starten bij inloggen",
+  "Same as macOS": "Dezelfde als macOS",
+  "Left display": "Linker beeldscherm",
+  "Middle display": "Middelste beeldscherm",
+  "Right display": "Rechter beeldscherm",
+  "A separate aquarium on each": "Een apart aquarium op elk",
+  "About ProcessPond": "Over ProcessPond",
+  "Paused": "Gepauzeerd",
+  "Resting while windows cover it": "Rust uit, want vensters bedekken het",
+  "Starting…": "Starten…",
+  "Programs: {programs} · processes: {processes}": "Programma’s: {programs} · processen: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Het aquarium draait al. Het vispictogram staat in de menubalk.",
+  "The aquarium is running": "Het aquarium draait",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Het vispictogram staat in de menubalk. Starten bij inloggen?",
+  "Yes": "Ja",
+  "No": "Nee",
+  "Cannot hear the system sound (error {status})": "Het systeemgeluid is niet te horen (fout {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS vraagt toestemming om het systeemgeluid op te nemen. De app meet alleen het volume en bewaart niets. Songtitels komen van Muziek en Spotify. De hoes komt alleen van Muziek, en ook daar vraagt macOS naar.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Vissen zwemmen van het ene beeldscherm naar het andere. De volgorde stel je in bij Systeeminstellingen, onder Beeldschermen.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – hulpprogramma voor de achtergrond",
   "Connected to the wallpaper": "Verbonden met de achtergrond",

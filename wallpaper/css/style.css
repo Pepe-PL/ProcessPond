@@ -65,7 +65,7 @@ html, body {
 }
 #notice[hidden] { display: none; }
 
-/* Buttons of the app window (js/platform/app.js). They fade away when the mouse rests. */
+/* Buttons of the app window (js/platform/toolbar.js). They fade away when the mouse rests. */
 #toolbar {
   position: fixed;
   right: 14px;

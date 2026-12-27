@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licence: GPL-3.0, bez záruky.",
   "Licenses": "Licence",
 
+  // Only in the macOS app
+  "Start at login": "Spouštět při přihlášení",
+  "Same as macOS": "Stejný jako v macOS",
+  "Left display": "Levý monitor",
+  "Middle display": "Prostřední monitor",
+  "Right display": "Pravý monitor",
+  "A separate aquarium on each": "Samostatné akvárium na každém",
+  "About ProcessPond": "O aplikaci ProcessPond",
+  "Paused": "Pozastaveno",
+  "Resting while windows cover it": "Odpočívá, protože je zakryté okny",
+  "Starting…": "Spouštění…",
+  "Programs: {programs} · processes: {processes}": "Programy: {programs} · procesy: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Akvárium už běží. Jeho ikonu (rybku) najdete v řádku nabídek.",
+  "The aquarium is running": "Akvárium běží",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Jeho ikona (rybka) je v řádku nabídek. Spouštět ho při přihlášení?",
+  "Yes": "Ano",
+  "No": "Ne",
+  "Cannot hear the system sound (error {status})": "Zvuk systému není slyšet (chyba {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS požádá o povolení nahrávat zvuk systému. Aplikace měří jen hlasitost a nic neukládá. Názvy skladeb poskytují Hudba a Spotify. Obal poskytuje jen Hudba a macOS se zeptá i na to.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Ryby plavou z jednoho monitoru na druhý. Pořadí monitorů se nastavuje v Nastavení systému v části Monitory.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – pomocník tapety",
   "Connected to the wallpaper": "Připojeno k tapetě",

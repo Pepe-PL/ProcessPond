@@ -2,7 +2,9 @@ import AppKit
 import PondCore
 import WebKit
 
-/// One aquarium: windows between the desktop picture and the desktop icons, one for each screen.
+/// One aquarium: windows between the desktop picture and the desktop icons, one for each screen,
+/// or a single normal window (PondWindow). It can move from one to the other; the page stays the same,
+/// so the fish carry on.
 /// It plays the part Lively has on Windows and calls the same functions of the page (js/platform/lively.js).
 ///
 /// macOS shows a window on one screen only (when screens have separate Spaces, the usual setting),
@@ -11,9 +13,9 @@ import WebKit
 /// opens a second view and draws the right part of every frame there (js/platform/macos.js). All the
 /// parts stand on the bottom edge, so there is a seabed on every screen, whatever its height.
 final class Wallpaper: NSObject {
-    /// One screen's part of the aquarium.
+    /// One screen's part of the aquarium, or all of it in a normal window.
     final class Pane {
-        fileprivate(set) var screen: NSScreen
+        fileprivate(set) var screen: NSScreen? // nil = a normal window
         fileprivate(set) var left: CGFloat = 0 // where this part begins in the page
         fileprivate var view: WKWebView?
         let window: NSWindow
@@ -22,7 +24,9 @@ final class Wallpaper: NSObject {
         /// False when macOS knows that no part can be seen, for example under a full-screen game.
         var mayBeVisible: Bool { window.occlusionState.contains(.visible) }
 
-        fileprivate init(_ screen: NSScreen) {
+        init(_ window: PondWindow) { self.window = window }
+
+        init(_ screen: NSScreen) {
             self.screen = screen
             window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
             window.level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopIconWindow)) - 1)
@@ -36,6 +40,9 @@ final class Wallpaper: NSObject {
             window.title = "ProcessPond"
             window.contentView = NSView(frame: NSRect(origin: .zero, size: screen.frame.size))
         }
+
+        fileprivate var size: NSSize { screen?.frame.size ?? window.contentView?.bounds.size ?? .zero }
+        fileprivate var scale: CGFloat { screen?.backingScaleFactor ?? window.backingScaleFactor }
 
         fileprivate func show(_ view: WKWebView) {
             self.view?.removeFromSuperview()
@@ -51,11 +58,10 @@ final class Wallpaper: NSObject {
     }
 
     private(set) var panes: [Pane]
-    private let main: Pane // shows the page itself
+    private var main: Pane // shows the page itself
     private var others: [Pane] { panes.filter { $0 !== main } }
     private var expected: [Pane] = [] // the page is about to open a view for each of these
     private let web: WKWebView
-    private let page: URL
     private weak var owner: WallpaperOwner?
     private var loaded = false
     private var shownPaused: Bool?
@@ -66,38 +72,69 @@ final class Wallpaper: NSObject {
     /// Covered by windows on every screen or paused by the user.
     private(set) var paused = false
 
-    init(screens: [NSScreen], files: URL, owner: WallpaperOwner) {
-        panes = screens.map(Pane.init)
-        // The sharpest screen sets how many pixels are drawn.
-        let sharpest = screens.map(\.backingScaleFactor).max()
-        main = panes.first { $0.screen.backingScaleFactor == sharpest }!
+    init(panes: [Pane], files: URL, owner: WallpaperOwner) {
+        self.panes = panes
+        main = Self.sharpest(panes)
         self.owner = owner
-        var address = URLComponents(string: PageFiles.scheme + "://wallpaper/index.html")!
-        address.queryItems = [URLQueryItem(name: "lang", value: isPolish ? "pl" : "en")]
-        page = address.url!
 
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent() // keeps nothing on the disk
         configuration.setURLSchemeHandler(PageFiles(root: files), forURLScheme: PageFiles.scheme)
         configuration.preferences.inactiveSchedulingPolicy = .none
-        configuration.preferences.javaScriptCanOpenWindowsAutomatically = panes.count > 1
+        configuration.preferences.javaScriptCanOpenWindowsAutomatically = true // for other screens only, see below
         web = WKWebView(frame: .zero, configuration: configuration)
         super.init()
-        main.show(web)
-        layOut()
-
         configuration.userContentController.add(Messages(self), name: "processPond")
         web.navigationDelegate = self
         web.uiDelegate = self
+        appear()
+        load()
+    }
+
+    /// The sharpest screen sets how many pixels are drawn.
+    private static func sharpest(_ panes: [Pane]) -> Pane { panes.max { $0.scale < $1.scale }! }
+
+    private func appear() {
+        main.show(web)
+        layOut()
         for pane in panes {
             NotificationCenter.default.addObserver(self, selector: #selector(occlusionChanged),
                                                    name: NSWindow.didChangeOcclusionStateNotification, object: pane.window)
+            pane.window.orderFront(nil)
         }
-        web.load(URLRequest(url: page))
-        panes.forEach { $0.window.orderFront(nil) }
+        if inWindow { main.window.makeFirstResponder(web) }
     }
 
-    private static let water = NSColor(srgbRed: 0x1d / 255, green: 0x5f / 255, blue: 0x8c / 255, alpha: 1)
+    private func load() {
+        var address = URLComponents(string: PageFiles.scheme + "://wallpaper/index.html")!
+        address.queryItems = [URLQueryItem(name: "lang", value: Language.code)]
+        web.load(URLRequest(url: address.url!))
+    }
+
+    /// Starts the page again, for example in another language.
+    func reload() {
+        stopped()
+        load()
+    }
+
+    var inWindow: Bool { main.screen == nil }
+
+    /// Moves the aquarium from the window to the desktop or back.
+    func move(to panes: [Pane]) {
+        let old = self.panes
+        for pane in others { pane.view?.removeFromSuperview() }
+        for pane in old { NotificationCenter.default.removeObserver(self, name: nil, object: pane.window) }
+        self.panes = panes
+        main = Self.sharpest(panes)
+        visible = []
+        appear()
+        for pane in old { pane.window.close() }
+        call("ProcessPond.macos.join([])", [:])
+        sendViews()
+        sendMode()
+    }
+
+    static let water = NSColor(srgbRed: 0x1d / 255, green: 0x5f / 255, blue: 0x8c / 255, alpha: 1)
 
     /// The same screens, perhaps with another size or place.
     func move(to screens: [NSScreen]) {
@@ -110,20 +147,25 @@ final class Wallpaper: NSObject {
         var left: CGFloat = 0
         for pane in panes {
             pane.left = left
-            left += pane.screen.frame.width
-            if pane.window.frame != pane.screen.frame { pane.window.setFrame(pane.screen.frame, display: true) }
+            left += pane.size.width
+            if let screen = pane.screen, pane.window.frame != screen.frame { pane.window.setFrame(screen.frame, display: true) }
         }
+        web.autoresizingMask = inWindow ? [.width, .height] : []
         web.frame = NSRect(x: -main.left, y: 0, width: left, height: height)
-        for pane in others { pane.view?.frame = NSRect(origin: .zero, size: pane.screen.frame.size) }
+        for pane in others { pane.view?.frame = NSRect(origin: .zero, size: pane.size) }
     }
 
     /// Of the page: as high as the highest screen.
-    private var height: CGFloat { panes.map(\.screen.frame.height).max() ?? 0 }
+    private var height: CGFloat { panes.map(\.size.height).max() ?? 0 }
 
-    /// A point of the desktop, measured from the top left corner of the page. Nil when it is on another screen.
+    /// A point of the desktop, measured from the top left corner of the page. Nil when it is on another
+    /// screen, and for a normal window, which gets the mouse by itself.
     func place(of point: NSPoint) -> CGPoint? {
-        guard let pane = panes.first(where: { NSMouseInRect(point, $0.screen.frame, false) }) else { return nil }
-        return CGPoint(x: pane.left + point.x - pane.screen.frame.minX, y: height - (point.y - pane.screen.frame.minY))
+        for pane in panes {
+            guard let frame = pane.screen?.frame, NSMouseInRect(point, frame, false) else { continue }
+            return CGPoint(x: pane.left + point.x - frame.minX, y: height - (point.y - frame.minY))
+        }
+        return nil
     }
 
     func close() {
@@ -170,22 +212,26 @@ final class Wallpaper: NSObject {
                                                       "list": all.filter { $0.0 !== main }.map(\.1)])
     }
 
+    /// The page shows its buttons only in a normal window.
+    func sendMode() {
+        call("ProcessPond.macos.mode(inWindow, full)", ["inWindow": inWindow, "full": (main.window as? PondWindow)?.isFullScreen == true])
+    }
+
     /// Tells the page which parts of it the other screens show.
     private func sendViews() {
         guard loaded, panes.count > 1 else { return }
         expected = others.filter { $0.view == nil }
         call("ProcessPond.macos.join(views)", ["views": others.map {
-            ["x": Double($0.left), "y": Double(height - $0.screen.frame.height),
-             "w": Double($0.screen.frame.width), "h": Double($0.screen.frame.height)]
+            ["x": Double($0.left), "y": Double(height - $0.size.height), "w": Double($0.size.width), "h": Double($0.size.height)]
         }])
     }
 
     func send(setting name: String, _ value: Property.Value) {
-        call("livelyPropertyListener(name, value)", ["name": name, "value": value.raw])
+        call("ProcessPond.macos.property(name, value)", ["name": name, "value": value.raw])
     }
 
     func send(track: Track?) {
-        call("livelyCurrentTrack(track)", ["track": track.map { ["Title": $0.title, "Artist": $0.artist, "AlbumTitle": $0.album] } ?? NSNull()])
+        call("livelyCurrentTrack(track)", ["track": track.map { ["Title": $0.title, "Artist": $0.artist, "AlbumTitle": $0.album, "Thumbnail": $0.cover] } ?? NSNull()])
     }
 
     func send(snapshot: String) { call("ProcessPond.macos.snapshot(text)", ["text": snapshot]) }
@@ -210,9 +256,18 @@ final class Wallpaper: NSObject {
 
     // MARK: - Page -> native
 
-    /// The page says what it needs: { want: "processes" | "sound", on: true | false }.
+    /// The page says what it needs, or which button was pressed. The messages are listed in macos.js.
     fileprivate func received(_ body: Any) {
-        guard let message = body as? [String: Any], let on = message["on"] as? Bool else { return }
+        guard let message = body as? [String: Any] else { return }
+        switch message["ask"] as? String {
+        case "wallpaper": owner?.pressed(.wallpaper)
+        case "settings": owner?.pressed(.settings)
+        case "fullscreen": owner?.pressed(.fullScreen)
+        case "option":
+            if let name = message["name"] as? String, let on = message["on"] as? Bool { owner?.pressed(.option(name, on)) }
+        default: break
+        }
+        guard let on = message["on"] as? Bool else { return }
         switch message["want"] as? String {
         case "processes": owner?.wallpaper(self, wantsProcesses: on)
         case "sound":
@@ -245,6 +300,7 @@ extension Wallpaper: WKNavigationDelegate {
         guard webView === web else { return }
         loaded = true
         owner?.ready(self)
+        sendMode()
         sendViews()
         sendVisible()
         sendPaused()
@@ -255,8 +311,7 @@ extension Wallpaper: WKNavigationDelegate {
         guard webView === web else { return } // the other views share its process
         stopped()
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            guard let self else { return }
-            self.web.load(URLRequest(url: self.page))
+            self?.load()
         }
     }
 }
@@ -267,7 +322,7 @@ extension Wallpaper: WKUIDelegate {
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         guard !expected.isEmpty else { return nil }
         let pane = expected.removeFirst()
-        let view = WKWebView(frame: NSRect(origin: .zero, size: pane.screen.frame.size), configuration: configuration)
+        let view = WKWebView(frame: NSRect(origin: .zero, size: pane.size), configuration: configuration)
         view.navigationDelegate = self
         pane.show(view)
         return view
@@ -283,7 +338,13 @@ private final class Messages: NSObject, WKScriptMessageHandler {
     }
 }
 
+/// The buttons in the window.
+enum PondButton {
+    case wallpaper, settings, fullScreen, option(String, Bool)
+}
+
 protocol WallpaperOwner: AnyObject {
+    func pressed(_ button: PondButton)
     func ready(_ wallpaper: Wallpaper)
     func visibilityChanged(of wallpaper: Wallpaper)
     func wallpaper(_ wallpaper: Wallpaper, wantsProcesses: Bool)

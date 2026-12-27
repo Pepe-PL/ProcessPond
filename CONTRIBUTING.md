@@ -43,6 +43,6 @@ Most translations were written by an AI and not yet read by a native speaker, so
 
 [Open an issue](https://github.com/Pepe-PL/ProcessPond/issues) for a bug or an idea. The code is described in [docs/development.md](docs/development.md). Please talk about a bigger change in an issue first.
 
-When you add a text to the program, write it in English as `T("…")` in C# or `t('…')` in JavaScript and add it to `wallpaper/lang/en.js`.
+When you add a text to the program, write it in English as `T("…")` in C# and Swift or `t('…')` in JavaScript and add it to `wallpaper/lang/en.js`.
 
 By contributing you agree that your work is shared under the project's license, [GPL-3.0](LICENSE).

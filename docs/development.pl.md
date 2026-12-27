@@ -70,7 +70,8 @@ wallpaper/                 strona z akwarium, wspólna (ten folder idzie do Live
   js/data/                 źródła danych (ws-source: pomocnik, fake-source: zmyślone)
   lang/                    tłumaczenia, jeden plik na język
   js/platform/lively.js    adapter Lively (ustawienia, pauza, CPU, GPU, utwór)
-  js/platform/app.js       adapter aplikacji na Windowsa (wiadomości z app/src i przyciski w oknie)
+  js/platform/app.js       adapter aplikacji na Windowsa (wiadomości z app/src)
+  js/platform/toolbar.js   przyciski w oknie, wspólne dla aplikacji na Windowsa i Maca
   js/platform/webgl.js     rysowanie przez kartę graficzną (tylko na Macu)
   js/platform/macos.js     adapter aplikacji na Maca (gdzie indziej nic nie robi)
   js/main.js               łączy wszystko
@@ -127,9 +128,9 @@ Kod jest w `helper/src`.
 Kod jest w `macos/`. Jedna aplikacja zastępuje Lively i pomocnika, a pokazuje ten sam folder `wallpaper/`.
 
 - `Sources/PondCore` odczytuje i porządkuje procesy oraz mierzy dźwięk. Nie ma okien, więc sprawdzają go testy z `Tests/`.
-- `Sources/ProcessPond` to sama aplikacja: `Wallpaper.swift` wstawia stronę między obraz pulpitu a ikony na każdym ekranie, a `Wallpapers.swift` decyduje, które tapety działają.
+- `Sources/ProcessPond` to sama aplikacja: `Wallpaper.swift` wstawia stronę między obraz pulpitu a ikony na każdym ekranie albo do zwykłego okna (`PondWindow.swift`), a `Wallpapers.swift` decyduje, które tapety działają. Przełączanie między oknem a tapetą przenosi ten sam widok, więc ryby pływają dalej.
 - `wallpaper/js/platform/macos.js` robi dla tej aplikacji to, co `app.js` dla wersji na Windowsa, ale bezpośrednimi wywołaniami, więc **żaden port nie jest otwarty**. Ustawienia, pauza i utwory idą przez te same funkcje, które wywołuje Lively. W Lively i w przeglądarce ten plik nic nie robi.
-- Okno ustawień powstaje z `LivelyProperties.json`. Dopisane tam ustawienie pojawi się w obu systemach. Jego teksty tłumaczą pliki z `wallpaper/lang`, ale sama aplikacja mówi na razie tylko po polsku i angielsku.
+- Okno ustawień powstaje z `LivelyProperties.json`. Dopisane tam ustawienie pojawi się w obu systemach. Teksty samej aplikacji też są w `wallpaper/lang`: w kodzie tekst jest po angielsku, `T("…")` (`Language.swift`). Tylko pytania macOS o zgody są osobno, w `macos/Resources`.
 - **Programy:** procesy są łączone według folderu `.app`. Wspólne procesy pomocnicze systemu, np. strony Safari, są doliczane do aplikacji, dla której pracują. Pamięć to wartość z Monitora aktywności; dla procesów innych użytkowników macOS podaje tylko rozmiar rezydentny, przez `ps`, co 10 s.
 - **Gry** same się przedstawiają w `Info.plist` (kategoria App Store albo tryb gry), leżą w folderze sklepu albo mają w środku pliki silnika gry. Reguły są w `Games.swift`.
 - **Rysowanie:** `wallpaper/js/platform/webgl.js` zastępuje canvas 2D i wysyła cały obraz do karty graficznej w kilku paczkach. W WebKit każde `drawImage()` to osobne zadanie, a klatka ma ich ok. tysiąca. Plik zna tylko te funkcje canvasa, których używa akwarium, więc nową trzeba dopisać także tam.
@@ -137,7 +138,7 @@ Kod jest w `macos/`. Jedna aplikacja zastępuje Lively i pomocnika, a pokazuje t
 - **Kilka ekranów:** wybór jest w `Displays.swift`. macOS pokazuje okno tylko na jednym ekranie, więc połączone akwarium to jedna strona o szerokości wszystkich ekranów, a `macos.js` rysuje jej pozostałe części w widoku na każdym z nich. Kopiowanie gotowego obrazu trwało 30 razy dłużej.
 - **Mysz:** kliknięcia trafiają na pulpit jak zwykle. Śledzone jest tylko położenie kursora, a to nie wymaga zgody.
 - Dwie rzeczy korzystają z funkcji, których Apple nie dokumentuje, wyszukiwanych w trakcie działania: „nie odpowiada” oraz „dla kogo pracuje proces systemowy”. Jeśli przyszły macOS je usunie, znikną tylko te szczegóły.
-- `ProcessPond.app/Contents/MacOS/ProcessPond --print` wypisuje jeden odczyt jako JSON.
+- `ProcessPond.app/Contents/MacOS/ProcessPond --print` wypisuje jeden odczyt jako JSON, a `--lang de` ustawia język.
 - WebKit nie ma filtrów canvas, więc `sprites.js` ma drugi sposób rozjaśniania ryb. Różni się od pierwszego najwyżej o 4 na 255.
 
 ## Muzyka
@@ -156,7 +157,7 @@ Tytuł, wykonawcę, album i okładkę na flagę (`wallpaper/js/core/herald.js`) 
 
 foobar2000 nie podaje albumu. Przy włączonej muzyce jest czytany ze standardowego tytułu okna i dodawany do listy jako `"song": { "title": "…", "album": "…" }` (`Song` w `helper/src/Classifier.cs`).
 
-Na Macu dźwięk mierzy `SystemSound.swift` tymi samymi filtrami, a `SongWatcher.swift` odbiera to, co ogłaszają Muzyka i Spotify. Okładki nie podają.
+Na Macu dźwięk mierzy `SystemSound.swift` tymi samymi filtrami, a `SongWatcher.swift` odbiera to, co ogłaszają Muzyka i Spotify. Okładki nie ogłaszają. Muzyka podaje ją na prośbę (Apple event), za zgodą użytkownika. Spotify ma tylko jej adres w internecie, a aplikacja nie łączy się z internetem.
 
 ## Wydajność
 

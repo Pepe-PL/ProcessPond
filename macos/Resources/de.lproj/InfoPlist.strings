@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Die Pflanzen tanzen zu dem, was dein Mac spielt. Gemessen wird nur die Lautstärke; kein Ton wird gespeichert oder gesendet.";
+NSAppleEventsUsageDescription = "Das Banner mit dem Songtitel zeigt das Cover aus Musik. Sonst wird nichts gelesen.";

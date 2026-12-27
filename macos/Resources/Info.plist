@@ -22,8 +22,22 @@
 	<string>en</string>
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>cs</string>
+		<string>de</string>
 		<string>en</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>it</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>nl</string>
 		<string>pl</string>
+		<string>pt-BR</string>
+		<string>ru</string>
+		<string>sv</string>
+		<string>tr</string>
+		<string>uk</string>
+		<string>zh-Hans</string>
 	</array>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.2</string>
@@ -33,6 +47,8 @@
 	<string>public.app-category.entertainment</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>The plants dance to what your Mac plays. Only the loudness is measured; no sound is saved or sent.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>The banner with the song title shows the cover from Music. Nothing else is read.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Patryk Powirski, github.com/Pepe-PL/ProcessPond. License: GPL-3.0, no warranty. Art: Kenney (CC0).</string>
 </dict>

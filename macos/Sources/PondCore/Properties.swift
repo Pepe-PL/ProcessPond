@@ -78,6 +78,14 @@ public struct Property: Identifiable {
         return (t(String(text[..<open.lowerBound])), t(capital(String(text[open.upperBound...].dropLast()))))
     }
 
+    /// The name of a language, from the first line of its file: "// Deutsch (German). How to..." -> "Deutsch".
+    /// English has no other name in brackets.
+    public static func languageName(_ file: String) -> String? {
+        guard let line = file.split(whereSeparator: \.isNewline).first, line.hasPrefix("//") else { return nil }
+        let name = line.dropFirst(2).prefix { $0 != "(" && $0 != "." }.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
+    }
+
     /// Reads a file from wallpaper/lang: ProcessPond.language({ "English": "translation", ... });
     /// Texts with several plural forms are left out; only the page uses them.
     public static func texts(_ file: String) -> [String: String] {

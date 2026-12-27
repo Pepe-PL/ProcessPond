@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "License: GPL-3.0, no warranty.",
   "Licenses": "Licenses",
 
+  // Only in the macOS app
+  "Start at login": "Start at login",
+  "Same as macOS": "Same as macOS",
+  "Left display": "Left display",
+  "Middle display": "Middle display",
+  "Right display": "Right display",
+  "A separate aquarium on each": "A separate aquarium on each",
+  "About ProcessPond": "About ProcessPond",
+  "Paused": "Paused",
+  "Resting while windows cover it": "Resting while windows cover it",
+  "Starting…": "Starting…",
+  "Programs: {programs} · processes: {processes}": "Programs: {programs} · processes: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "The aquarium is already running. Look for the fish icon in the menu bar.",
+  "The aquarium is running": "The aquarium is running",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Its fish icon is in the menu bar. Start it when you log in?",
+  "Yes": "Yes",
+  "No": "No",
+  "Cannot hear the system sound (error {status})": "Cannot hear the system sound (error {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Fish swim from one display to the next. Their order is set in System Settings, under Displays.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – wallpaper helper",
   "Connected to the wallpaper": "Connected to the wallpaper",

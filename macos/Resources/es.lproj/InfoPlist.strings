@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Las plantas bailan con lo que suena en tu Mac. Solo se mide el volumen; no se guarda ni se envía ningún sonido.";
+NSAppleEventsUsageDescription = "La bandera con el título de la canción muestra la portada de Música. No se lee nada más.";

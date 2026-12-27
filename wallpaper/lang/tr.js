@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Lisans: GPL-3.0, garanti verilmez.",
   "Licenses": "Lisanslar",
 
+  // Only in the macOS app
+  "Start at login": "Oturum açılınca başlat",
+  "Same as macOS": "macOS ile aynı",
+  "Left display": "Sol monitör",
+  "Middle display": "Ortadaki monitör",
+  "Right display": "Sağ monitör",
+  "A separate aquarium on each": "Her birinde ayrı akvaryum",
+  "About ProcessPond": "ProcessPond Hakkında",
+  "Paused": "Duraklatıldı",
+  "Resting while windows cover it": "Pencereler kapattığı için dinleniyor",
+  "Starting…": "Başlatılıyor…",
+  "Programs: {programs} · processes: {processes}": "Programlar: {programs} · işlemler: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Akvaryum zaten çalışıyor. Balık simgesi menü çubuğunda.",
+  "The aquarium is running": "Akvaryum çalışıyor",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Balık simgesi menü çubuğunda. Oturum açılınca başlatılsın mı?",
+  "Yes": "Evet",
+  "No": "Hayır",
+  "Cannot hear the system sound (error {status})": "Sistem sesi duyulamıyor (hata {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS, sistem sesini kaydetmek için izin ister. Uygulama yalnızca ses yüksekliğini ölçer ve hiçbir şey saklamaz. Şarkı adları Müzik ve Spotify’dan gelir. Kapak yalnızca Müzik’ten gelir ve macOS bunu da sorar.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Balıklar bir monitörden diğerine yüzer. Sıraları Sistem Ayarları’nda, Ekranlar bölümünde belirlenir.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – duvar kâğıdı yardımcısı",
   "Connected to the wallpaper": "Duvar kâğıdına bağlı",

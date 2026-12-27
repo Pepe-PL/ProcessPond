@@ -2,7 +2,8 @@ import AppKit
 import PondCore
 
 // ProcessPond --print   writes one reading as JSON and exits (for developers)
-// ProcessPond --quiet   skips the first-run question
+// ProcessPond --quiet   skips the first-run question and does not bring the window to the front
+// ProcessPond --lang de shows the texts in this language
 if CommandLine.arguments.contains("--print") {
     let collector = Collector()
     _ = collector.read(apps: Collector.runningApps())

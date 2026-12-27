@@ -21,7 +21,7 @@ One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Feat
 
 Open a program and a tiny fish swims in and grows. Close it and the fish leaves. Start a game and a predator shows up. When something freezes, its fish turns into a skeleton.
 
-It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and your list of programs never leaves your computer. On a Mac it is an app of its own, always as the wallpaper.
+It is a calm aquarium that happens to tell the truth about your computer. Keep it in a window, or put it **behind your desktop icons as a live wallpaper**. It is free and open source, and your list of programs never leaves your computer. On a Mac it is an app of its own that does the same.
 
 <div align="center">
 <img src="docs/images/window-en.jpg" width="800" alt="The ProcessPond window with buttons: Set as wallpaper, Settings, Music, Full screen">
@@ -36,7 +36,7 @@ It is a calm aquarium that happens to tell the truth about your computer. Keep i
 Play something and the whole reef joins in. The plants **sway to the beat**, grow when the music gets louder and shrink when it goes quiet. When a new song starts, a fish swims by with a banner showing its **cover, title, artist and album**.
 
 > [!TIP]
-> Music is off at first. Click **♪ Music** in the window, or turn on **Plants move to the music** in the settings. On a Mac it is in the settings only, and the banner has no cover.
+> Music is off at first. Click **♪ Music** in the window, or turn on **Plants move to the music** in the settings. On a Mac the banner has a cover only for songs from Music.
 
 ## 🎄 Christmas in the pond
 
@@ -157,11 +157,11 @@ You need macOS 14.2 or newer, on Apple silicon or Intel. One app does everything
 2. Move `ProcessPond.app` to Applications and open it. macOS blocks the first start: open *System Settings → Privacy & Security* and choose **Open Anyway**.
 3. Answer **Yes** when it asks about starting at login.
 
-Settings, pause and quit are under the fish icon in the menu bar. What is different on a Mac:
+It starts as the wallpaper. The menu under the fish icon in the menu bar moves it to a normal window and back, and has the settings, pause and exit. What is different on a Mac:
 
 - An **app** is a program with an icon in the Dock. Programs that live only in the menu bar are background fish.
 - **macOS processes** are the plankton. There are usually several hundred of them.
-- **Music** needs your permission to record the system sound: macOS asks when you turn the option on. Banners work with Music and Spotify and show the title, artist and album.
+- **Music** needs your permission to record the system sound: macOS asks when you turn the option on. Banners work with Music and Spotify and show the title, artist and album. Only Music gives the cover, and macOS asks you about that first.
 - **Murky water** follows memory pressure, because macOS keeps memory full on purpose.
 - The wallpaper stops when windows cover the whole desktop.
 
@@ -242,7 +242,7 @@ Dates and times are written in your language. Data that are not known now are sh
 ## FAQ
 
 **Is it private?**
-Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites. The Mac app opens no port either and never reads window titles; song details come from Music and Spotify.
+Yes. The app only reads the list of running programs, shows it as fish and forgets it. It sends nothing, opens no ports and never records sound: with music on it only measures how loud it is. Song details come from the Windows media controls (for foobar2000 also from its window title, which has the album) and are only shown on the screen. The Lively helper talks only to pages on your own computer and refuses websites. The Mac app opens no port either and never reads window titles; song details come from Music and Spotify, and the cover only from Music, after you allow it.
 
 One thing to know if you watch your network: the picture is drawn by WebView2, the engine of Microsoft Edge that is part of Windows. When it starts, it asks Microsoft for its own settings, as it does in other programs that use it. ProcessPond turns off the rest of its background connections, but this one has no switch.
 

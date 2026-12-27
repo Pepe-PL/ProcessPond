@@ -354,5 +354,6 @@
     ready = true;
     updateSign(performance.now());
     updateRunning();
+    if (!loop.running) aquarium.render(); // started while paused: show at least the scenery
   });
 })(window.ProcessPond = window.ProcessPond || {});

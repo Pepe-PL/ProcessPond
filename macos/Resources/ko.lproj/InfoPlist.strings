@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Mac에서 나오는 소리에 맞춰 수초가 춤춥니다. 음량만 측정하며 소리를 저장하거나 보내지 않습니다.";
+NSAppleEventsUsageDescription = "노래 제목 깃발에 음악 앱의 앨범 표지를 보여 줍니다. 다른 것은 읽지 않습니다.";

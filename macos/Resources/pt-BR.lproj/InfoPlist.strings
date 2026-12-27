@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "As plantas dançam ao som do que o Mac toca. Só o volume é medido; nenhum som é salvo ou enviado.";
+NSAppleEventsUsageDescription = "A faixa com o título da música mostra a capa do app Música. Nada mais é lido.";

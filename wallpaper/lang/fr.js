@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licence : GPL-3.0, sans garantie.",
   "Licenses": "Licences",
 
+  // Only in the macOS app
+  "Start at login": "Lancer à l’ouverture de session",
+  "Same as macOS": "La même que macOS",
+  "Left display": "Écran de gauche",
+  "Middle display": "Écran du milieu",
+  "Right display": "Écran de droite",
+  "A separate aquarium on each": "Un aquarium séparé sur chacun",
+  "About ProcessPond": "À propos de ProcessPond",
+  "Paused": "En pause",
+  "Resting while windows cover it": "Au repos, car des fenêtres le cachent",
+  "Starting…": "Démarrage…",
+  "Programs: {programs} · processes: {processes}": "Programmes : {programs} · processus : {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "L’aquarium est déjà lancé. Son icône de poisson est dans la barre des menus.",
+  "The aquarium is running": "L’aquarium est lancé",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Son icône de poisson est dans la barre des menus. Le lancer à l’ouverture de session ?",
+  "Yes": "Oui",
+  "No": "Non",
+  "Cannot hear the system sound (error {status})": "Impossible d’entendre le son du système (erreur {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS demande l’autorisation d’enregistrer le son du système. L’app mesure seulement le volume et ne garde rien. Les titres viennent de Musique et de Spotify. La pochette vient seulement de Musique, et macOS le demande aussi.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Les poissons nagent d’un écran à l’autre. L’ordre des écrans se règle dans Réglages Système, sous Moniteurs.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – assistant du fond d’écran",
   "Connected to the wallpaper": "Connecté au fond d’écran",

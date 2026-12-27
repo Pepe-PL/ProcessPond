@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Mac で流れる音に合わせて水草が踊ります。測るのは音量だけで、音の保存や送信はしません。";
+NSAppleEventsUsageDescription = "曲名の旗に「ミュージック」のジャケットを表示します。ほかの情報は読み取りません。";
