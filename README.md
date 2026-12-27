@@ -11,7 +11,7 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 ![macOS 14.2 or newer](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
-### [⬇ Download ProcessPond.exe](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe)
+### [⬇ Download for Windows](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Download for macOS](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip)
 
 One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
@@ -149,11 +149,11 @@ The settings are in Lively: right-click the wallpaper and choose **Customise**. 
 
 ### macOS
 
-You need macOS 14.2 or newer, on Apple silicon or Intel. One app does everything: no Lively and no helper. For now you build it yourself, which takes about a minute:
+You need macOS 14.2 or newer, on Apple silicon or Intel. One app does everything: no Lively and no helper.
 
-1. Install Apple's command line tools, if you do not have them: `xcode-select --install`.
-2. In the project folder run `tools/build-macos.sh`.
-3. Move `dist/ProcessPond.app` to Applications and open it. Answer **Yes** when it asks about starting at login.
+1. Download [`ProcessPond-macOS.zip`](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip) and unpack it.
+2. Move `ProcessPond.app` to Applications and open it. macOS blocks the first start: open *System Settings → Privacy & Security* and choose **Open Anyway**.
+3. Answer **Yes** when it asks about starting at login.
 
 Settings, pause and quit are under the fish icon in the menu bar. What is different on a Mac:
 
@@ -164,7 +164,7 @@ Settings, pause and quit are under the fish icon in the menu bar. What is differ
 - The wallpaper stops when windows cover the whole desktop.
 
 > [!NOTE]
-> The app is not notarized by Apple. If you got it from somebody else, macOS blocks the first start: open *System Settings → Privacy & Security* and choose **Open Anyway**.
+> macOS blocks the first start because the app is not notarized by Apple. If you prefer, [build it yourself](docs/development.md#build).
 
 ## Who is who in the pond
 
