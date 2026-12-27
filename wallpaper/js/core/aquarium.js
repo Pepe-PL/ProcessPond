@@ -17,6 +17,7 @@
  *   aq.frame(dt)               // update + render
  *   aq.hitTest(x, y)           // creature under a point (CSS px) or null
  *   aq.setHighlight(creature)  // outline the hovered creature
+ *   aq.setSign(lines, look)    // text of the sign on the seabed, from ProcessPond.signText (null = no sign), and its look, see sign.js
  */
 (function (PP) {
   'use strict';
@@ -87,7 +88,7 @@
   }
 
   Aquarium.prototype.ready = function () {
-    return this.sprites.load().then(() => this.env.buildBackground());
+    return Promise.all([this.sprites.load(), this.env.sign.load()]).then(() => this.env.buildBackground());
   };
 
   Aquarium.prototype.resize = function (w, h) {
@@ -161,6 +162,8 @@
   Aquarium.prototype.setLoudness = function (level) { this.env.setLoudness(unit(level)); };
   Aquarium.prototype.note = function (band, strength) { this.env.note(band, unit(strength)); };
   Aquarium.prototype.beat = function (strength, period) { this.env.hit(unit(strength), period > 0 ? period : 0); };
+
+  Aquarium.prototype.setSign = function (lines, look) { this.env.sign.setLines(lines); this.env.sign.setLook(look); };
 
   Aquarium.prototype.announce = function (song) { this.herald.announce(song); };
   Aquarium.prototype.dismiss = function () { this.herald.dismiss(); };

@@ -68,6 +68,34 @@
     "text": "Murky water when memory runs out",
     "value": true
   },
+  "sign": {
+    "type": "dropdown",
+    "text": "Sign on the seabed",
+    "value": 0,
+    "items": [
+      "Countdown in December, then the day of the year",
+      "Time left in the year",
+      "Day of the year",
+      "Processor and memory",
+      "Own text",
+      "Off"
+    ]
+  },
+  "signLook": {
+    "type": "dropdown",
+    "text": "Look of the sign",
+    "value": 0,
+    "items": [
+      "One leg",
+      "Two legs",
+      "Hanging"
+    ]
+  },
+  "signText": {
+    "type": "textbox",
+    "text": "Own text on the sign (/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README)",
+    "value": ""
+  },
   "music": {
     "type": "checkbox",
     "text": "Plants move to the music",

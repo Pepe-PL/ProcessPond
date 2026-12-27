@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="224" viewBox="0 0 310 224">
+  <!-- The sign on two legs, in the style of sign.svg. js/core/sign.js writes at x 46..264, y 34..120. -->
+  <!-- legs and the bar between them -->
+  <path fill="#8a5630" d="M36 170L274 148V159L36 181Z"/>
+  <path fill="#9a6236" d="M24 16Q24 9 31 8L42 6Q49 6 49 13V224H24ZM261 12Q261 5 268 4L279 2Q286 2 286 9V224H261Z"/>
+  <path fill="#7d4c28" d="M39 7L42 6Q49 6 49 13V224H39ZM276 3L279 2Q286 2 286 9V224H276Z"/>
+  <path fill="#5f381d" d="M24 130H49V141L24 138ZM261 127H286V138L261 135Z"/>
+  <!-- board -->
+  <path fill="#b87a42" d="M14 26L294 21Q302 21 301 29L298 54L304 73L300 98L303 121Q304 130 295 130L18 134Q9 134 10 126L12 102L6 81L11 58L7 34Q7 26 14 26Z"/>
+  <path fill="#e3ae6c" d="M14 26L294 21Q302 21 301 29L298 54L304 73L300 98L302 112Q303 121 294 121L18 125Q10 125 10 118L12 102L6 81L11 58L7 34Q7 26 14 26Z"/>
+  <path fill="none" stroke="#c98f52" stroke-width="3" stroke-linecap="round" d="M11 59L298 55M12 92L301 88M18 42H26M16 108H26M284 38H294M286 104H296"/>
+  <!-- nails -->
+  <g fill="#6d7d88"><circle cx="36" cy="40" r="4"/><circle cx="36" cy="109" r="4"/><circle cx="274" cy="36" r="4"/><circle cx="274" cy="105" r="4"/></g>
+  <g fill="#b4c3cc"><circle cx="35" cy="39" r="1.800"/><circle cx="35" cy="108" r="1.800"/><circle cx="273" cy="35" r="1.800"/><circle cx="273" cy="104" r="1.800"/></g>
+  <!-- seaweed -->
+  <path fill="#2fae74" d="M224 131Q220 147 227 155Q232 144 231 130ZM237 131Q235 141 241 148Q245 140 244 130ZM24 178Q12 172 14 158Q25 162 27 174ZM286 194Q299 188 298 174Q286 178 284 190Z"/>
+  <path fill="#23905e" d="M215 132L250 130Q249 123 242 125Q237 118 230 124Q221 120 215 132Z"/>
+</svg>

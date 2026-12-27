@@ -59,6 +59,24 @@ ProcessPond.language({
   "Custom colours": "Власні кольори",
   "Water colour": "Колір води",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "Дно",
+  "Sign on the seabed": "Табличка на дні",
+  "Countdown in December, then the day of the year": "У грудні зворотний відлік, потім день року",
+  "Time left in the year": "Час до кінця року",
+  "Day of the year": "День року",
+  "Processor and memory": "Процесор і пам'ять",
+  "Own text": "Власний текст",
+  "Off": "Вимкнено",
+  "Look of the sign": "Вигляд таблички",
+  "One leg": "На одній ніжці",
+  "Two legs": "На двох ніжках",
+  "Hanging": "Підвісна",
+  "Own text on the sign": "Власний текст на табличці",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n починає новий рядок, щонайбільше 3; слова на зразок {time} і {cpu} показують дані, повний список у README",
+  "to the end of the year": "до кінця року",
+  "day of the year": "день року",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "Різдвяні прикраси",
   "The season is from 1 December to 6 January": "Сезон триває з 1 грудня до 6 січня",

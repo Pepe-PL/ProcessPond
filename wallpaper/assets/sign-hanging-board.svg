@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="222" viewBox="0 0 260 222">
+  <!-- Hangs from the beam in sign-hanging.svg. js/core/sign.js writes at x 60..248, y 70..142. -->
+  <path fill="none" stroke="#f0dcae" stroke-width="5" stroke-linecap="round" d="M72 24V62M236 24V62"/>
+  <path fill="none" stroke="#c9ab72" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8" d="M72 40V62M236 40V62"/>
+  <path fill="#b87a42" d="M60 54L248 52Q256 52 255 60L258 96L255 144Q255 152 247 152L61 154Q53 154 54 146L51 100L53 62Q53 54 60 54Z"/>
+  <path fill="#e3ae6c" d="M60 54L248 52Q256 52 255 60L258 96L256 135Q255 143 247 143L61 145Q54 145 54 138L51 100L53 62Q53 54 60 54Z"/>
+  <path fill="none" stroke="#c98f52" stroke-width="3" stroke-linecap="round" d="M52 98L257 95M60 76H68M60 126H70M240 74H250M242 122H252"/>
+  <circle cx="72" cy="62" r="4.500" fill="#7d4c28"/><circle cx="236" cy="61" r="4.500" fill="#7d4c28"/>
+  <path fill="none" stroke="#f0dcae" stroke-width="5" stroke-linecap="round" d="M72 46V61M236 46V60"/>
+</svg>

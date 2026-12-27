@@ -32,6 +32,8 @@
   // Dropdown index -> value, for properties that are dropdowns.
   const DROPDOWNS = {
     renderScale: [1, 0.75, 0.5],
+    signLook: ['one', 'two', 'hanging'],
+    sign: ['auto', 'left', 'day', 'load', 'text', 'off'],
     christmas: ['auto', 'on', 'off'],
     theme: ['reef', 'deep', 'lake', 'lagoon', 'custom'],
   };

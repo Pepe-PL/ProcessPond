@@ -88,6 +88,7 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 - Woda mętnieje, gdy kończy się pamięć
 - Procesy Windows świecą jako plankton
 - Rafa, falujące rośliny, wydmy, zamglone wzgórza i promienie światła
+- Drewniana tablica na dnie: w grudniu odlicza dni i godziny do końca roku, a potem pokazuje dzień roku (361/365). Może też pokazywać procesor i pamięć albo Twój tekst; można ją wyłączyć. Trzy wyglądy: na jednej nodze, na dwóch nogach albo wisząca, która kołysze się z prądem i do muzyki
 
 **🌗 Światło i wygląd**
 - Dzień, wieczór, noc i poranek według Twojego zegara
@@ -202,6 +203,35 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 <div align="center">
 <img src="docs/images/settings-pl.jpg" width="380" alt="Okno ustawień">
 </div>
+
+### Własny tekst na tablicy
+
+W **Ustawieniach** wybierz dla tablicy na dnie **Własny tekst** i wpisz, co chcesz. `/n` zaczyna nową linijkę (najwyżej trzy), a słowa w klamrach pokazują aktualne dane:
+
+```
+{time}/nCPU {cpu}/nRAM {ram}
+```
+
+| Wpisz | Tablica pokaże | Przykład |
+|---|---|---|
+| `{time}` | godzinę | 19:10 |
+| `{date}` | datę | 27 grudnia |
+| `{weekday}` | dzień tygodnia | niedziela |
+| `{year}` | rok | 2026 |
+| `{day}` | numer dnia w roku | 361 |
+| `{days}` | ile dni ma rok | 365 |
+| `{left}` | czas do końca roku | 4 dni 4 godziny |
+| `{cpu}` | obciążenie procesora | 23% |
+| `{ram}` | zajętą pamięć (na Macu: presję pamięci) | 61% |
+| `{gpu}` | obciążenie karty graficznej | 12% |
+| `{download}` | szybkość pobierania | 1,4 MB/s |
+| `{programs}` | ile działa programów, bez części systemu | 42 |
+| `{biggest}` | program, który zajmuje najwięcej pamięci | Google Chrome |
+| `{busiest}` | program, który najbardziej obciąża procesor | Blender |
+| `{song}` | tytuł utworu, który gra | Under the Sea |
+| `{artist}` | jego wykonawcę | Samuel E. Wright |
+
+Daty i godziny są zapisane w Twoim języku. Gdy jakichś danych akurat nie ma, widać –, a słowo spoza listy zostaje tak, jak je wpisano. Długie linijki mają mniejsze litery, więc krótkie łatwiej przeczytać. Utwór podają kontrolki multimediów Windowsa i trzeba do tego włączyć opcję muzyki; na Macu podają go Muzyka i Spotify.
 
 ## Pytania
 

@@ -59,6 +59,24 @@ ProcessPond.language({
   "Custom colours": "自定义颜色",
   "Water colour": "水的颜色",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "海底",
+  "Sign on the seabed": "海底的牌子",
+  "Countdown in December, then the day of the year": "12 月倒计时，之后显示今年第几天",
+  "Time left in the year": "今年剩余时间",
+  "Day of the year": "今年第几天",
+  "Processor and memory": "处理器和内存",
+  "Own text": "自定义文字",
+  "Off": "关闭",
+  "Look of the sign": "牌子的样式",
+  "One leg": "单腿",
+  "Two legs": "双腿",
+  "Hanging": "悬挂",
+  "Own text on the sign": "牌子上的自定义文字",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n 表示换行，最多 3 行；{time} 和 {cpu} 这样的词会显示数据，完整列表见 README",
+  "to the end of the year": "距离年底",
+  "day of the year": "今年第几天",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "圣诞装饰",
   "The season is from 1 December to 6 January": "圣诞季为 12 月 1 日至 1 月 6 日",

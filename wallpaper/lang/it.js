@@ -59,6 +59,24 @@ ProcessPond.language({
   "Custom colours": "Colori personalizzati",
   "Water colour": "Colore dell’acqua",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "Fondale",
+  "Sign on the seabed": "Cartello sul fondale",
+  "Countdown in December, then the day of the year": "Conto alla rovescia a dicembre, poi il giorno dell'anno",
+  "Time left in the year": "Tempo alla fine dell'anno",
+  "Day of the year": "Giorno dell'anno",
+  "Processor and memory": "Processore e memoria",
+  "Own text": "Testo personale",
+  "Off": "Disattivato",
+  "Look of the sign": "Aspetto del cartello",
+  "One leg": "Un palo",
+  "Two legs": "Due pali",
+  "Hanging": "Appeso",
+  "Own text on the sign": "Testo personale sul cartello",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n inizia una nuova riga, al massimo 3; parole come {time} e {cpu} mostrano dati, l'elenco completo è nel README",
+  "to the end of the year": "alla fine dell'anno",
+  "day of the year": "giorno dell'anno",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "Decorazioni natalizie",
   "The season is from 1 December to 6 January": "La stagione va dal 1º dicembre al 6 gennaio",

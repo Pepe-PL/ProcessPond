@@ -20,11 +20,13 @@
     [t('Fish'), ['showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
     [t('Music'), ['music', 'songFish']],
     [t('Performance'), ['fps', 'renderScale']],
+    [t('Seabed'), ['sign', 'signLook', 'signText']],
   ];
   const SKIP = ['useLivelyCpu'];                  // only makes sense in Lively
   const NO_HINT = ['theme', 'songFish'];          // the window shows this by itself
   const CUSTOM = 4;                               // index of "Custom colours" in the theme list
   const SECOND = /^(\w+Color)2$/;                 // appColor2 stands next to appColor
+  const OWN_TEXT = 4;                             // index of "Own text" in the list of the sign
   let described = null, values = {};
 
   /** "Max fish (up to 150)" -> ["Max fish", "Up to 150"], both translated. */
@@ -117,6 +119,7 @@
   /** Options that have no effect right now are hidden or dimmed. */
   function update() {
     for (const r of main.querySelectorAll('.row')) {
+      if (r.dataset.name === 'signText') r.hidden = values.sign !== OWN_TEXT;
       if (/Color$/.test(r.dataset.name)) r.hidden = values.theme !== CUSTOM;
       if (r.dataset.name === 'songFish') r.classList.toggle('off', !values.music);
     }

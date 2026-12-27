@@ -72,7 +72,7 @@
   /** Smooth hill: 1 at u = c, fading to 0 over about 2 * s. */
   function hill(u, c, s) { const d = (u - c) / s; return Math.exp(-d * d); }
 
-  const REEF_X = 0.71, TREE_X = 0.47;
+  const REEF_X = 0.71, TREE_X = 0.47, SIGN_X = 0.22;
 
   /** Height of each ground layer above the bottom edge, in tiles; u = 0..1 across the screen. */
   const GROUND = {
@@ -129,6 +129,7 @@
     this.water = hexToRgb('#2a8ccf');
     this.mood = null;   // light of the scene, see mood.js
     this.festive = null; // Christmas decorations, see festive.js
+    this.sign = new PP.Sign(sprites);
     this.snowy = new WeakMap(); // canvas of a rock -> the same with snow
     // Music: the plants swing like a pendulum that reaches one side exactly on every beat.
     this.beat = 0;      // flash of the last beat, fades in ~0.2 s
@@ -261,6 +262,10 @@
       const tx = TREE_X * w;
       this.festive.resize(w, h, k, tx, this.footing('sand', tx, 2 * k) + 0.12 * T, deep, 0.06);
     }
+
+    // The end of the post is buried, so the sign stands firmly.
+    const sx = SIGN_X * w;
+    this.sign.place(sx, this.crest('sand', sx) + 0.45 * k, 3.5 * k / 256);
 
     this.rays = [];
     for (let i = 0; i < 5; i++) {
@@ -583,6 +588,7 @@
     this.drawReefLight(ctx, world.gpu);
     this.drawPlants(ctx, this.plants.sand);
     if (this.festive) this.festive.drawTree(ctx, this);
+    this.sign.draw(ctx, this);
     this.drawLayer(ctx, this.layers.sand);
     this.drawPlants(ctx, this.plants.fold);
     this.drawLayer(ctx, this.layers.fold);

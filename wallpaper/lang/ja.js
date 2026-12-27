@@ -59,6 +59,24 @@ ProcessPond.language({
   "Custom colours": "カスタムカラー",
   "Water colour": "水の色",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "海底",
+  "Sign on the seabed": "海底の看板",
+  "Countdown in December, then the day of the year": "12月はカウントダウン、その後は今年の何日目か",
+  "Time left in the year": "今年の残り時間",
+  "Day of the year": "今年の何日目か",
+  "Processor and memory": "プロセッサとメモリ",
+  "Own text": "自由なテキスト",
+  "Off": "オフ",
+  "Look of the sign": "看板の見た目",
+  "One leg": "1本脚",
+  "Two legs": "2本脚",
+  "Hanging": "吊り下げ",
+  "Own text on the sign": "看板の自由なテキスト",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n で改行、最大3行。{time} や {cpu} のような語はデータを表示します。一覧は README にあります",
+  "to the end of the year": "今年の終わりまで",
+  "day of the year": "今年の日数",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "クリスマスの飾り付け",
   "The season is from 1 December to 6 January": "シーズンは 12 月 1 日から 1 月 6 日まで",

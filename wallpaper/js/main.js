@@ -9,6 +9,9 @@
  *   ?data=fake  fake data only (default: the helper, fake data while it is not running)
  *   ?seed=42   repeatable fake data
  *   ?hour=21.5 pretend it is this hour (day and night)
+ *   ?date=2026-12-31T23:58  what the sign on the seabed takes for today; the clock runs on from there
+ *   ?sign=day  what the sign shows: auto, left, day, load, text or off, see core/sign.js
+ *   ?look=two  the look of the sign: one, two or hanging
  *   ?theme=deep  reef, deep, lake, lagoon or custom
  *   ?christmas=on  Christmas decorations: on, off or auto (in the season)
  *   ?lang=de   language, one of the files in lang/ (default: the browser's)
@@ -34,6 +37,9 @@
     schoolBelow: 20,  // MB; smaller background programs swim in schools, 0 = none do
     murkyWater: true, // when memory runs out
     music: false,
+    sign: ['left', 'day', 'load', 'text', 'off'].includes(params.get('sign')) ? params.get('sign') : 'auto', // the sign on the seabed
+    signLook: ['two', 'hanging'].includes(params.get('look')) ? params.get('look') : 'one',
+    signText: '',     // the user's own words for it
     songFish: true,   // a fish shows the title of each new song; only together with `music`
     dayNight: true,
     christmas: ['on', 'off'].includes(params.get('christmas')) ? params.get('christmas') : 'auto', // 'auto' = in the season
@@ -171,6 +177,17 @@
   }
   function hideSong() { if (!settings.music || !settings.songFish) aquarium.dismiss(); }
 
+  // ------------------------------------------------------------------ the sign on the seabed
+  const pretend = Date.parse(params.get('date') || ''), startedAt = Date.now();
+  let gpuLoad; // not known until it is reported
+  let signAt = 0, loadAt = -1e9, shownLoad = {};
+  function updateSign(now) {
+    signAt = now;
+    if (now - loadAt > 4000) { loadAt = now; shownLoad = { cpu: aquarium.world.cpu, mem: memory, gpu: gpuLoad, net: lastSnap && lastSnap.net, programs: lastSnap && lastSnap.processes.filter((p) => PP.species.classify(p) !== 'system') }; } // calmer than the readings
+    const date = new Date(isNaN(pretend) ? Date.now() : pretend + Date.now() - startedAt);
+    aquarium.setSign(PP.signText(settings.sign, Object.assign({ date, song, text: settings.signText }, shownLoad)), settings.signLook);
+  }
+
   // ------------------------------------------------------------------ loop
   const loop = PP.createLoop(tick, settings.fps);
 
@@ -181,6 +198,7 @@
       greetIn = GREET_EVERY;
       aquarium.announce({ title: t(PP.festive.greeting(new Date())) });
     }
+    if (now - signAt > 1000) updateSign(now);
     aquarium.frame(dt);
     if (pointer.inside && now - pointer.lastHit > 200) updateHover(now);
   }
@@ -292,6 +310,7 @@
         if (!PP.mood.THEMES[value]) settings.theme = 'reef';
         aquarium.setOptions({ mood: currentMood(), colors: kindColors() }); tipFor = null; break;
       case 'waterColor': case 'dayNight': case 'christmas': aquarium.setOptions({ mood: currentMood() }); break;
+      case 'sign': case 'signLook': case 'signText': updateSign(performance.now()); break;
       case 'gameColor': case 'appColor': case 'systemColor':
       case 'gameColor2': case 'appColor2': case 'systemColor2':
       case 'backgroundColor': case 'backgroundColor2':
@@ -315,7 +334,7 @@
       livelyCpuAt = performance.now();
       aquarium.setCpu(s.cpu);
     }
-    if (typeof s.gpu === 'number') aquarium.setGpu(s.gpu);
+    if (typeof s.gpu === 'number') { gpuLoad = s.gpu; aquarium.setGpu(s.gpu); }
     if (performance.now() - helperAt > 6000) { // the helper knows these better: Lively watches one network card
       if (typeof s.mem === 'number') setMemory(s.mem);
       aquarium.setDownload(s.net);
@@ -327,6 +346,7 @@
   aquarium.ready().then(() => {
     fit();
     ready = true;
+    updateSign(performance.now());
     updateRunning();
   });
 })(window.ProcessPond = window.ProcessPond || {});
