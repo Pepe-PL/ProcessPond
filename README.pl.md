@@ -11,7 +11,7 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 ![macOS 14.2 lub nowszy](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
-### [⬇ Pobierz ProcessPond.exe](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe)
+### [⬇ Pobierz na Windowsa](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Pobierz na macOS](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip)
 
 Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
 
@@ -150,11 +150,11 @@ Ustawienia są w Lively: kliknij tapetę prawym przyciskiem i wybierz **Customis
 
 ### macOS
 
-Potrzebujesz macOS 14.2 lub nowszego, na Macu z Apple silicon albo Intelem. Jedna aplikacja robi wszystko: bez Lively i bez pomocnika. Na razie trzeba ją zbudować samodzielnie, co trwa około minuty:
+Potrzebujesz macOS 14.2 lub nowszego, na Macu z Apple silicon albo Intelem. Jedna aplikacja robi wszystko: bez Lively i bez pomocnika.
 
-1. Zainstaluj narzędzia Apple, jeśli ich nie masz: `xcode-select --install`.
-2. W folderze projektu uruchom `tools/build-macos.sh`.
-3. Przenieś `dist/ProcessPond.app` do Aplikacji i otwórz. Na pytanie o uruchamianie przy logowaniu odpowiedz **Tak**.
+1. Pobierz [`ProcessPond-macOS.zip`](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip) i rozpakuj.
+2. Przenieś `ProcessPond.app` do Aplikacji i otwórz. macOS zablokuje pierwsze uruchomienie: otwórz *Ustawienia systemowe → Prywatność i ochrona* i wybierz **Otwórz mimo to**.
+3. Na pytanie o uruchamianie przy logowaniu odpowiedz **Tak**.
 
 Ustawienia, wstrzymanie i zakończenie są pod ikoną ryby na pasku menu. Co na Macu jest inne:
 
@@ -165,7 +165,7 @@ Ustawienia, wstrzymanie i zakończenie są pod ikoną ryby na pasku menu. Co na 
 - Tapeta zatrzymuje się, gdy okna zasłaniają cały pulpit.
 
 > [!NOTE]
-> Aplikacja nie jest poświadczona przez Apple. Jeśli masz ją od kogoś innego, macOS zablokuje pierwsze uruchomienie: otwórz *Ustawienia systemowe → Prywatność i ochrona* i wybierz **Otwórz mimo to**.
+> macOS blokuje pierwsze uruchomienie, bo aplikacja nie jest poświadczona przez Apple. Jeśli wolisz, [zbuduj ją samodzielnie](docs/development.pl.md#budowanie).
 
 ## Kto jest kim
 
