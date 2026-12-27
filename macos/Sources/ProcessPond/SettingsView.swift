@@ -6,6 +6,7 @@ struct SettingsView: View {
 
     private static let sections: [(title: String, ids: [String])] = [
         (T("Obraz", "Picture"), ["theme", "christmas", "dayNight", "murkyWater", "fps", "renderScale"]),
+        (T("Tablica na dnie", "Sign on the seabed"), ["sign", "signLook", "signText"]),
         (T("Ryby", "Fish"), ["maxFish", "schoolBelow", "showTooltips", "showPlankton"]),
         (T("Gry", "Games"), ["extraGames", "notGames"]),
         (T("Muzyka", "Music"), ["music", "songFish"]),
@@ -14,6 +15,7 @@ struct SettingsView: View {
     private static let colors = ["waterColor", "gameColor", "gameColor2", "appColor", "appColor2",
                                  "backgroundColor", "backgroundColor2", "systemColor", "systemColor2"]
     private static let customTheme = 4.0 // the last item of "theme"
+    private static let ownText = 4.0     // "Own text" in "sign"
 
     var body: some View {
         Form {
@@ -89,6 +91,7 @@ struct SettingsView: View {
                 Text(p.title)
                 TextField(p.title, text: Binding(get: { text(p) }, set: { settings.set(p, to: .text($0)) })).labelsHidden().textFieldStyle(.roundedBorder)
             }
+            .disabled(p.id == "signText" && property("sign").map { settings.value(of: $0) != .number(Self.ownText) } ?? false)
         case .color:
             ColorPicker(p.title, selection: Binding(get: { Color(hex: text(p)) }, set: { settings.set(p, to: .text($0.hex)) }), supportsOpacity: false)
                 .disabled(Self.colors.contains(p.id) && !isCustom)

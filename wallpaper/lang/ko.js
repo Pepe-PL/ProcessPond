@@ -60,6 +60,24 @@ ProcessPond.language({
   "Custom colours": "사용자 지정 색",
   "Water colour": "물 색",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "바다 바닥",
+  "Sign on the seabed": "바닥의 표지판",
+  "Countdown in December, then the day of the year": "12월에는 카운트다운, 이후에는 올해의 날짜 수",
+  "Time left in the year": "올해 남은 시간",
+  "Day of the year": "올해의 몇 번째 날",
+  "Processor and memory": "프로세서와 메모리",
+  "Own text": "직접 쓴 문구",
+  "Off": "끄기",
+  "Look of the sign": "표지판 모양",
+  "One leg": "다리 하나",
+  "Two legs": "다리 둘",
+  "Hanging": "매달린 형태",
+  "Own text on the sign": "표지판에 직접 쓸 문구",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n은 새 줄을 시작하며 최대 3줄입니다. {time}, {cpu} 같은 단어는 데이터를 보여 주며 전체 목록은 README에 있습니다",
+  "to the end of the year": "올해가 끝날 때까지",
+  "day of the year": "올해의 몇 번째 날",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "크리스마스 장식",
   "The season is from 1 December to 6 January": "시즌은 12월 1일부터 1월 6일까지입니다",

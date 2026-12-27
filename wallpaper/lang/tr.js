@@ -60,6 +60,24 @@ ProcessPond.language({
   "Custom colours": "Özel renkler",
   "Water colour": "Su rengi",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "Deniz dibi",
+  "Sign on the seabed": "Deniz dibindeki tabela",
+  "Countdown in December, then the day of the year": "Aralıkta geri sayım, sonra yılın günü",
+  "Time left in the year": "Yıl sonuna kalan süre",
+  "Day of the year": "Yılın günü",
+  "Processor and memory": "İşlemci ve bellek",
+  "Own text": "Kendi metnin",
+  "Off": "Kapalı",
+  "Look of the sign": "Tabelanın görünümü",
+  "One leg": "Tek ayaklı",
+  "Two legs": "İki ayaklı",
+  "Hanging": "Asılı",
+  "Own text on the sign": "Tabeladaki kendi metnin",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n yeni satır başlatır, en fazla 3; {time} ve {cpu} gibi sözcükler veri gösterir, tam liste README dosyasında",
+  "to the end of the year": "yıl sonuna kadar",
+  "day of the year": "yılın günü",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "Noel süslemeleri",
   "The season is from 1 December to 6 January": "Sezon 1 Aralık – 6 Ocak arasıdır",

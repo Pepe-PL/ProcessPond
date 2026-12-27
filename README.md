@@ -88,6 +88,7 @@ From 1 December to 6 January the pond dresses up by itself: fish wear **Santa ha
 - The water turns murky when memory runs out
 - Windows processes glow as plankton
 - A reef, swaying plants, dunes, misty hills and light rays
+- A wooden sign on the seabed: in December it counts down the days and hours to the end of the year, then it shows the day of the year (361/365). It can also show the processor and memory or your own text, or be turned off. Three looks: on one leg, on two legs, or hanging and swinging with the current and the music
 
 **🌗 Light and looks**
 - Day, evening, night and morning by your clock
@@ -204,6 +205,35 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 <div align="center">
 <img src="docs/images/settings-en.jpg" width="380" alt="The settings window">
 </div>
+
+### Your own text on the sign
+
+In **Settings** choose **Own text** for the sign on the seabed and write what you like. `/n` starts a new line (at most three), and words in braces show live data:
+
+```
+{time}/nCPU {cpu}/nRAM {ram}
+```
+
+| Write | The sign shows | Example |
+|---|---|---|
+| `{time}` | the time | 19:10 |
+| `{date}` | the date | December 27 |
+| `{weekday}` | the day of the week | Sunday |
+| `{year}` | the year | 2026 |
+| `{day}` | the number of the day in the year | 361 |
+| `{days}` | how many days the year has | 365 |
+| `{left}` | the time to the end of the year | 4 days 4 hours |
+| `{cpu}` | processor load | 23% |
+| `{ram}` | memory in use (on a Mac: memory pressure) | 61% |
+| `{gpu}` | graphics card load | 12% |
+| `{download}` | download speed | 1.4 MB/s |
+| `{programs}` | how many programs are running, without parts of the system | 42 |
+| `{biggest}` | the program that uses the most memory | Google Chrome |
+| `{busiest}` | the program that uses the processor the most | Blender |
+| `{song}` | the title of the song that plays | Under the Sea |
+| `{artist}` | its artist | Samuel E. Wright |
+
+Dates and times are written in your language. Data that are not known now are shown as –, and a word that is not on the list stays as you wrote it. Long lines get smaller letters, so short ones are easier to read. The song comes from the Windows media controls and needs the music option turned on; on a Mac it comes from Music and Spotify.
 
 ## FAQ
 

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="232" viewBox="0 0 256 232">
+  <!-- The sign on the seabed, drawn for Process Pond in the flat two-tone style of the Kenney fish.
+       js/core/sign.js writes on the boards: keep x 24..232, y 28..110 free. -->
+  <!-- post -->
+  <path fill="#9a6236" d="M112 12Q112 4 120 3L135 1Q143 1 143 9V232H112Z"/>
+  <path fill="#7d4c28" d="M131 2L135 1Q143 1 143 9V232H131Z"/>
+  <path fill="#5f381d" d="M112 126H143V140L112 136Z"/>
+  <!-- lower board -->
+  <path fill="#b87a42" d="M17 73L238 70Q245 70 244 77L247 92L241 101L245 120Q246 128 238 128L20 131Q12 131 13 123L10 108L16 97L11 81Q10 73 17 73Z"/>
+  <path fill="#d9a160" d="M17 73L238 70Q245 70 244 77L247 92L241 101L243 112Q244 119 236 119L19 122Q12 122 12 116L10 108L16 97L11 81Q10 73 17 73Z"/>
+  <!-- upper board -->
+  <path fill="#b87a42" d="M14 21L240 17Q248 17 248 25L245 41L250 52L247 68Q246 75 239 75L16 78Q8 78 8 70L11 55L5 44L7 28Q8 21 14 21Z"/>
+  <path fill="#e3ae6c" d="M14 21L240 17Q248 17 248 25L245 41L250 52L248 60Q247 67 239 67L17 70Q9 70 10 62L11 55L5 44L7 28Q8 21 14 21Z"/>
+  <!-- grain, only at the ends -->
+  <path fill="none" stroke="#c98f52" stroke-width="3" stroke-linecap="round" d="M20 34H34M18 58H28M224 30H238M228 56H240M20 88H30M22 112H36M226 84H237M222 108H236"/>
+  <!-- nails -->
+  <g fill="#6d7d88"><circle cx="121" cy="24.500" r="3.600"/><circle cx="134" cy="24.500" r="3.600"/><circle cx="121" cy="115" r="3.600"/><circle cx="134" cy="115" r="3.600"/></g>
+  <g fill="#b4c3cc"><circle cx="120" cy="23.500" r="1.700"/><circle cx="133" cy="23.500" r="1.700"/><circle cx="120" cy="114" r="1.700"/><circle cx="133" cy="114" r="1.700"/></g>
+  <!-- seaweed that has settled on it -->
+  <path fill="#2fae74" d="M206 131Q202 146 209 154Q214 143 213 130ZM219 130Q217 140 223 147Q227 139 226 129Z"/>
+  <path fill="#23905e" d="M197 131L232 129Q231 122 224 124Q219 117 212 123Q203 119 197 131Z"/>
+  <path fill="#2fae74" d="M112 176Q100 170 102 156Q113 160 115 172ZM143 196Q156 190 155 176Q143 180 141 192Z"/>
+</svg>

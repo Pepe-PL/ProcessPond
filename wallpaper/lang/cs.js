@@ -60,6 +60,24 @@ ProcessPond.language({
   "Custom colours": "Vlastní barvy",
   "Water colour": "Barva vody",
 
+  // The sign on the seabed; the last two are written on it, under "4 days 5 hours" and "361/365"
+  "Seabed": "Dno",
+  "Sign on the seabed": "Cedule na dně",
+  "Countdown in December, then the day of the year": "V prosinci odpočítávání, pak den v roce",
+  "Time left in the year": "Čas do konce roku",
+  "Day of the year": "Den v roce",
+  "Processor and memory": "Procesor a paměť",
+  "Own text": "Vlastní text",
+  "Off": "Vypnuto",
+  "Look of the sign": "Vzhled cedule",
+  "One leg": "Jedna noha",
+  "Two legs": "Dvě nohy",
+  "Hanging": "Závěsná",
+  "Own text on the sign": "Vlastní text na ceduli",
+  "/n starts a new line, at most 3; words like {time} and {cpu} show data, the full list is in the README": "/n začne nový řádek, nejvýše 3; slova jako {time} a {cpu} ukazují údaje, celý seznam je v README",
+  "to the end of the year": "do konce roku",
+  "day of the year": "den v roce",
+
   // Christmas; a fish carries the wishes on a banner
   "Christmas decorations": "Vánoční výzdoba",
   "The season is from 1 December to 6 January": "Sezóna trvá od 1. prosince do 6. ledna",

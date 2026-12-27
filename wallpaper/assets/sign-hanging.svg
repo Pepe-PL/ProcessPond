@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="222" viewBox="0 0 260 222">
+  <!-- The post and the beam of the hanging sign; its board is in sign-hanging-board.svg, because it swings. -->
+  <path fill="#9a6236" d="M14 11Q14 4 21 3L32 1Q39 1 39 8V222H14Z"/>
+  <path fill="#7d4c28" d="M29 2L32 1Q39 1 39 8V222H29Z"/>
+  <path fill="#7d4c28" d="M36 50L60 32H72L36 62Z"/>
+  <path fill="#9a6236" d="M10 16H250Q257 16 257 23V29Q257 36 250 36H10Q3 36 3 29V23Q3 16 10 16Z"/>
+  <path fill="#7d4c28" d="M3 29H257Q257 36 250 36H10Q3 36 3 29Z"/>
+  <circle cx="26" cy="25" r="3.600" fill="#6d7d88"/><circle cx="25" cy="24" r="1.700" fill="#b4c3cc"/>
+  <path fill="#2fae74" d="M14 168Q2 162 4 148Q15 152 17 164ZM39 188Q52 182 51 168Q39 172 37 184Z"/>
+</svg>
