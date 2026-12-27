@@ -32,7 +32,7 @@ This creates `ProcessPond.app` (Apple silicon and Intel) and `ProcessPond-macOS.
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).
 
-URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?christmas=on` (`on`, `off`, `auto`), `?hats=off`, `?labels=off` (no names on the biggest fish), `?lang=de` (a file in `wallpaper/lang`).
+URL parameters: `?data=fake`, `?fps=30`, `?scale=0.75`, `?seed=42`, `?hour=21.5` (time of day), `?theme=deep` (`reef`, `deep`, `lake`, `lagoon`, `custom`), `?christmas=on` (`on`, `off`, `auto`), `?hats=off`, `?labels=off` (no names on the biggest fish), `?sign=day` (`auto`, `left`, `day`, `load`, `text`, `off`), `?look=two` (`one`, `two`, `hanging`), `?date=2026-12-31T23:58` (today's date for the sign), `?lang=de` (a file in `wallpaper/lang`).
 Or start the local server (Node 18+, no dependencies):
 
 ```powershell

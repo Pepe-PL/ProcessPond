@@ -5,9 +5,9 @@ struct SettingsView: View {
     @ObservedObject var settings: Settings
 
     private static let sections: [(title: String, ids: [String])] = [
-        (T("Obraz", "Picture"), ["theme", "christmas", "dayNight", "murkyWater", "fps", "renderScale"]),
+        (T("Obraz", "Picture"), ["theme", "christmas", "hats", "dayNight", "murkyWater", "fps", "renderScale"]),
         (T("Tablica na dnie", "Sign on the seabed"), ["sign", "signLook", "signText"]),
-        (T("Ryby", "Fish"), ["maxFish", "schoolBelow", "showTooltips", "showPlankton"]),
+        (T("Ryby", "Fish"), ["fishLabels", "labelCount", "labelAbove", "maxFish", "schoolBelow", "showTooltips", "showPlankton"]),
         (T("Gry", "Games"), ["extraGames", "notGames"]),
         (T("Muzyka", "Music"), ["music", "songFish"]),
         (T("Własne kolory", "Custom colours"), colors),

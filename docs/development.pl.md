@@ -45,6 +45,9 @@ Przydatne parametry adresu:
 | `?christmas=on` | świąteczny wystrój: `on`, `off` lub `auto` (w sezonie) |
 | `?hats=off` | bez czapek i poroży w świątecznym wystroju |
 | `?labels=off` | bez podpisów na największych rybach |
+| `?sign=day` | co pokazuje tablica na dnie: `auto`, `left`, `day`, `load`, `text` albo `off` |
+| `?look=two` | wygląd tablicy: `one`, `two` albo `hanging` |
+| `?date=2026-12-31T23:58` | data i godzina, którą tablica uznaje za bieżącą |
 | `?lang=de` | język, jeden z plików w `wallpaper/lang` (domyślnie z przeglądarki) |
 
 Przy dwukliku dopisz parametry ręcznie w pasku adresu, np. `…/wallpaper/index.html?fps=15`.

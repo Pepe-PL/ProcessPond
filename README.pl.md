@@ -11,7 +11,7 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 ![macOS 14.2 lub nowszy](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
-### [⬇ Pobierz na Windowsa](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Pobierz na macOS](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip)
+### [⬇ Pobierz na Windowsa](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Pobierz na macOS](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip)
 
 Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
 
@@ -153,7 +153,7 @@ Ustawienia są w Lively: kliknij tapetę prawym przyciskiem i wybierz **Customis
 
 Potrzebujesz macOS 14.2 lub nowszego, na Macu z Apple silicon albo Intelem. Jedna aplikacja robi wszystko: bez Lively i bez pomocnika.
 
-1. Pobierz [`ProcessPond-macOS.zip`](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip) i rozpakuj.
+1. Pobierz [`ProcessPond-macOS.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip) i rozpakuj.
 2. Przenieś `ProcessPond.app` do Aplikacji i otwórz. macOS zablokuje pierwsze uruchomienie: otwórz *Ustawienia systemowe → Prywatność i ochrona* i wybierz **Otwórz mimo to**.
 3. Na pytanie o uruchamianie przy logowaniu odpowiedz **Tak**.
 
@@ -207,6 +207,10 @@ Piąty motyw, **Własne kolory**, pozwala wybrać kolor wody i każdego rodzaju 
 </div>
 
 ### Własny tekst na tablicy
+
+<div align="center">
+<img src="docs/images/sign.jpg" width="800" alt="Trzy wyglądy drewnianej tablicy: na jednej nodze z odliczaniem, na dwóch nogach z procesorem i pamięcią oraz wisząca z własnym tekstem">
+</div>
 
 W **Ustawieniach** wybierz dla tablicy na dnie **Własny tekst** i wpisz, co chcesz. `/n` zaczyna nową linijkę (najwyżej trzy), a słowa w klamrach pokazują aktualne dane:
 
@@ -271,6 +275,8 @@ Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPo
 ## Autorzy i licencja
 
 Autor: **Patryk Powirski**, © 2026. Licencja: [GPL-3.0](LICENSE).
+
+Wersja na macOS, łączenie monitorów, taniec do melodii i tablica na dnie to dzieło [**Szpieg0**](https://github.com/Szpieg0). Dziękuję! 💙
 
 - ✅ Używaj, zmieniaj i udostępniaj, w domu i w pracy.
 - ✅ Do każdej kopii i przeróbki dołącz nazwisko autora i adres tego projektu ([NOTICE](NOTICE)).

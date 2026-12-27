@@ -17,17 +17,18 @@
 
   const GROUPS = [
     [t('Look'), ['theme', 'waterColor', 'gameColor', 'appColor', 'backgroundColor', 'systemColor', 'christmas', 'hats', 'dayNight', 'murkyWater']],
+    [t('Seabed'), ['sign', 'signLook', 'signText']],
     [t('Fish'), ['fishLabels', 'labelCount', 'labelAbove', 'showTooltips', 'showPlankton', 'maxFish', 'schoolBelow', 'extraGames', 'notGames']],
     [t('Music'), ['music', 'songFish']],
     [t('Performance'), ['fps', 'renderScale']],
-    [t('Seabed'), ['sign', 'signLook', 'signText']],
   ];
   const SKIP = ['useLivelyCpu'];                  // only makes sense in Lively
   const NO_HINT = ['theme', 'songFish', 'hats'];  // the window shows this by itself
+  const LONG_LIST = ['sign'];                     // its choices need the whole width of the window
   const CUSTOM = 4;                               // index of "Custom colours" in the theme list
   const NEVER = 2;                                // index of "Never" in the list of Christmas decorations
   const SECOND = /^(\w+Color)2$/;                 // appColor2 stands next to appColor
-  const OWN_TEXT = 4;                             // index of "Own text" in the list of the sign
+  const OWN_TEXT = 4, NO_SIGN = 5;                // index of "Own text" and "Off" in the list of the sign
   let described = null, values = {};
 
   /** "Max fish (up to 150)" -> ["Max fish", "Up to 150"], both translated. */
@@ -65,7 +66,7 @@
     if (hint && !NO_HINT.includes(name)) text.append(el('small', {}, hint));
     const r = el('label', { className: 'row' }, text, input);
     r.dataset.name = name;
-    if (input.type === 'text') r.classList.add('wide');
+    if (input.type === 'text' || LONG_LIST.includes(name)) r.classList.add('wide');
     return r;
   }
 
@@ -120,6 +121,7 @@
   /** Options that have no effect right now are hidden or dimmed. */
   function update() {
     for (const r of main.querySelectorAll('.row')) {
+      if (r.dataset.name === 'signLook') r.classList.toggle('off', values.sign === NO_SIGN);
       if (r.dataset.name === 'signText') r.hidden = values.sign !== OWN_TEXT;
       if (/Color$/.test(r.dataset.name)) r.hidden = values.theme !== CUSTOM;
       if (r.dataset.name === 'songFish') r.classList.toggle('off', !values.music);

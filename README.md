@@ -11,7 +11,7 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 ![macOS 14.2 or newer](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
-### [⬇ Download for Windows](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Download for macOS](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip)
+### [⬇ Download for Windows](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Download for macOS](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip)
 
 One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
@@ -153,7 +153,7 @@ The settings are in Lively: right-click the wallpaper and choose **Customise**. 
 
 You need macOS 14.2 or newer, on Apple silicon or Intel. One app does everything: no Lively and no helper.
 
-1. Download [`ProcessPond-macOS.zip`](https://github.com/Pepe-PL/ProcessPond/releases/download/macos-v1.0.0/ProcessPond-macOS.zip) and unpack it.
+1. Download [`ProcessPond-macOS.zip`](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip) and unpack it.
 2. Move `ProcessPond.app` to Applications and open it. macOS blocks the first start: open *System Settings → Privacy & Security* and choose **Open Anyway**.
 3. Answer **Yes** when it asks about starting at login.
 
@@ -207,6 +207,10 @@ The fifth theme, **Custom colours**, lets you pick the water and the colours of 
 </div>
 
 ### Your own text on the sign
+
+<div align="center">
+<img src="docs/images/sign.jpg" width="800" alt="Three looks of the wooden sign: on one leg with a countdown, on two legs with the processor and memory, and hanging with the user's own text">
+</div>
 
 In **Settings** choose **Own text** for the sign on the seabed and write what you like. `/n` starts a new line (at most three), and words in braces show live data:
 
@@ -271,6 +275,8 @@ Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessP
 ## Credits and license
 
 Created by **Patryk Powirski**, © 2026. License: [GPL-3.0](LICENSE).
+
+The macOS version, joined monitors, dancing to melodies and the sign on the seabed were added by [**Szpieg0**](https://github.com/Szpieg0). Thank you! 💙
 
 - ✅ Use it, change it and share it, at home and at work.
 - ✅ Keep the author's name and the address of this project with every copy and every modified version ([NOTICE](NOTICE)).
