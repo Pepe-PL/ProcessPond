@@ -276,7 +276,7 @@ Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPo
 
 Autor: **Patryk Powirski**, © 2026. Licencja: [GPL-3.0](LICENSE).
 
-Wersja na macOS, łączenie monitorów, taniec do melodii i tablica na dnie to dzieło [**Szpieg0**](https://github.com/Szpieg0). Dziękuję! 💙
+Wersja na macOS, łączenie monitorów i tablica na dnie to dzieło [**Szpieg0**](https://github.com/Szpieg0). Dziękuję! 💙
 
 - ✅ Używaj, zmieniaj i udostępniaj, w domu i w pracy.
 - ✅ Do każdej kopii i przeróbki dołącz nazwisko autora i adres tego projektu ([NOTICE](NOTICE)).

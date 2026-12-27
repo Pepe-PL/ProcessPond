@@ -276,7 +276,7 @@ Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessP
 
 Created by **Patryk Powirski**, © 2026. License: [GPL-3.0](LICENSE).
 
-The macOS version, joined monitors, dancing to melodies and the sign on the seabed were added by [**Szpieg0**](https://github.com/Szpieg0). Thank you! 💙
+The macOS version, joined monitors and the sign on the seabed were added by [**Szpieg0**](https://github.com/Szpieg0). Thank you! 💙
 
 - ✅ Use it, change it and share it, at home and at work.
 - ✅ Keep the author's name and the address of this project with every copy and every modified version ([NOTICE](NOTICE)).
