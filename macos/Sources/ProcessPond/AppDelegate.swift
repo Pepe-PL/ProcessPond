@@ -183,8 +183,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             window.center()
             settingsWindow = window
         }
+        let opening = settingsWindow?.isVisible == false
         NSApp.activate(ignoringOtherApps: true)
         settingsWindow?.makeKeyAndOrderFront(nil)
+        // macOS puts the cursor in the first text field and selects all of it, so any key would erase the
+        // text of the sign. SwiftUI does that a moment after the window appears.
+        if opening { DispatchQueue.main.async { [self] in settingsWindow?.makeFirstResponder(nil) } }
     }
 
     // MARK: - Start at login
