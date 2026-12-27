@@ -44,13 +44,13 @@ enum Displays: Hashable {
         let row = zip(screens, screens.dropFirst()).allSatisfy { $0.frame.maxX <= $1.frame.minX + 1 }
         let sides: [String]
         switch screens.count {
-        case 2 where row: sides = [T("Lewy ekran", "Left display"), T("Prawy ekran", "Right display")]
-        case 3 where row: sides = [T("Lewy ekran", "Left display"), T("Środkowy ekran", "Middle display"), T("Prawy ekran", "Right display")]
-        default: sides = screens.enumerated().map { T("Ekran", "Display") + " \($0 + 1) (\($1.localizedName))" }
+        case 2 where row: sides = [T("Left display"), T("Right display")]
+        case 3 where row: sides = [T("Left display"), T("Middle display"), T("Right display")]
+        default: sides = screens.enumerated().map { T("Monitor") + " \($0 + 1) (\($1.localizedName))" }
         }
         return sides.enumerated().map { (.one($0), $1) } + [
-            (.joined, screens.count == 2 ? T("Oba ekrany połączone", "Both displays joined") : T("Wszystkie ekrany połączone", "All displays joined")),
-            (.each, T("Osobne akwarium na każdym", "A separate aquarium on each")),
+            (.joined, T("All monitors joined")),
+            (.each, T("A separate aquarium on each")),
         ]
     }
 

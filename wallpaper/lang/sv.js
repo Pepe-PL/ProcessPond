@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licens: GPL-3.0, utan garanti.",
   "Licenses": "Licenser",
 
+  // Only in the macOS app
+  "Start at login": "Starta vid inloggning",
+  "Same as macOS": "Samma som macOS",
+  "Left display": "Vänster bildskärm",
+  "Middle display": "Mittersta bildskärmen",
+  "Right display": "Höger bildskärm",
+  "A separate aquarium on each": "Ett eget akvarium på varje",
+  "About ProcessPond": "Om ProcessPond",
+  "Paused": "Pausat",
+  "Resting while windows cover it": "Vilar eftersom fönster täcker det",
+  "Starting…": "Startar…",
+  "Programs: {programs} · processes: {processes}": "Program: {programs} · processer: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Akvariet är redan igång. Leta efter fiskikonen i menyraden.",
+  "The aquarium is running": "Akvariet är igång",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Fiskikonen finns i menyraden. Starta vid inloggning?",
+  "Yes": "Ja",
+  "No": "Nej",
+  "Cannot hear the system sound (error {status})": "Systemljudet hörs inte (fel {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS ber om tillåtelse att spela in systemljudet. Appen mäter bara volymen och sparar ingenting. Låttitlarna kommer från Musik och Spotify. Omslaget kommer bara från Musik, och även det frågar macOS om.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Fiskarna simmar från en bildskärm till nästa. Ordningen ställs in i Systeminställningar, under Skärmar.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – hjälpprogram för bakgrunden",
   "Connected to the wallpaper": "Ansluten till bakgrunden",

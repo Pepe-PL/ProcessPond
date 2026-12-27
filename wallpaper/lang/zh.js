@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "许可证: GPL-3.0，不提供任何担保。",
   "Licenses": "许可证",
 
+  // Only in the macOS app
+  "Start at login": "登录时启动",
+  "Same as macOS": "与 macOS 相同",
+  "Left display": "左侧显示器",
+  "Middle display": "中间显示器",
+  "Right display": "右侧显示器",
+  "A separate aquarium on each": "每个显示器一个独立的水族箱",
+  "About ProcessPond": "关于 ProcessPond",
+  "Paused": "已暂停",
+  "Resting while windows cover it": "被窗口遮挡，正在休息",
+  "Starting…": "正在启动…",
+  "Programs: {programs} · processes: {processes}": "程序：{programs} · 进程：{processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "水族箱已在运行。请在菜单栏中查找小鱼图标。",
+  "The aquarium is running": "水族箱正在运行",
+  "Its fish icon is in the menu bar. Start it when you log in?": "小鱼图标在菜单栏中。要在登录时启动吗？",
+  "Yes": "是",
+  "No": "否",
+  "Cannot hear the system sound (error {status})": "无法听到系统声音（错误 {status}）",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS 会请求录制系统声音的权限。本应用只测量音量，不保存任何内容。歌曲名称来自“音乐”和 Spotify。封面仅来自“音乐”，macOS 也会就此询问。",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "鱼会从一个显示器游到另一个显示器。显示器的顺序可在“系统设置”的“显示器”中调整。",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – 壁纸助手",
   "Connected to the wallpaper": "已连接到壁纸",

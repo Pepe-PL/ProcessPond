@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Rostliny tančí podle toho, co váš Mac hraje. Měří se jen hlasitost; zvuk se neukládá ani neodesílá.";
+NSAppleEventsUsageDescription = "Na vlajce s názvem skladby se ukáže obal z aplikace Hudba. Nic jiného se nečte.";

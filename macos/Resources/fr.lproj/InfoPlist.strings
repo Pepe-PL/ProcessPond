@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Les plantes dansent sur ce que joue votre Mac. Seul le volume est mesuré ; aucun son n’est enregistré ni envoyé.";
+NSAppleEventsUsageDescription = "La bannière du morceau montre la pochette fournie par Musique. Rien d’autre n’est lu.";

@@ -1,1 +1,2 @@
 NSAudioCaptureUsageDescription = "The plants dance to what your Mac plays. Only the loudness is measured; no sound is saved or sent.";
+NSAppleEventsUsageDescription = "The banner with the song title shows the cover from Music. Nothing else is read.";

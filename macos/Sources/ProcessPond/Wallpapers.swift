@@ -1,7 +1,7 @@
 import AppKit
 import PondCore
 
-/// Keeps the aquariums on the chosen screens and stops those that nobody can see.
+/// Keeps the aquariums on the chosen screens, or one of them in a window, and stops those that nobody can see.
 final class Wallpapers: WallpaperOwner {
     private let files: URL
     private let settings: Settings
@@ -25,12 +25,26 @@ final class Wallpapers: WallpaperOwner {
     private var checkedAt = 0.0
 
     var pausedByUser = false { didSet { updatePaused() } }
+    private var locked = false { didSet { updatePaused() } }
+
+    /// The normal window, while the aquarium is in one.
+    private(set) var window: PondWindow?
+    /// The aquarium has moved to a window or to the desktop.
+    var onMove: (() -> Void)?
+    var onSettings: (() -> Void)?
 
     init(files: URL, settings: Settings) {
         self.files = files
         self.settings = settings
-        settings.onChange = { [weak self] name, value in self?.all.forEach { $0.send(setting: name, value) } }
+        settings.onChange = { [weak self] name, value in
+            self?.all.forEach { $0.send(setting: name, value) }
+            if name == "songFish" { self?.soundWishChanged() }
+        }
         settings.onScreensChange = { [weak self] in self?.arrange() }
+        settings.onModeChange = { [weak self] in
+            guard let self else { return }
+            if let window = self.window { window.whenNotFullScreen { self.arrange() } } else { self.arrange() }
+        }
         sound.onReadings = { [weak self] readings in self?.all.forEach { $0.send(sound: readings) } }
         songs.onChange = { [weak self] track in self?.all.forEach { $0.send(track: track) } }
         pointer = Pointer { [weak self] in self?.all ?? [] }
@@ -42,6 +56,9 @@ final class Wallpapers: WallpaperOwner {
         }
         workspace.addObserver(self, selector: #selector(activated), name: NSWorkspace.didActivateApplicationNotification, object: nil)
         workspace.addObserver(self, selector: #selector(expectReveal), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        let session = DistributedNotificationCenter.default()
+        session.addObserver(self, selector: #selector(screenLocked), name: Notification.Name("com.apple.screenIsLocked"), object: nil, suspensionBehavior: .deliverImmediately)
+        session.addObserver(self, selector: #selector(screenUnlocked), name: Notification.Name("com.apple.screenIsUnlocked"), object: nil, suspensionBehavior: .deliverImmediately)
         clicks = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
             if Pointer.isOverDesktop(NSEvent.mouseLocation) { self?.expectReveal() }
         }
@@ -57,20 +74,45 @@ final class Wallpapers: WallpaperOwner {
         arrange()
     }
 
+    @objc private func screenLocked() { locked = true }
+    @objc private func screenUnlocked() { locked = false }
+
+    /// The pages start again with the new texts.
+    func languageChanged() { all.forEach { $0.reload() } }
+
     private func arrange() {
+        let wasInWindow = window != nil
         var kept: [Wallpaper] = []
-        for screens in settings.displays.groups {
-            if let old = all.first(where: { $0.panes.map(\.screen.id) == screens.map(\.id) }) {
-                old.move(to: screens)
-                kept.append(old)
-            } else {
-                kept.append(Wallpaper(screens: screens, files: files, owner: self))
+        if settings.inWindow {
+            if window != nil { return } // the screens do not matter
+            let window = PondWindow()
+            window.onFullScreen = { [weak self] in self?.all.forEach { $0.sendMode() } }
+            self.window = window
+            kept = [show([Wallpaper.Pane(window)], reusing: all.first)]
+        } else {
+            var free = all.first(where: \.inWindow)
+            window = nil
+            for screens in settings.displays.groups {
+                if let old = all.first(where: { $0.panes.map { $0.screen?.id } == screens.map { Optional($0.id) } }) {
+                    old.move(to: screens)
+                    kept.append(old)
+                } else {
+                    kept.append(show(screens.map { Wallpaper.Pane($0) }, reusing: free))
+                    free = nil
+                }
             }
         }
         let gone = all.filter { old in !kept.contains { $0 === old } }
         all = kept
         gone.forEach { $0.close() }
         updatePaused()
+        if wasInWindow != (window != nil) { onMove?() }
+    }
+
+    private func show(_ panes: [Wallpaper.Pane], reusing old: Wallpaper?) -> Wallpaper {
+        guard let old else { return Wallpaper(panes: panes, files: files, owner: self) }
+        old.move(to: panes)
+        return old
     }
 
     // MARK: - Pause
@@ -95,17 +137,22 @@ final class Wallpapers: WallpaperOwner {
     @objc private func updatePaused() {
         let now = ProcessInfo.processInfo.systemUptime
         checkedAt = now
-        let windows = all.contains(where: \.mayBeVisible) && !pausedByUser ? Self.windowsOnScreen() : (covering: [], revealed: [])
+        let resting = pausedByUser || locked
+        let windows = window == nil && all.contains(where: \.mayBeVisible) && !resting ? Self.windowsOnScreen() : (covering: [], revealed: [])
         for wallpaper in all {
             for pane in wallpaper.panes {
-                let area = Self.fromTopLeft(pane.screen.visibleFrame)
+                guard let screen = pane.screen else { // a normal window: macOS knows best
+                    if pane.mayBeVisible { pane.seenAt = now }
+                    continue
+                }
+                let area = Self.fromTopLeft(screen.visibleFrame)
                 let revealed = windows.revealed.contains { $0.contains(area) }
                 if now < revealUntil || pane.mayBeVisible
                     && (revealed || Coverage.visibleShare(of: area, under: windows.covering) >= Self.worthDrawing) {
                     pane.seenAt = now
                 }
             }
-            wallpaper.show(wallpaper.panes.map { !pausedByUser && now - $0.seenAt <= Self.patience })
+            wallpaper.show(wallpaper.panes.map { !resting && now - $0.seenAt <= Self.patience })
         }
         keepAwake(!pausedByUser)
     }
@@ -154,15 +201,26 @@ final class Wallpapers: WallpaperOwner {
     }
     func visibilityChanged(of wallpaper: Wallpaper) { updatePaused() }
     func wallpaper(_ wallpaper: Wallpaper, wantsProcesses on: Bool) { feed.set(wallpaper, wants: on) }
-    func soundWishChanged() { sound.on = all.contains(where: \.wantsSound) }
+    func soundWishChanged() {
+        sound.on = all.contains(where: \.wantsSound)
+        songs.wantsCovers = sound.on && settings.isOn("songFish")
+    }
+    func pressed(_ button: PondButton) {
+        switch button {
+        case .wallpaper: settings.inWindow = false
+        case .settings: onSettings?()
+        case .fullScreen: window?.toggleFullScreen(nil)
+        case .option(let name, let on): if ["music", "fishLabels"].contains(name) { settings.turn(name, on) }
+        }
+    }
 
     // MARK: - For the menu
 
     var status: String {
         if let problem = sound.problem { return problem }
-        if pausedByUser { return T("Wstrzymane", "Paused") }
-        if all.allSatisfy(\.paused) { return T("Odpoczywa, bo zasłaniają ją okna", "Resting while windows cover it") }
-        guard let counts = feed.counts else { return T("Uruchamianie…", "Starting…") }
-        return T("Programy: \(counts.programs) · procesy: \(counts.processes)", "Programs: \(counts.programs) · processes: \(counts.processes)")
+        if pausedByUser { return T("Paused") }
+        if all.allSatisfy(\.paused) { return T("Resting while windows cover it") }
+        guard let counts = feed.counts else { return T("Starting…") }
+        return T("Programs: {programs} · processes: {processes}", ["programs": counts.programs, "processes": counts.processes])
     }
 }

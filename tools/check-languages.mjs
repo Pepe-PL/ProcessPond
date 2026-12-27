@@ -25,7 +25,7 @@ function usedTexts() {
   const used = new Set();
   const walk = (folder, ending) => fs.readdirSync(path.join(ROOT, folder), { recursive: true })
     .filter((f) => f.endsWith(ending)).map((f) => fs.readFileSync(path.join(ROOT, folder, f), 'utf8'));
-  for (const code of [...walk('app/src', '.cs'), ...walk('helper/src', '.cs')])
+  for (const code of [...walk('app/src', '.cs'), ...walk('helper/src', '.cs'), ...walk('macos/Sources', '.swift')])
     for (const [, text] of code.replace(/^\s*\/\/.*$/gm, '').matchAll(/\bT\(("(?:[^"\\]|\\.)*")/g)) used.add(JSON.parse(text));
   for (const code of [...walk('wallpaper/js', '.js'), ...walk('app/page', '.js')])
     for (const [, text] of code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\bt\('((?:[^'\\]|\\.)*)'/g)) used.add(text.replace(/\\(.)/g, '$1'));

@@ -45,7 +45,7 @@ final class SystemSound {
 
     private func failed(_ status: OSStatus) {
         guard on else { return }
-        problem = T("Nie słychać dźwięku systemu (błąd \(status))", "Cannot hear the system sound (error \(status))")
+        problem = T("Cannot hear the system sound (error {status})", status)
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.on else { return }
             self.problem = nil

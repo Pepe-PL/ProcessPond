@@ -28,7 +28,6 @@
   PP.host = null;
   if (params.get('host') !== 'app' || !view) return;
 
-  const t = PP.t;
   const post = (type, extra) => view.postMessage(Object.assign({ type }, extra));
 
   let onSnapshot = null, onReading = null;
@@ -51,46 +50,7 @@
     },
   };
 
-  // ------------------------------------------------------------------ buttons, only in a window
-  const bar = document.createElement('div');
-  bar.id = 'toolbar';
-  bar.hidden = true;
-  function button(type, text) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = text;
-    b.onclick = () => { b.blur(); post(type); };
-    bar.append(b);
-    return b;
-  }
-  button('wallpaper', t('Set as wallpaper'));
-  button('settings', t('Settings'));
-  const toggles = {}; // by the name of their option
-  function toggle(name, text, title) {
-    const b = toggles[name] = button('option', text);
-    b.title = title;
-    b.onclick = () => { b.blur(); post('option', { name, on: b.ariaPressed !== 'true' }); };
-  }
-  toggle('music', '♪ ' + t('Music'), t('Plants move to the music'));
-  toggle('fishLabels', t('Names'), t('Names on the biggest fish'));
-  const full = button('fullscreen', '');
-  document.body.append(bar);
-
-  let hideTimer = 0;
-  function showBar(ms) {
-    bar.classList.add('visible');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { if (!bar.matches(':hover, :focus-within')) bar.classList.remove('visible'); else showBar(ms); }, ms);
-  }
-  window.addEventListener('mousemove', () => { if (!bar.hidden) showBar(2500); }, { passive: true });
-  bar.addEventListener('focusin', () => showBar(2500));
-
-  function setMode(msg) {
-    const first = bar.hidden && msg.window;
-    bar.hidden = !msg.window;
-    full.textContent = msg.fullscreen ? t('Exit full screen (F11)') : t('Full screen (F11)');
-    if (first) showBar(8000); // long enough to be noticed after the start
-  }
+  const toolbar = PP.createToolbar(post); // only seen in a window
 
   // ------------------------------------------------------------------ messages
   function pointer(msg) {
@@ -108,10 +68,10 @@
       case 'track': window.livelyCurrentTrack(msg.track); break;
       case 'property':
         window.livelyPropertyListener(msg.name, msg.value);
-        if (toggles[msg.name]) toggles[msg.name].ariaPressed = String(!!msg.value);
+        toolbar.setOption(msg.name, msg.value);
         break;
       case 'pause': window.livelyWallpaperPlaybackChanged({ IsPaused: msg.paused }); break;
-      case 'mode': setMode(msg); break;
+      case 'mode': toolbar.setMode(msg); break;
       case 'pointer': pointer(msg); break;
     }
   });

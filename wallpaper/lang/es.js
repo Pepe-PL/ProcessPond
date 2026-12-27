@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licencia: GPL-3.0, sin garantía.",
   "Licenses": "Licencias",
 
+  // Only in the macOS app
+  "Start at login": "Abrir al iniciar sesión",
+  "Same as macOS": "El mismo que en macOS",
+  "Left display": "Monitor izquierdo",
+  "Middle display": "Monitor central",
+  "Right display": "Monitor derecho",
+  "A separate aquarium on each": "Un acuario distinto en cada uno",
+  "About ProcessPond": "Acerca de ProcessPond",
+  "Paused": "En pausa",
+  "Resting while windows cover it": "Descansa porque lo tapan las ventanas",
+  "Starting…": "Iniciando…",
+  "Programs: {programs} · processes: {processes}": "Programas: {programs} · procesos: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "El acuario ya está en marcha. Busca el icono del pez en la barra de menús.",
+  "The aquarium is running": "El acuario está en marcha",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Su icono de pez está en la barra de menús. ¿Abrirlo al iniciar sesión?",
+  "Yes": "Sí",
+  "No": "No",
+  "Cannot hear the system sound (error {status})": "No se oye el sonido del sistema (error {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS pide permiso para grabar el sonido del sistema. La aplicación solo mide el volumen y no guarda nada. Los títulos vienen de Música y Spotify. La portada viene solo de Música, y macOS también pregunta por eso.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Los peces nadan de un monitor a otro. Su orden se elige en Ajustes del Sistema, en Pantallas.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – asistente del fondo de pantalla",
   "Connected to the wallpaper": "Conectado al fondo de pantalla",

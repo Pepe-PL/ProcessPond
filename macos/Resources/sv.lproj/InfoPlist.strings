@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "Växterna dansar till det som din Mac spelar. Bara volymen mäts; inget ljud sparas eller skickas.";
+NSAppleEventsUsageDescription = "Banderollen med låttiteln visar omslaget från Musik. Inget annat läses.";

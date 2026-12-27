@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Licencja GPL-3.0, bez gwarancji.",
   "Licenses": "Licencje",
 
+  // Only in the macOS app
+  "Start at login": "Uruchamiaj przy logowaniu",
+  "Same as macOS": "Taki jak w macOS",
+  "Left display": "Lewy ekran",
+  "Middle display": "Środkowy ekran",
+  "Right display": "Prawy ekran",
+  "A separate aquarium on each": "Osobne akwarium na każdym",
+  "About ProcessPond": "O programie ProcessPond",
+  "Paused": "Wstrzymane",
+  "Resting while windows cover it": "Odpoczywa, bo zasłaniają je okna",
+  "Starting…": "Uruchamianie…",
+  "Programs: {programs} · processes: {processes}": "Programy: {programs} · procesy: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Akwarium już działa. Jego ikona (rybka) jest na pasku menu.",
+  "The aquarium is running": "Akwarium działa",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Jego ikona (rybka) jest na pasku menu. Uruchamiać je przy logowaniu?",
+  "Yes": "Tak",
+  "No": "Nie",
+  "Cannot hear the system sound (error {status})": "Nie słychać dźwięku systemu (błąd {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS zapyta o zgodę na nagrywanie dźwięku systemu. Aplikacja mierzy tylko głośność i niczego nie zapisuje. Tytuły utworów podają Muzyka i Spotify. Okładkę podaje tylko Muzyka i o to macOS też zapyta.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Ryby przepływają z ekranu na ekran. Kolejność ekranów jest w Ustawieniach systemowych, w sekcji Ekrany.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – pomocnik tapety",
   "Connected to the wallpaper": "Połączono z tapetą",

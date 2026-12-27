@@ -124,6 +124,27 @@ ProcessPond.language({
   "License: GPL-3.0, no warranty.": "Lizenz: GPL-3.0, ohne Gewährleistung.",
   "Licenses": "Lizenzen",
 
+  // Only in the macOS app
+  "Start at login": "Bei der Anmeldung starten",
+  "Same as macOS": "Wie in macOS",
+  "Left display": "Linker Monitor",
+  "Middle display": "Mittlerer Monitor",
+  "Right display": "Rechter Monitor",
+  "A separate aquarium on each": "Ein eigenes Aquarium auf jedem",
+  "About ProcessPond": "Über ProcessPond",
+  "Paused": "Pausiert",
+  "Resting while windows cover it": "Ruht, weil Fenster es verdecken",
+  "Starting…": "Wird gestartet…",
+  "Programs: {programs} · processes: {processes}": "Programme: {programs} · Prozesse: {processes}",
+  "The aquarium is already running. Look for the fish icon in the menu bar.": "Das Aquarium läuft bereits. Das Fischsymbol ist in der Menüleiste.",
+  "The aquarium is running": "Das Aquarium läuft",
+  "Its fish icon is in the menu bar. Start it when you log in?": "Das Fischsymbol ist in der Menüleiste. Bei der Anmeldung starten?",
+  "Yes": "Ja",
+  "No": "Nein",
+  "Cannot hear the system sound (error {status})": "Der Systemton ist nicht zu hören (Fehler {status})",
+  "macOS asks for permission to record the system sound. The app only measures how loud it is and keeps nothing. Song titles come from Music and Spotify. The cover comes only from Music, and macOS asks about that as well.": "macOS fragt nach der Erlaubnis, den Systemton aufzunehmen. Die App misst nur die Lautstärke und speichert nichts. Die Songtitel kommen von Musik und Spotify. Das Cover kommt nur von Musik, und auch danach fragt macOS.",
+  "Fish swim from one display to the next. Their order is set in System Settings, under Displays.": "Fische schwimmen von einem Monitor zum nächsten. Die Reihenfolge wird in den Systemeinstellungen unter „Displays“ festgelegt.",
+
   // The helper for Lively Wallpaper
   "ProcessPond – wallpaper helper": "ProcessPond – Helfer für das Hintergrundbild",
   "Connected to the wallpaper": "Mit dem Hintergrundbild verbunden",

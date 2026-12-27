@@ -1,0 +1,2 @@
+NSAudioCaptureUsageDescription = "水草会随 Mac 播放的声音起舞。只测量音量，不保存也不发送任何声音。";
+NSAppleEventsUsageDescription = "歌曲横幅会显示“音乐”中的封面，不读取其他内容。";

@@ -43,7 +43,7 @@ Then open <http://127.0.0.1:8787/wallpaper/index.html>.
 
 ## Architecture
 
-`wallpaper/js/core` holds the aquarium logic. It has no knowledge of where it runs or where the data comes from. `js/data` holds the sources, `js/platform` the adapters for Lively (`lively.js`), the Windows app (`app.js`) and the macOS app (`macos.js`, `webgl.js`), and `js/main.js` wires them together.
+`wallpaper/js/core` holds the aquarium logic. It has no knowledge of where it runs or where the data comes from. `js/data` holds the sources, `js/platform` the adapters for Lively (`lively.js`), the Windows app (`app.js`) and the macOS app (`macos.js`, `webgl.js`), with the buttons of the window that both share (`toolbar.js`), and `js/main.js` wires them together.
 The scripts are classic `<script>` files under the `window.ProcessPond` namespace, with no ES modules and no local `fetch`, so the page works from `file://`.
 
 Data contract: every source implements `start(onSnapshot)` and `stop()` and sends a **full** list:
@@ -81,9 +81,9 @@ The code is in `helper/src`. `Server.cs` and `Program.cs` belong to the helper a
 The code is in `macos/`. One app does the work of both Lively and the helper, and shows the same `wallpaper/` folder.
 
 - `Sources/PondCore` reads and sorts processes and measures sound. It has no windows, so `Tests/` can check it.
-- `Sources/ProcessPond` is the app: `Wallpaper.swift` puts a web view between the desktop picture and the desktop icons on each screen, `Wallpapers.swift` decides which ones run.
+- `Sources/ProcessPond` is the app: `Wallpaper.swift` puts a web view between the desktop picture and the desktop icons on each screen or into a normal window (`PondWindow.swift`), `Wallpapers.swift` decides which ones run. Switching between the window and the wallpaper moves the same web view, so the fish carry on.
 - `wallpaper/js/platform/macos.js` does for this app what `app.js` does for the Windows one, with direct calls, so **no port is open**. Settings, pause and songs go through the same functions that Lively calls. In Lively and in browsers this file does nothing.
-- The settings window is built from `LivelyProperties.json`. A setting added there appears on both systems. Its texts are translated with `wallpaper/lang`, but for now the app itself speaks only English and Polish.
+- The settings window is built from `LivelyProperties.json`. A setting added there appears on both systems. The app's own texts are in `wallpaper/lang` as well: in the code a text is written in English, `T("…")` (`Language.swift`). Only the questions macOS asks about permissions are elsewhere, in `macos/Resources`.
 - **Programs:** processes are merged by their `.app` folder. Shared system helpers, such as Safari's web pages, are added to the app they work for. Memory is the figure from Activity Monitor; for processes of other users macOS gives only the resident size, through `ps`, every 10 s.
 - **Games** say so in their `Info.plist` (App Store category or Game Mode), or are in a shop's folder, or have files of a game engine inside. The rules are in `Games.swift`.
 - **Drawing:** `wallpaper/js/platform/webgl.js` takes the place of the 2D canvas and sends the whole picture to the graphics card in a few batches. In WebKit each `drawImage()` is a separate job, and a frame has about a thousand. It offers only the canvas calls the aquarium uses, so a new one has to be added there too.
@@ -91,7 +91,7 @@ The code is in `macos/`. One app does the work of both Lively and the helper, an
 - **Several displays:** `Displays.swift` holds the choice. macOS shows a window on one display only, so a joined aquarium is one page as wide as all displays, and `macos.js` draws its other parts into a view on each of them. Copying the finished picture instead took 30 times longer.
 - **Mouse:** clicks go to the desktop as usual. Only the pointer's position is followed, which needs no permission.
 - Two things use functions that Apple does not document, looked up at run time: "not responding" and "which app a system helper works for". If a future macOS drops them, only those details disappear.
-- `ProcessPond.app/Contents/MacOS/ProcessPond --print` writes one reading as JSON.
+- `ProcessPond.app/Contents/MacOS/ProcessPond --print` writes one reading as JSON, and `--lang de` sets the language.
 - WebKit has no canvas filters, so `sprites.js` has a second way to brighten fish. It differs from the first by at most 4 of 255.
 
 ## Music
@@ -110,7 +110,7 @@ The title, artist, album and cover for the banner (`wallpaper/js/core/herald.js`
 
 foobar2000 does not report the album. While the music option is on, it is read from the standard window title and added to the list as `"song": { "title": "…", "album": "…" }` (`Song` in `helper/src/Classifier.cs`).
 
-On a Mac `SystemSound.swift` measures the sound with the same filters, and `SongWatcher.swift` hears what Music and Spotify announce. They do not announce the cover.
+On a Mac `SystemSound.swift` measures the sound with the same filters, and `SongWatcher.swift` hears what Music and Spotify announce. They do not announce the cover. Music gives it when asked with an Apple event, which needs the user's permission. Spotify has only an internet address for it, and the app does not connect to the internet.
 
 ## Performance
 

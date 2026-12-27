@@ -21,7 +21,7 @@ Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) ·
 
 Otwierasz program, a mała rybka wpływa i rośnie. Zamykasz go i ryba odpływa. Włączasz grę i zjawia się drapieżnik. Gdy coś się zawiesi, jego ryba zmienia się w szkielet.
 
-To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Możesz mieć je w oknie albo **za ikonami pulpitu, jako żywą tapetę**. Jest darmowe, ma otwarty kod, a lista Twoich programów nigdy nie opuszcza komputera. Na Macu to osobna aplikacja, zawsze jako tapeta.
+To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Możesz mieć je w oknie albo **za ikonami pulpitu, jako żywą tapetę**. Jest darmowe, ma otwarty kod, a lista Twoich programów nigdy nie opuszcza komputera. Na Macu to osobna aplikacja, która robi to samo.
 
 <div align="center">
 <img src="docs/images/window-pl.jpg" width="800" alt="Okno ProcessPond z przyciskami: Ustaw jako tapetę, Ustawienia, Muzyka, Pełny ekran">
@@ -36,7 +36,7 @@ To spokojne akwarium, które przy okazji mówi prawdę o Twoim komputerze. Może
 Włącz coś, a cała rafa się przyłączy. Rośliny **kołyszą się w rytm**, rosną, gdy muzyka jest głośniejsza, i maleją, gdy cichnie. Gdy zaczyna się nowy utwór, przepływa rybka z flagą, a na niej **okładka, tytuł, wykonawca i album**.
 
 > [!TIP]
-> Na początku muzyka jest wyłączona. Kliknij **♪ Muzyka** w oknie albo włącz **Rośliny kołyszą się do muzyki** w ustawieniach. Na Macu jest tylko w ustawieniach, a flaga nie ma okładki.
+> Na początku muzyka jest wyłączona. Kliknij **♪ Muzyka** w oknie albo włącz **Rośliny kołyszą się do muzyki** w ustawieniach. Na Macu flaga ma okładkę tylko przy utworach z aplikacji Muzyka.
 
 ## 🎄 Święta w akwarium
 
@@ -157,11 +157,11 @@ Potrzebujesz macOS 14.2 lub nowszego, na Macu z Apple silicon albo Intelem. Jedn
 2. Przenieś `ProcessPond.app` do Aplikacji i otwórz. macOS zablokuje pierwsze uruchomienie: otwórz *Ustawienia systemowe → Prywatność i ochrona* i wybierz **Otwórz mimo to**.
 3. Na pytanie o uruchamianie przy logowaniu odpowiedz **Tak**.
 
-Ustawienia, wstrzymanie i zakończenie są pod ikoną ryby na pasku menu. Co na Macu jest inne:
+Startuje jako tapeta. Menu pod ikoną ryby na pasku menu przenosi ją do zwykłego okna i z powrotem; są tam też ustawienia, pauza i zakończenie. Co na Macu jest inne:
 
 - **Aplikacja** to program z ikoną w Docku. Programy, które są tylko na pasku menu, to ryby w tle.
 - Planktonem są **procesy macOS**. Zwykle jest ich kilkaset.
-- **Muzyka** wymaga zgody na nagrywanie dźwięku systemu: macOS zapyta, gdy włączysz tę opcję. Flagi działają z Muzyką i Spotify, a pokazują tytuł, wykonawcę i album.
+- **Muzyka** wymaga zgody na nagrywanie dźwięku systemu: macOS zapyta, gdy włączysz tę opcję. Flagi działają z Muzyką i Spotify, a pokazują tytuł, wykonawcę i album. Okładkę podaje tylko Muzyka, a macOS najpierw zapyta o zgodę.
 - **Mętna woda** zależy od obciążenia pamięci, bo macOS celowo trzyma pamięć zapełnioną.
 - Tapeta zatrzymuje się, gdy okna zasłaniają cały pulpit.
 
@@ -242,7 +242,7 @@ Daty i godziny są zapisane w Twoim języku. Gdy jakichś danych akurat nie ma, 
 ## Pytania
 
 **Czy to jest prywatne?**
-Tak. Aplikacja tylko odczytuje listę uruchomionych programów, pokazuje ją jako ryby i zapomina. Niczego nie wysyła, nie otwiera portów i nigdy nie nagrywa dźwięku: przy włączonej muzyce mierzy tylko jego głośność. Dane utworu pochodzą ze sterowania multimediami Windows (przy foobar2000 także z tytułu okna, bo tam jest album) i są tylko pokazywane na ekranie. Pomocnik do Lively rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Aplikacja na Maca też nie otwiera portów i w ogóle nie czyta tytułów okien; dane utworu podają Muzyka i Spotify.
+Tak. Aplikacja tylko odczytuje listę uruchomionych programów, pokazuje ją jako ryby i zapomina. Niczego nie wysyła, nie otwiera portów i nigdy nie nagrywa dźwięku: przy włączonej muzyce mierzy tylko jego głośność. Dane utworu pochodzą ze sterowania multimediami Windows (przy foobar2000 także z tytułu okna, bo tam jest album) i są tylko pokazywane na ekranie. Pomocnik do Lively rozmawia tylko ze stronami na Twoim komputerze i odmawia stronom z internetu. Aplikacja na Maca też nie otwiera portów i w ogóle nie czyta tytułów okien; dane utworu podają Muzyka i Spotify, a okładkę tylko Muzyka, po Twojej zgodzie.
 
 Jeśli podglądasz ruch w sieci, warto wiedzieć jedno: obraz rysuje WebView2, czyli silnik Microsoft Edge, który jest częścią Windowsa. Przy starcie pyta on Microsoft o swoje własne ustawienia, tak jak w innych programach, które go używają. ProcessPond wyłącza resztę jego połączeń w tle, ale tego jednego nie da się wyłączyć.
 

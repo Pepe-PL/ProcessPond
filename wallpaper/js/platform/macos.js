@@ -4,6 +4,11 @@
  * straight from the app instead of the helper's WebSocket, and no port is open on the computer.
  * Settings, pause and songs use the same functions as Lively, see lively.js.
  *
+ * Messages to the app:
+ *   { want: 'processes' | 'sound', on }
+ *   { ask: 'wallpaper' | 'settings' | 'fullscreen' }   the buttons in the window, see toolbar.js
+ *   { ask: 'option', name, on }
+ *
  * Anywhere else (Lively, a browser) this file does nothing.
  */
 (function (PP) {
@@ -63,6 +68,17 @@
     }
   };
 
+  // ------------------------------------------------------------------ in a normal window
+  const ask = (type, extra) => app.postMessage(Object.assign({ ask: type }, extra));
+  const toolbar = PP.createToolbar(ask, false);
+  let fullscreen = false;
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !fullscreen) return;
+    e.preventDefault();
+    ask('fullscreen');
+  });
+  window.addEventListener('contextmenu', (e) => e.preventDefault()); // it would only offer to reload the page
+
   // The same place that app.js takes in the Windows app.
   PP.host = {
     source: {
@@ -100,8 +116,18 @@
       const now = performance.now();
       for (let i = 0; onReading && i < readings.length; i += 5) onReading(readings[i], readings[i + 1], readings.slice(i + 2, i + 5), now - (readings.length - 5 - i) * 2);
     },
-    /** The parts of the page that other screens show: [{ x, y, w, h }, ...]. */
+    property(name, value) {
+      window.livelyPropertyListener(name, value);
+      toolbar.setOption(name, value);
+    },
+    /** A normal window with buttons, or the wallpaper. */
+    mode(inWindow, full) {
+      fullscreen = full;
+      toolbar.setMode({ window: inWindow, fullscreen: full });
+    },
+    /** The parts of the page that other screens show: [{ x, y, w, h }, ...]. None = the page is alone. */
     join(parts) {
+      if (!parts.length) pageVisible = true;
       views = parts.map((part, i) => Object.assign(views[i] || openView() || {}, part)).filter((v) => v.ctx);
       if (PP.app && !PP.app.loop.running) PP.app.aquarium.render();
     },

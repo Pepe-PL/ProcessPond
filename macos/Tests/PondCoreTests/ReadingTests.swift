@@ -148,6 +148,12 @@ final class PropertyTests: XCTestCase {
         XCTAssertEqual(en.first { $0.id == "music" }?.initial, .flag(false))
     }
 
+    func testLanguageNames() {
+        XCTAssertEqual(Property.languageName("// Português (Portuguese, Brazil). How to translate: CONTRIBUTING.md\nProcessPond.language({"), "Português")
+        XCTAssertEqual(Property.languageName("// English. How to translate: CONTRIBUTING.md\r\n"), "English")
+        XCTAssertNil(Property.languageName("ProcessPond.language({"))
+    }
+
     func testDamagedValuesAreIgnored() throws {
         let all = try load(polish: false)
         let fps = try XCTUnwrap(all.first { $0.id == "fps" }), theme = try XCTUnwrap(all.first { $0.id == "theme" }), color = try XCTUnwrap(all.first { $0.id == "appColor" })
