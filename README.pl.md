@@ -7,13 +7,14 @@
 **Akwarium na pulpit, w którym każda ryba to program działający na Twoim komputerze.**
 
 [![Release](https://img.shields.io/github/v/release/Pepe-PL/ProcessPond?color=2a8ccf)](https://github.com/Pepe-PL/ProcessPond/releases/latest)
+[![itch.io](https://img.shields.io/badge/itch.io-ProcessPond-fa5c5c?logo=itchdotio&logoColor=white)](https://pepe-pl.itch.io/processpond)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-52c95a)](LICENSE)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 ![macOS 14.2 lub nowszy](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
 ### [⬇ Pobierz na Windowsa](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Pobierz na macOS](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip)
 
-Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
+Także na [**itch.io**](https://pepe-pl.itch.io/processpond) · Jeden mały plik, bez instalacji · [🎵 Muzyka](#-tańczy-do-twojej-muzyki) · [Funkcje](#funkcje) · [Instalacja](#instalacja) · [Kto jest kim](#kto-jest-kim) · [Pytania](#pytania) · [🇬🇧 In English](README.md)
 
 <img src="docs/images/day.webp" width="800" alt="Akwarium procesów: tapeta z akwarium od dnia do nocy">
 
@@ -128,6 +129,8 @@ Od 1 grudnia do 6 stycznia akwarium samo się stroi: ryby noszą **czapki Mikoł
 - **Sprawdź nową wersję** w ustawieniach otwiera stronę pobierania w przeglądarce; aplikacja nigdy nie sprawdza tego sama
 
 ## Instalacja
+
+Wszystkie pliki są tutaj, na GitHubie, i na [itch.io](https://pepe-pl.itch.io/processpond). Nowe wersje pojawiają się najpierw na GitHubie.
 
 ### Windows
 
