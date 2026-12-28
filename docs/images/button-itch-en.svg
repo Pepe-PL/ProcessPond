@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="56" viewBox="0 0 300 56" role="img" aria-label="Get it on itch.io">
+<rect x="1.5" y="1.5" width="297" height="53" rx="12" fill="#b3262f" stroke="#ff8a8a" stroke-width="3"/>
+<g transform="translate(71.5 28)"><rect x="-14" y="-8" width="28" height="17" rx="8" fill="#fff"/><path d="M-7-3V4M-10.5.5H-3.5" stroke="#b3262f" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="3" r="1.9" fill="#b3262f"/><circle cx="9" cy="-2" r="1.9" fill="#b3262f"/></g>
+<text x="170" y="35" text-anchor="middle" font-family="'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">Get it on itch.io</text>
+</svg>

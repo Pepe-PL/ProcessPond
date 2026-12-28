@@ -12,9 +12,9 @@
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-7d8cff)
 ![macOS 14.2 or newer](https://img.shields.io/badge/macOS-14.2%2B-c792ff)
 
-### [⬇ Download for Windows](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Download for macOS](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip)
+<a href="https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe"><img src="docs/images/button-windows-en.svg" height="56" alt="Download for Windows"></a> <a href="https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip"><img src="docs/images/button-macos-en.svg" height="56" alt="Download for macOS"></a>
 
-### [🎮 Get it on itch.io](https://pepe-pl.itch.io/processpond)
+<a href="https://pepe-pl.itch.io/processpond"><img src="docs/images/button-itch-en.svg" height="56" alt="Get it on itch.io"></a>
 
 One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
