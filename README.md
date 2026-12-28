@@ -14,7 +14,9 @@
 
 ### [⬇ Download for Windows](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond.exe) · [⬇ Download for macOS](https://github.com/Pepe-PL/ProcessPond/releases/latest/download/ProcessPond-macOS.zip)
 
-Also on [**itch.io**](https://pepe-pl.itch.io/processpond) · One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
+### [🎮 Get it on itch.io](https://pepe-pl.itch.io/processpond)
+
+One small file, no installer · [🎵 Music](#-it-dances-to-your-music) · [Features](#features) · [Install](#install) · [Who is who](#who-is-who-in-the-pond) · [FAQ](#faq) · [🇵🇱 Po polsku](README.pl.md)
 
 <img src="docs/images/day.webp" width="800" alt="Process Pond: an aquarium wallpaper going from day to night">
 
