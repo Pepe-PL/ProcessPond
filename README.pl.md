@@ -277,6 +277,10 @@ Chcesz dodać swój język? Zobacz [CONTRIBUTING.md](CONTRIBUTING.md) (po angiel
 
 Masz błąd albo pomysł? [Napisz w Issues](https://github.com/Pepe-PL/ProcessPond/issues).
 
+## Zasady podpisywania
+
+Programy na Windowsa nie mają jeszcze podpisu cyfrowego. Chcemy poprosić o darmowy podpis dla projektów open source. Jak powstają pliki, kto zatwierdza wydanie i co program robi z Twoimi danymi: [Code signing policy](docs/code-signing.md) (po angielsku).
+
 ## Autorzy i licencja
 
 Autor: **Patryk Powirski**, © 2026. Licencja: [GPL-3.0](LICENSE).

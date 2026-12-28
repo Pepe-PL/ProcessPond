@@ -1,0 +1,68 @@
+# Sends the files of a published release to https://pepe-pl.itch.io/processpond
+# Runs by itself when a release is published. By hand: Actions > itch.io > Run workflow, for example to try again.
+# Needs the secret BUTLER_API_KEY (Settings > Secrets and variables > Actions): a key from itch.io > Settings > API keys.
+name: itch.io
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to send, for example v1.3.0
+        required: true
+      hidden:
+        description: The very first time only. Keeps the files hidden on itch.io until you have checked them
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: itch
+jobs:
+  send:
+    # Not the test versions, and not the old Mac releases with their own numbers (macos-v1.0.0).
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      PAGE: pepe-pl/processpond
+    steps:
+      - name: Get the files of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::\"$TAG\" is not a release such as v1.3.0"; exit 1; }
+          # One folder for each file, because itch.io gives a file alone in its folder to people exactly as it is.
+          get() { mkdir -p "files/$1"; gh release download "$TAG" --pattern "$2" --dir "files/$1"; }
+          get windows ProcessPond.exe
+          get lively-wallpaper ProcessPond-Lively.zip
+          get lively-helper-windows ProcessPondHelper.exe
+          # Built on a Mac and added to the release by hand, so it may be missing.
+          get mac ProcessPond-macOS.zip || { rm -rf files/mac; echo "::warning::$TAG has no ProcessPond-macOS.zip, so itch.io keeps the Mac version it has now. Add the file to the release and run this again."; }
+          sha256sum files/*/*
+      - name: Get butler, the uploader of itch.io
+        env:
+          VERSION: 15.32.0
+          SHA256: 2335971394ef6596f95ded0833e85ee28755e13761716ef4c91d6b11f69162f5
+        run: |
+          curl -fsSL --retry 3 -o butler.zip "https://broth.itch.zone/butler/linux-amd64/$VERSION/archive/default"
+          echo "$SHA256  butler.zip" | sha256sum --check
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          butler/butler -V
+      - name: Send
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          HIDDEN: ${{ inputs.hidden && '--hidden' || '' }} # itch.io accepts it only for files that are not there yet
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::error::Add the secret BUTLER_API_KEY first: Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          # The names of the channels tell itch.io the system: "windows" and "mac".
+          for channel in windows mac lively-wallpaper lively-helper-windows; do
+            [ -d "files/$channel" ] || continue
+            butler/butler push $HIDDEN --no-auto-unzip --if-changed --userversion "${TAG#v}" "files/$channel" "$PAGE:$channel"
+          done
+          butler/butler status "$PAGE" || true

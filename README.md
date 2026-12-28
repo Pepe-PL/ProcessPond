@@ -277,6 +277,10 @@ Want to add your language? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Found a bug or have an idea? [Open an issue](https://github.com/Pepe-PL/ProcessPond/issues).
 
+## Code signing policy
+
+The Windows programs are not digitally signed yet. We plan to apply for free code signing for open source projects. How the files are built, who approves a release and what the program does with your data: [Code signing policy](docs/code-signing.md).
+
 ## Credits and license
 
 Created by **Patryk Powirski**, © 2026. License: [GPL-3.0](LICENSE).

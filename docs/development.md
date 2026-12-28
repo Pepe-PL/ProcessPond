@@ -28,6 +28,18 @@ tools/build-macos.sh
 
 This creates `ProcessPond.app` (Apple silicon and Intel) and `ProcessPond-macOS.zip` in `dist`. It only needs the Xcode command line tools. The tests need Xcode itself: `swift test --package-path macos`.
 
+## Make a release
+
+1. `node tools/version.mjs 1.4.0` writes the new version into every file. Commit and push it to `main`.
+2. On GitHub choose **Actions → Release → Run workflow**. GitHub builds the three Windows files on its own computers ([build.yml](../.github/workflows/build.yml)) and puts them into a draft of the release. Only the project's team can see it.
+3. On a Mac run `tools/build-macos.sh` on the same code, try the app and add `dist/ProcessPond-macOS.zip` to the draft. Keep the name of the file: the README links to it.
+4. Open the draft in **Releases**, download the Windows files and try them.
+5. Write what is new and choose **Publish release**. A few minutes later the same files are on [itch.io](https://pepe-pl.itch.io/processpond) ([itch.yml](../.github/workflows/itch.yml)).
+
+Something to correct? Push the change and run **Release** again before you publish: the Windows files in the draft are replaced, your text and the Mac file stay. Sending to itch.io needs the secret `BUTLER_API_KEY` in the settings of the repository. If it fails, run **Actions → itch.io** by hand with the name of the release.
+
+Who may do this: [Code signing policy](code-signing.md).
+
 ## Run it in a browser
 
 No install and no build step: double-click `wallpaper/index.html` (Edge or Chrome).

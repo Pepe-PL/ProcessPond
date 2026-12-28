@@ -28,6 +28,18 @@ tools/build-macos.sh
 
 W folderze `dist` powstaną `ProcessPond.app` (Apple silicon i Intel) i `ProcessPond-macOS.zip`. Wystarczą narzędzia wiersza poleceń Xcode. Do testów potrzebny jest cały Xcode: `swift test --package-path macos`.
 
+## Nowe wydanie
+
+1. `node tools/version.mjs 1.4.0` wpisuje nową wersję do wszystkich plików. Zrób commit i wypchnij go do `main`.
+2. Na GitHubie wybierz **Actions → Release → Run workflow**. GitHub zbuduje trzy pliki na Windowsa na swoich komputerach ([build.yml](../.github/workflows/build.yml)) i włoży je do szkicu wydania. Widzi go tylko zespół projektu.
+3. Na Macu uruchom `tools/build-macos.sh` z tym samym kodem, wypróbuj aplikację i dodaj do szkicu `dist/ProcessPond-macOS.zip`. Nie zmieniaj nazwy pliku, bo prowadzi do niego link w README.
+4. Otwórz szkic w **Releases**, pobierz pliki na Windowsa i wypróbuj.
+5. Napisz, co nowego, i wybierz **Publish release**. Po kilku minutach te same pliki są na [itch.io](https://pepe-pl.itch.io/processpond) ([itch.yml](../.github/workflows/itch.yml)).
+
+Trzeba coś poprawić? Wypchnij zmianę i przed publikacją uruchom **Release** jeszcze raz: pliki na Windowsa w szkicu się podmienią, a Twój tekst i plik na Maca zostaną. Wysyłanie na itch.io wymaga sekretu `BUTLER_API_KEY` w ustawieniach repozytorium. Jeśli się nie uda, uruchom ręcznie **Actions → itch.io** i podaj nazwę wydania.
+
+Kto może to robić: [zasady podpisywania](code-signing.md) (po angielsku).
+
 ## Uruchomienie w przeglądarce
 
 Bez instalacji i bez budowania: otwórz `wallpaper/index.html` dwuklikiem (Edge lub Chrome).
