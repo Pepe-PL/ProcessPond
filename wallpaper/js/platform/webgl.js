@@ -163,9 +163,12 @@
 
     // Current matrix (a, b, c, d, e, f as in a 2D canvas) and the saved states.
     let a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
-    const stack = [];
-    let path = [], start = null, disc = null; // the current path: its points, straight lines or one circle
-    let points = [];
+    // Nothing below makes new lists for a drawing call: a frame has thousands, and WebKit lets
+    // hundreds of megabytes of such leftovers pile up before it collects them.
+    const stack = [];          // saved states, used again and again
+    let depth = 0;             // how many of them are in use
+    const path = [], points = [], circle = [0, 0, 0, 0, 0]; // the current path: straight lines, its points, or one circle
+    let start = null, disc = null;
     const shapes = new Map();  // filled shapes, painted once in white
     const round = document.createElement('canvas');
     round.width = round.height = 64;
@@ -263,13 +266,26 @@
       fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, imageSmoothingEnabled: true,
       dash: [],
 
-      save() { stack.push([a, b, c, d, e, f, ctx.globalAlpha, ctx.globalCompositeOperation, ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth, ctx.dash]); },
+      save() {
+        const s = stack[depth] || (stack[depth] = {});
+        depth++;
+        s.a = a; s.b = b; s.c = c; s.d = d; s.e = e; s.f = f;
+        s.alpha = ctx.globalAlpha; s.mode = ctx.globalCompositeOperation;
+        s.fill = ctx.fillStyle; s.stroke = ctx.strokeStyle; s.width = ctx.lineWidth; s.dash = ctx.dash;
+      },
       restore() {
-        if (stack.length) [a, b, c, d, e, f, ctx.globalAlpha, ctx.globalCompositeOperation, ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth, ctx.dash] = stack.pop();
+        if (!depth) return;
+        const s = stack[--depth];
+        a = s.a; b = s.b; c = s.c; d = s.d; e = s.e; f = s.f;
+        ctx.globalAlpha = s.alpha; ctx.globalCompositeOperation = s.mode;
+        ctx.fillStyle = s.fill; ctx.strokeStyle = s.stroke; ctx.lineWidth = s.width; ctx.dash = s.dash;
       },
       setTransform(a1, b1, c1, d1, e1, f1) { a = a1; b = b1; c = c1; d = d1; e = e1; f = f1; },
       transform(a1, b1, c1, d1, e1, f1) {
-        [a, b, c, d, e, f] = [a * a1 + c * b1, b * a1 + d * b1, a * c1 + c * d1, b * c1 + d * d1, a * e1 + c * f1 + e, b * e1 + d * f1 + f];
+        const na = a * a1 + c * b1, nb = b * a1 + d * b1, nc = a * c1 + c * d1, nd = b * c1 + d * d1;
+        e += a * e1 + c * f1;
+        f += b * e1 + d * f1;
+        a = na; b = nb; c = nc; d = nd;
       },
       translate(x, y) { e += a * x + c * y; f += b * x + d * y; },
       scale(x, y) { a *= x; b *= x; c *= y; d *= y; },
@@ -286,11 +302,14 @@
       },
 
       setLineDash(list) { ctx.dash = list; },
-      beginPath() { path = []; points = []; start = disc = null; },
+      beginPath() { path.length = points.length = 0; start = disc = null; },
       moveTo(x, y) { start = [x, y]; points.push(start); },
       lineTo(x, y) { if (start) path.push([start[0], start[1], x, y]); start = [x, y]; points.push(start); },
       closePath() { if (points.length > 1) ctx.lineTo(points[0][0], points[0][1]); },
-      arc(x, y, r, from, to) { disc = [x, y, r, from, to]; },
+      arc(x, y, r, from, to) {
+        circle[0] = x; circle[1] = y; circle[2] = r; circle[3] = from; circle[4] = to;
+        disc = circle;
+      },
       dashes([x, y, r, from, to]) { // each dash is short enough to be straight
         const [on, off] = ctx.dash.length ? ctx.dash : [3, 0], turn = (on + off) / r;
         for (let t = from; t < to; t += turn) {
