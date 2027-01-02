@@ -18,7 +18,7 @@
     this.assets = assets;
     this.cell = assets.cell;
     this.images = new Map();   // name -> HTMLImageElement
-    this.cache = new Map();    // key -> canvas
+    this.cache = new Map();    // species or picture name -> ... -> canvas, see cached()
     this.tint = '#9fd3ea';
     this.grade = null;         // 'rgb(...)' the scenery is multiplied by, or null in daylight
     this.fishGrade = null;     // the same for fish: weaker, so they stay easy to see
@@ -41,6 +41,13 @@
   /** Screen pixels per unit. Above 1 (a screen enlarged to 150%, say) the pictures are cached bigger, so they stay sharp. */
   Sprites.prototype.density = 1;
   Sprites.prototype.setDensity = function (v) { this.density = Math.max(1, v); this.cache.clear(); };
+
+  /** map.get(key), a new Map the first time. The caches are looked up on every draw, so no text keys are built for them. */
+  function cached(map, key) {
+    let inner = map.get(key);
+    if (!inner) map.set(key, inner = new Map());
+    return inner;
+  }
 
   Sprites.prototype.load = function () {
     const names = Object.keys(this.assets.images);
@@ -154,8 +161,9 @@
   Sprites.prototype.getFish = function (sp, w, z, outline, color) {
     const bucket = bucketOf(w);
     const level = Math.min(DEPTH_LEVELS - 1, Math.floor(z * DEPTH_LEVELS));
-    const key = 'f|' + sp.id + '|' + bucket + '|' + level + (outline ? '|o' : '') + (color ? '|' + color : '');
-    let c = this.cache.get(key);
+    const sizes = cached(cached(this.cache, sp), color);
+    const key = (bucket * DEPTH_LEVELS + level) * 2 + (outline ? 1 : 0);
+    let c = sizes.get(key);
     if (c) return c;
     const f = sp.frame;
     const s = sizeOf(bucket) / f.w;                  // px per cell unit
@@ -194,7 +202,7 @@
     }
     this.haze(ctx, c.width, c.height, DEPTH_ALPHA[level]);
     this.multiply(c, this.fishGrade);
-    this.cache.set(key, c);
+    sizes.set(key, c);
     return c;
   };
 
@@ -203,8 +211,9 @@
    * `cellPx` pixels per 64-unit cell, optionally mixed with a tint. Returns { canvas, b } (b = bounds in cell units).
    */
   Sprites.prototype.getImage = function (name, cellPx, full, tint, tintAlpha) {
-    const key = 'i|' + name + '|' + Math.round(cellPx * 4) + (full ? '|f' : '') + (tint ? '|' + tint + tintAlpha : '');
-    let c = this.cache.get(key);
+    const sizes = cached(cached(cached(this.cache, name), tint), tint ? tintAlpha : 0);
+    const key = Math.round(cellPx * 4) * 2 + (full ? 1 : 0);
+    let c = sizes.get(key);
     if (c) return c;
     const img = this.images.get(name);
     const b = full ? [0, 0, this.cell, this.cell] : this.assets.images[name];
@@ -223,7 +232,7 @@
     }
     this.multiply(canvas, this.grade);
     c = { canvas, b, s };
-    this.cache.set(key, c);
+    sizes.set(key, c);
     return c;
   };
 

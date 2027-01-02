@@ -68,6 +68,17 @@
     }
   };
 
+  // ------------------------------------------------------------------ memory
+  // WebKit can leave the leftovers of drawing uncollected for many minutes, and the process then grows by
+  // hundreds of megabytes. Asking for large buffers and dropping them at once makes it collect. The buffers
+  // are never written to, so they take no memory themselves. There is no proper way to ask for a collection.
+  setInterval(() => {
+    if (!PP.app || !PP.app.loop.running) return;
+    try {
+      for (let i = 0; i < 8; i++) new ArrayBuffer(64 * 1024 * 1024);
+    } catch (e) { /* too little memory for the buffers: then WebKit collects by itself */ }
+  }, 30000);
+
   // ------------------------------------------------------------------ in a normal window
   const ask = (type, extra) => app.postMessage(Object.assign({ ask: type }, extra));
   const toolbar = PP.createToolbar(ask, false);

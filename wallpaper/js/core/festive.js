@@ -67,7 +67,7 @@
 
   function Festive(sprites) {
     this.sprites = sprites;
-    this.hats = new Map();
+    this.hats = new Map(); // species -> size, depth and kind of hat -> hat
     this.flakes = [];
     for (let i = 0; i < FLAKES; i++) {
       const near = Math.random();
@@ -83,12 +83,16 @@
 
   Festive.prototype.hat = function (sp, kind, w, z) {
     if (w < SMALLEST) return null;
-    const head = HEAD[sp.parts[0].replace(/^fish_|_skeleton$/g, '')];
+    // Kept with the species: this runs for every fish in every frame, and replace() makes a new text.
+    if (sp.head === undefined) sp.head = HEAD[sp.parts[0].replace(/^fish_|_skeleton$/g, '')] || null;
+    const head = sp.head;
     if (!head) return null;
     const antlers = kind === 'game', level = z < 1 / 3 ? 0 : z < 2 / 3 ? 1 : 2;
     const wide = head[3] * (antlers ? 1.5 : 1), size = Math.ceil(wide * w * this.sprites.density / 6) * 6; // steps of 6 px keep the cache small
-    const key = sp.id + (antlers ? '|a|' : '|h|') + size + '|' + level;
-    let hat = this.hats.get(key);
+    let sizes = this.hats.get(sp);
+    if (!sizes) this.hats.set(sp, sizes = new Map());
+    const key = (size * 3 + level) * 2 + (antlers ? 1 : 0);
+    let hat = sizes.get(key);
     if (hat) return hat;
     const c = canvasOf(size * 1.7, size * 1.4), g = c.getContext('2d');
     g.translate(size * 0.95, size * 1.15);
@@ -99,7 +103,7 @@
     this.sprites.multiply(c, this.sprites.fishGrade);
     // For Sprites.draw: place and angle on the fish; box = the canvas, in shares of the fish's length.
     hat = { canvas: c, x: head[0], y: head[1], angle: head[2], box: [-0.95, -1.15, 1.7, 1.4].map((v) => v * wide) };
-    this.hats.set(key, hat);
+    sizes.set(key, hat);
     return hat;
   };
 
